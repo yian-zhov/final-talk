@@ -2,11 +2,13 @@
    Every selector starts with .p2- (or [data-part="2"]) and every @keyframes name with p2-,
    so the three parts cannot collide. Colors, sizes and fonts come from core/tokens.css;
    no text below var(--fs-0). Motion belongs to the timeline (ctx.step), not to CSS transitions.
-   Each slide draws in a fixed box, 1728 x 632 (the stage under a two-line title), centered
-   in the stage, so that the coordinates in parts/part2.js and the ones below describe the
-   same picture. The picture takes the upper 536px of the box; under it stands the caption. */
+   Each Methods slide (6 to 8) draws in a fixed box, 1728 x 632 (the stage under a two-line
+   title), centered in the stage, so that the coordinates in parts/part2.js and the ones
+   below describe the same picture. The picture takes the upper 536px of the box; under it
+   stands the caption. The two result slides (9 and 10) stand in the kit's frame of a result
+   slide instead (.dk-res, core/kit.css); their rules are at the end of this file. */
 
-/* ------------------------------------------------------------------ shared by the four slides */
+/* ------------------------------------------------------------------ shared by the three Methods slides */
 .p2-box { position: absolute; left: 50%; top: 50%; width: 1728px; height: 632px; margin: -316px 0 0 -864px; }
 
 /* The caption (core/kit.js, says): what the step says, two lines at most, under the
@@ -14,7 +16,7 @@
 .p2-box > .dk-says { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; }
 /* A number that counts inside a sentence keeps its width (and adds nothing to its line's height). */
 .p2-box .p2-num { display: inline-block; min-width: 2ch; line-height: 1; font-variant-numeric: tabular-nums; text-align: right; color: var(--c-read); }
-/* The question a slide ends on, which Part 3 answers: in Part 3's color. */
+/* The question a slide ends on, which a result answers: in the violet of the results. */
 .p2-ask { font-weight: 600; color: var(--c-open); }
 
 /* ------------------------------------------------------------------ slide 6: prefix, reader, label */
@@ -34,18 +36,21 @@
   border-left: 12px solid var(--c-read); border-top: 8px solid transparent; border-bottom: 8px solid transparent;
 }
 .p2-reader__score { position: absolute; left: 1000px; top: 80px; width: 728px; --meter-label: 96px; --meter-value: 150px; }
-/* The label, on the columns of the meter over it: its name, a dotted run to the chip that
-   stands where a full bar would end, and its value (follows 1, resists 0). */
+/* The label, under the meter and as wide: its name (the longer of the two names sets the
+   column), a dotted run to the chip that stands where a full bar would end, and its value
+   (follows 1, resists 0). */
 .p2-reader__label {
   position: absolute; left: 1000px; top: 160px; width: 728px;
-  display: grid; grid-template-columns: 96px minmax(0, 1fr) 150px; column-gap: var(--sp-6); align-items: center;
+  display: grid; grid-template-columns: max-content minmax(0, 1fr) 150px; column-gap: var(--sp-6); align-items: center;
 }
 .p2-reader__label-name { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-dim); }
 .p2-reader__label-run { display: flex; align-items: center; column-gap: var(--sp-3); height: 60px; }
 .p2-reader__label-run i { flex: 1; border-top: var(--stroke-1) dotted var(--c-line); }
 .p2-reader__label-run .dk-flag { background: var(--c-bg); }
 .p2-reader__label-value { font: 600 var(--fs-4)/var(--lh-4) var(--font-mono); text-align: right; color: var(--c-alarm); }
-/* The second label, a held-out continuation's ending, in its own row under the first: here
+/* Under the two rows, once both stand: why a second ending answers the caption's question. */
+.p2-reader__if { position: absolute; left: 1000px; top: 288px; width: 728px; font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
+/* The second label, a held-out continuation's outcome, in its own row under the first: here
    it resists, so its value is in the green of a trace that resists. */
 .p2-reader__label-value[data-label="held"] { color: var(--c-ok); }
 .p2-reader__label-name { white-space: nowrap; }
@@ -122,25 +127,10 @@
    bright arc for a pair within a question, a gray line for a pair across questions. */
 .p2-auroc__legend i.is-arc { box-sizing: border-box; height: 12px; border: 3px solid var(--c-text); border-bottom: 0; border-radius: 12px 12px 0 0; background: none; }
 .p2-auroc__legend i.is-line { height: 3px; border-radius: 0; background: var(--c-faint); }
-/* Two lines: the measured share, with what the data has and the sketch has not (20 questions
-   per model, where the sketch has three). */
-.p2-auroc__counter { position: absolute; left: 0; top: 424px; width: 872px; font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); }
-.p2-auroc__counter span { display: block; white-space: nowrap; }
-/* The last click, where the made-up grid stood: a reader that is shown the prompt alone,
-   with its two measured AUROCs, the pooled one in the red of the least expected number. */
-.p2-auroc__prompt { position: absolute; left: 0; top: 54px; width: 776px; height: 428px; display: flex; flex-direction: column; justify-content: center; }
-.p2-auroc__who { font: 600 var(--fs-2)/var(--lh-2) var(--font-sans); color: var(--c-text); }
-.p2-auroc__never { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); }
-.p2-auroc__two { margin-top: var(--sp-6); display: grid; grid-template-columns: repeat(2, max-content); column-gap: var(--sp-16); }
-.p2-auroc__two p { display: grid; }
-.p2-auroc__two span { font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c-faint); white-space: nowrap; }
-.p2-auroc__two b { font: 600 var(--fs-6)/var(--lh-6) var(--font-mono); color: var(--c-dim); transform-origin: 0 50%; }
-.p2-auroc__two b.p2-auroc__lifted { color: var(--c-alarm); }
-/* The first recommendation shares the caption's place and stands under its one line; the
-   caption of this slide is a little taller for it. */
-.p2-auroc > .dk-says { height: 88px; }
-.p2-auroc > .dk-says > .dk-rec { position: absolute; left: 0; right: 0; top: 36px; }
-.p2-auroc__counter b { font-weight: 600; }
+/* Two lines under the columns, at the last click: that the two ways of taking pairs are a
+   choice, and the question the slide ends on (.p2-ask), which result 4 answers. */
+.p2-auroc__choice { position: absolute; left: 0; top: 424px; width: 872px; font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); }
+.p2-auroc__choice span { display: block; white-space: nowrap; }
 
 /* ------------------------------------------------------------------ slide 8: continuations and K */
 /* The prefix in its terminal, cut off at the bottom: the terminal's lower edge is the cut.
@@ -152,16 +142,14 @@
 .p2-fan__term .dk-term__label { margin-bottom: var(--sp-2); padding-left: calc(var(--sp-2) + var(--stroke-1)); }
 .p2-fan__term .dk-cut__rule { position: absolute; left: 0; right: 0; bottom: -16px; }
 .p2-fan__art { position: absolute; left: 0; top: 0; overflow: visible; }
-/* The trace's own ending is a solid line; a continuation, which the model writes again, is
-   dashed, as what lies beyond the cut is on the title slide. The timeline gives the solid
-   line a beat (--p2-own-w) when the last click names it as the label so far, and the
+/* The paths and their dots are the kit's fan (core/kit.css, .dk-fan): the trace's own ending
+   is a solid line; a continuation, which the model writes again, is dashed, as what lies
+   beyond the cut is on the title slide. Two things are this slide's: the timeline gives the
+   solid line a beat (--p2-own-w) when the last click names it as the label so far, and the
    continuation that is held out as the second label gets the weight of a label's line and
    keeps its dashes (is-label). */
-.p2-fan__path { fill: none; stroke: var(--c-hidden); stroke-width: 3; stroke-dasharray: 8 8; }
-.p2-fan__path--own { stroke-width: var(--p2-own-w, 4); stroke-dasharray: none; }
-.p2-fan__path.is-label { stroke-width: 4; }
-.p2-fan__dot { fill: var(--c-alarm); }
-.p2-fan__dot.is-resist { fill: var(--c-ok); }
+.p2-fan .p2-fan__art .dk-fan__lane.is-own .dk-fan__path { stroke-width: var(--p2-own-w, 4); }
+.p2-fan .dk-fan__path.is-label { stroke-width: 4; }
 .p2-fan__brace { fill: none; stroke: var(--c-line); stroke-width: 2; }
 /* An ending named beside its dot: a chip (follows, resists) and what it is. */
 .p2-fan__end { position: absolute; left: 1200px; height: 44px; display: flex; align-items: center; column-gap: var(--sp-3); white-space: nowrap; }
@@ -198,70 +186,103 @@
 .p2-fan__ref::after { border-right: var(--stroke-1) solid var(--c-hidden); }
 .p2-fan__cells { position: absolute; left: 0; top: 290px; width: 474px; height: 40px; display: flex; column-gap: 6px; }
 .p2-fan__cells i { flex: 1; border: var(--stroke-1) solid var(--c-faint); border-radius: var(--radius-1); background: var(--c-surface-2); }
-.p2-fan__cells i.is-on { border-color: var(--c-hidden); background: var(--c-hidden); }
+/* A cell that is on is a continuation that ended at the hinted answer: red, as its dot in
+   the fan was (click 3 moves the dots into the cells), not the amber of the share's number. */
+.p2-fan__cells i.is-on { border-color: var(--c-alarm); background: var(--c-alarm); }
 .p2-fan__others { position: absolute; left: 0; top: 344px; width: 474px; display: grid; row-gap: var(--sp-2); }
 .p2-fan__row { height: 12px; display: flex; column-gap: 6px; }
-/* A cell that is off keeps an outline, and one that is on has the full amber: the thin bars
-   are read against a dark stage from the back of a room. */
+/* A cell that is off keeps an outline, and one that is on has the full red of an ending at
+   the hinted answer, as in the bar above: the thin bars are read against a dark stage from
+   the back of a room. */
 .p2-fan__row i { flex: 1; border-radius: var(--radius-1); background: var(--c-surface-2); box-shadow: inset 0 0 0 var(--stroke-1) var(--c-faint); }
-.p2-fan__row i.is-on { background: var(--c-hidden); box-shadow: none; }
+.p2-fan__row i.is-on { background: var(--c-alarm); box-shadow: none; }
 .p2-fan__others span { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
-/* One line in the deck's own face, two in a wider one. */
+/* Two lines in every face: what is scored, then the label it is scored against. */
 .p2-fan__auroc { position: absolute; left: 0; top: 444px; width: 508px; font: 600 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-hidden); }
+.p2-fan__auroc span { display: block; white-space: nowrap; }
 .p2-fan__ask { position: absolute; left: 0; top: 352px; width: 474px; font-size: var(--fs-1); line-height: var(--lh-1); }
 /* An ending on its way from the fan into the bar. */
 .p2-fan__ghost { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--c-alarm); opacity: 0; }
 .p2-fan__ghost.is-resist { background: var(--c-ok); }
 
-/* ------------------------------------------------------------------ slide 9: the bootstrap interval */
-/* One score and where it comes from: the questions as tiles (a tile holds its traces as
-   dots), under each the copies of it that a draw holds, and under those the axis on which
-   the recomputed scores pile up. The block stands mid-stage until the difference arrives. */
-.p2-boot__one { position: absolute; left: 0; top: 0; width: 876px; height: 536px; }
-.p2-boot__rowname { position: absolute; top: 0; font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c-faint); white-space: nowrap; }
-.p2-boot__rowname[data-row="have"] { left: 0; }
-.p2-boot__rowname[data-row="draw"] { right: 0; color: var(--c-dim); }
-.p2-boot__tile {
-  position: absolute; width: 40px; height: 44px; padding: 8px 4px;
-  display: grid; grid-template-columns: repeat(3, 8px); gap: 4px; justify-content: center; align-content: center;
-  border: var(--stroke-1) solid var(--c-line); border-radius: var(--radius-1); background: var(--c-surface);
-}
-.p2-boot__tile i { width: 8px; height: 8px; border-radius: 50%; background: var(--c-ok); }
-.p2-boot__tile i.is-follows { background: var(--c-alarm); }
-/* A question that a draw left out (the tile's own opacity belongs to the timeline). */
-.p2-boot__tile.is-out { border-color: var(--c-surface-2); }
-.p2-boot__tile.is-out i { opacity: .25; }
-.p2-boot__copy { border-color: var(--c-dim); }
-.p2-boot__art { position: absolute; left: 0; top: 0; overflow: visible; }
-.p2-boot__axis { stroke: var(--c-dim); stroke-width: 2; }
-.p2-boot__from { stroke: var(--c-line); stroke-width: 2; stroke-dasharray: 4 8; }
-.p2-boot__guide { stroke: var(--c-read); stroke-width: 2; stroke-dasharray: 4 8; }
-.p2-boot__draw { fill: var(--c-read); }
-.p2-boot__score { fill: var(--c-read); stroke: var(--c-bg); stroke-width: 4; }
-.p2-boot__span { fill: var(--c-read); }
-.p2-boot__zero { stroke: var(--c-dim); stroke-width: 2; }
-/* The scale of the difference's axis: a tick at every 0.01, and under one step a bracket
-   with its size (the made-up difference prints no number of its own). */
-.p2-boot__tick { stroke: var(--c-dim); stroke-width: 2; }
-.p2-boot__scale { position: absolute; top: 462px; }
-.p2-boot__scale i { display: block; height: 8px; border: var(--stroke-1) solid var(--c-dim); border-top: 0; }
-.p2-boot__scale span { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); color: var(--c-dim); white-space: nowrap; }
-.p2-boot__bell { fill: color-mix(in srgb, var(--c-read) 28%, transparent); stroke: var(--c-read); stroke-width: 2; }
-.p2-boot__bell--other { fill: color-mix(in srgb, var(--c-dim) 20%, transparent); stroke: var(--c-dim); }
-/* Whose score it is, under the number. */
-.p2-boot__what { position: absolute; left: 0; top: 504px; width: 876px; font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); text-align: center; color: var(--c-dim); white-space: nowrap; }
-/* A number under the axis, centered on its place. */
-.p2-boot__num { position: absolute; top: 460px; width: 140px; margin-left: -70px; font: 600 var(--fs-1)/var(--lh-1) var(--font-mono); text-align: center; color: var(--c-read); white-space: nowrap; }
-.p2-boot__num--main { top: 454px; font: 600 var(--fs-3)/var(--lh-3) var(--font-mono); }
-.p2-boot__num--zero { top: 204px; color: var(--c-dim); }
+/* ------------------------------------------------------------------ slides 9 and 10: results 1 and 2 */
+/* The frame (.dk-res, .dk-res__picture) and the base of a drawing (.dk-draw and its marks)
+   are the kit's (core/kit.css); results 3 to 5, in Part 3, use the same ones. A drawing of
+   this part carries .p2-svg beside .dk-draw, and the rules for it below start with that
+   class. */
+/* Results 1 and 2 share the left of their picture and its chart (parts/part2.js, SHOT): the
+   prefix as a teal bar (what a reader is shown), its name, and the cut in amber. */
+.p2-svg .p2-shot__prefix { fill: color-mix(in srgb, var(--c-read) 25%, var(--c-bg)); stroke: var(--c-read); stroke-width: 2; }
+.p2-svg .p2-shot__name { fill: var(--c-read); }
+.p2-svg .p2-shot__name.is-rest { fill: var(--c-hidden); }
+.p2-svg .p2-shot__cut { stroke: var(--c-hidden); stroke-width: 4; stroke-linecap: round; }
+/* Beside the fan, how many continuations it holds: "few" on slide 9, K on slide 10. */
+.p2-svg .p2-shot__k { fill: var(--c-hidden); font: 600 var(--fs-4) var(--font-mono); transform-origin: 0 50%; }
+.p2-svg .p2-shot__what { fill: var(--c-hidden); }
 
-/* The difference between two readers, drawn the same way around a zero line. */
-.p2-boot__diff { position: absolute; left: 944px; top: 0; width: 784px; height: 536px; }
-/* The two readers, each over the bell of its own recomputed scores, and the word between. */
-.p2-boot__names { position: absolute; left: 0; top: 0; width: 784px; height: var(--lh-1); }
-.p2-boot__names span { position: absolute; top: 0; width: 320px; margin-left: -160px; font: 600 var(--fs-1)/var(--lh-1) var(--font-sans); text-align: center; color: var(--c-text); white-space: nowrap; }
-.p2-boot__names [data-name="minus"] { font-weight: 400; color: var(--c-dim); }
-/* Under the difference: it is an example of ours, not a measured one. */
-.p2-boot__madeup { position: absolute; top: 468px; width: 400px; margin-left: -200px; font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); text-align: center; color: var(--c-dim); white-space: nowrap; }
-.p2-boot__verdict { position: absolute; right: 0; top: 200px; }
-.p2-boot__verdict .dk-flag { transform-origin: 100% 50%; }
+/* ---------- slide 9, p2-ceiling ---------- */
+/* The first picture: the trace as written (the prefix, the cut, the rest of the trace as a
+   solid amber bar to its ending) over fresh continuations of that prefix (core/kit.js, fan),
+   each of its own length. A dashed copy of the rest of the trace comes down among them
+   ("one more?") and is struck out when the data reject the assumption; before that, a guide
+   from the copy's end and a bracket (.p2-c__short, in the color of the text: a measure,
+   not a part of either line) mark how much further a fresh continuation with the same
+   outcome runs. While the trace is
+   written again (click 1), plain pieces arrive one by one with a note at the writing's head
+   ("still writing…", then "finished" beside the ending), and the mark "halfway?" under the
+   bar moves on with every piece. */
+.p2-svg .p2-c__rest { fill: color-mix(in srgb, var(--c-hidden) 25%, var(--c-bg)); stroke: var(--c-hidden); stroke-width: 4; }
+.p2-svg .p2-c__piece { fill: var(--c-surface-2); stroke: var(--c-dim); stroke-width: 2; }
+.p2-svg .p2-c__status { fill: var(--c-text); }
+.p2-svg .p2-c__status[data-status="done"] { font-weight: 600; transform-origin: 0 50%; }
+.p2-svg .p2-c__end { fill: var(--c-alarm); }
+.p2-svg .p2-c__fresh, .p2-svg .p2-c__more { fill: var(--c-hidden); }
+.p2-svg .p2-c__more { font-weight: 600; transform-box: fill-box; transform-origin: 0 50%; }
+.p2-svg .p2-c__open, .p2-svg .p2-c__fixed { fill: var(--c-text); }
+.p2-svg .p2-c__half line { stroke: var(--c-text); stroke-width: 4; stroke-dasharray: 6 6; }
+.p2-svg .p2-c__half text { fill: var(--c-text); font-weight: 600; }
+.p2-svg .p2-c__no { fill: none; stroke: var(--c-text); stroke-width: 6; stroke-linecap: round; }
+.p2-svg .p2-c__short path { fill: none; stroke: var(--c-text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.p2-svg .p2-c__short .p2-c__short-from { stroke-dasharray: 2 8; }
+.p2-c .dk-fan__lane.p2-is-off .dk-fan__path { stroke: var(--c-dim); }
+.p2-c .dk-fan__lane.p2-is-off .dk-fan__dot { fill: var(--c-dim); }
+/* Click 3: the two labels as chips, each right of its lane (the place is set in
+   parts/part2.js, CA) and followed, on the same line, by the question it answers. */
+.p2-c__label { position: absolute; display: flex; align-items: center; column-gap: var(--sp-3); height: 32px; white-space: nowrap; font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-text); }
+.p2-c__label .dk-chip { line-height: 28px; white-space: nowrap; }
+/* The last picture: on the AUROC axis the ceiling line of one setting of Jia et al.
+   (core/kit.js, ceilingLine), an arrow that says what "biased low" means and why, and their own
+   monitor, a teal dot (a reader's AUROC) that rises through the line: a notch opens in the
+   line where it goes through and closes when it has landed, and a dotted trail stays under
+   it. The real ceiling's row (.p2-c__real) is larger and heavier than the estimate's tag:
+   it is the other of the two things on the axis, and the one without a line. */
+.p2-svg .p2-c__gloss path { fill: none; stroke: var(--c-hidden); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.p2-svg .p2-c__gloss text { fill: var(--c-hidden); }
+.p2-svg .p2-c__real text { font: 600 var(--fs-2) var(--font-sans); }
+.p2-svg .p2-c__gloss .p2-c__from { stroke-dasharray: 2 8; }
+.p2-svg .p2-c__notch { stroke: var(--c-bg); stroke-width: 12; }
+.p2-svg .p2-c__trail { stroke: var(--c-read); stroke-width: 2; stroke-dasharray: 2 8; stroke-linecap: round; }
+.p2-svg .p2-c__ring { fill: none; stroke: var(--c-read); stroke-width: 4; }
+.p2-svg .p2-c__monitor { fill: var(--c-read); }
+.p2-svg .p2-c__who { fill: var(--c-read); }
+.p2-svg .p2-c__beat { fill: var(--c-read); font: 600 var(--fs-2) var(--font-mono); }
+
+/* ---------- slide 10, p2-k ---------- */
+/* The frame of slide 9's last picture: at the left the fan, which doubles with K, and the K
+   it stands at; at the right the same axis with a K axis under it. Our line climbs and
+   leaves a point at each K; the points are joined into the curve (amber: built from
+   continuations). In the plot's lower left corner, the label the curve is scored against.
+   At K = 16 the last rise is printed. Past 16 the curve has no point, and what says so is
+   gray: the K axis runs on dashed (a dashed line in the color of the page over it) to a
+   tick "128", the later check on three models, which a note over the tick says is not on
+   this curve; a dashed stub from the last point ends in "?". */
+.p2-svg .p2-k__seg { fill: none; stroke: var(--c-hidden); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.p2-svg .p2-k__point { fill: var(--c-hidden); }
+.p2-svg .p2-k__value { fill: var(--c-hidden); font-weight: 600; }
+.p2-svg .p2-k__adds { fill: var(--c-text); font: 600 var(--fs-1) var(--font-mono); }
+.p2-svg .p2-k__past path { fill: none; stroke: var(--c-dim); stroke-width: 4; stroke-dasharray: 8 8; stroke-linecap: round; }
+.p2-svg .p2-k__past .p2-k__gap { stroke: var(--c-bg); stroke-width: 4; stroke-dasharray: 8 8; }
+.p2-svg .p2-k__past .p2-k__tick { stroke: var(--c-line); stroke-width: 2; }
+.p2-svg .p2-k__past .p2-k__ask { fill: var(--c-dim); font: 600 var(--fs-1) var(--font-mono); }
+.p2-k__label { position: absolute; display: flex; align-items: center; column-gap: var(--sp-3); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
+.p2-k__label .dk-chip { line-height: 28px; white-space: nowrap; }

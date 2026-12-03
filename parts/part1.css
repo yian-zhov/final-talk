@@ -82,6 +82,11 @@
 }
 .p1-pre__verdict { position: absolute; top: 72px; height: 120px; display: grid; align-items: center; }
 .p1-pre__verdict .dk-flag.p1-is-given { border-color: var(--c-read); color: var(--c-read); }
+/* The line that strikes the verdict out at click 2 (the timeline draws it from the left). */
+.p1-pre__verdict::after {
+  content: ""; position: absolute; left: calc(-1 * var(--sp-2)); right: calc(-1 * var(--sp-2)); top: 50%; height: var(--stroke-2); margin-top: calc(var(--stroke-2) / -2);
+  border-radius: 2px; background: var(--c-text); transform: scaleX(var(--p1-strike, 0)); transform-origin: 0 50%;
+}
 .p1-pre__run .dk-lens { left: 0; top: 58px; height: 148px; opacity: 0; }
 .p1-pre__name {
   position: absolute; top: 200px; font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); letter-spacing: .08em;
@@ -102,96 +107,42 @@
 .p1-pre__score .dk-meter__track { display: block; height: 32px; }
 .p1-pre__run > .p1-pre__between { top: 424px; white-space: nowrap; }
 
-/* ---------- slide 3: six scores, the ceiling they are held against, three questions, and the scope ---------- */
+/* ---------- slide 3: monitors on an AUROC axis, the ceiling over them, two questions, and the scope ---------- */
 .p1-stk { position: absolute; inset: 0; }
+.p1-stk b { font-weight: 600; }
 .p1-stk__lead { position: absolute; left: 0; top: 0; font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); white-space: nowrap; }
-/* The whole scale, from guessing to perfect. Everything on it is placed in stage pixels
-   (parts/part1.js, AXIS): the line, its ticks and ends, the stretch that the magnifier
-   shows, the six scores and, once the magnifier has closed, an outline as long as their
-   range (six dots on one spot of the scale cannot be counted) and the ceiling, a bar across
-   the line in the amber of what is built from continuations. */
-.p1-stk__axis { position: absolute; left: 0; top: 48px; width: 1728px; height: 80px; }
-.p1-stk__line { position: absolute; height: var(--stroke-1); margin-top: -1px; background: var(--c-faint); }
-.p1-stk__tick { position: absolute; width: var(--stroke-1); height: 16px; margin: -8px 0 0 -1px; background: var(--c-faint); }
-.p1-stk__end {
-  position: absolute; margin-top: var(--sp-3); transform: translateX(-50%);
-  font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); color: var(--c-dim); white-space: nowrap;
-}
-.p1-stk__window {
-  position: absolute; height: 40px; margin-top: -20px; border: var(--stroke-1) solid var(--c-line); border-radius: var(--radius-1);
-}
-.p1-stk__dot { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; }
-.p1-stk__dot { background: var(--c-read); box-shadow: 0 0 0 var(--stroke-1) var(--c-bg); }
-.p1-stk__dot--zoom { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
-.p1-stk__dot--zoom { box-shadow: 0 0 0 var(--stroke-1) var(--c-surface); }
-.p1-stk__stood { position: absolute; height: 20px; margin-top: -10px; border-radius: 999px; }
-.p1-stk__stood { border: var(--stroke-1) solid var(--c-read); background: var(--c-bg); }
-.p1-stk__ceiling { position: absolute; width: 8px; height: 48px; margin: -24px 0 0 -4px; border-radius: 4px; background: var(--c-hidden); }
-/* Under the scale, on one row: the range of the six, ending where their outline ends, and
-   the ceiling's value, starting to the right of its bar. */
-.p1-stk__kept, .p1-stk__top {
-  position: absolute; margin-top: var(--sp-3);
-  font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); white-space: nowrap;
-}
-.p1-stk__kept { color: var(--c-read); }
-.p1-stk__top { color: var(--c-hidden); }
-/* The magnifier: two lines fan out from the stretch on the scale to a strip that shows it
-   enlarged; in the strip the six scores, a brace over them and their range, and a scale of
-   its own (a line at every 0.01, the first and the last numbered under the dots). */
-.p1-stk__fan { position: absolute; left: 0; top: 100px; display: block; fill: none; stroke: var(--c-line); stroke-width: 2; }
-.p1-stk__zoom {
-  position: absolute; left: 0; top: 144px; width: 1728px; height: 216px;
-  border: var(--stroke-1) solid var(--c-line); border-radius: var(--radius-2); background: var(--c-surface);
-}
-.p1-stk__grid { position: absolute; width: var(--stroke-1); margin-left: -1px; background: var(--c-line); opacity: .5; }
-.p1-stk__at {
-  position: absolute; transform: translateX(-50%);
-  font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); color: var(--c-dim); white-space: nowrap;
-}
-.p1-stk__range {
-  position: absolute; top: var(--sp-1); transform: translateX(-50%);
-  font: 600 var(--fs-3)/var(--lh-3) var(--font-mono); color: var(--c-read); white-space: nowrap;
-}
-.p1-stk__span {
-  position: absolute; top: 62px; height: 12px; border: var(--stroke-1) solid var(--c-read); border-bottom: 0;
-  border-radius: var(--radius-1) var(--radius-1) 0 0;
-}
-.p1-stk__rail { position: absolute; left: var(--sp-6); right: var(--sp-6); height: var(--stroke-1); margin-top: -1px; background: var(--c-line); }
-/* Where the strip stood: what a ceiling is and how recent work gets one, then, large, the
-   reading it invites, until the panel of questions takes that line's place. */
-.p1-stk__ceil { position: absolute; left: 0; right: 0; top: 156px; display: grid; row-gap: var(--sp-2); }
-.p1-stk__ceil p { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); }
-.p1-stk__ceil b { font-weight: 600; color: var(--c-hidden); }
-.p1-stk__ceil .p1-stk__ask {
-  margin-top: var(--sp-12); text-align: center;
-  font: 600 var(--fs-4)/var(--lh-4) var(--font-serif); color: var(--c-text);
-}
-/* The panel: the three questions, each behind its number in a ring, under two heads: the
-   two that the ceiling raises (the title's two), and, set off by a rule, what they mean for
-   comparing monitors. */
-.p1-stk__settings { position: absolute; left: 0; right: 0; top: 372px; }
-.p1-stk__panel {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--sp-8);
-  padding: var(--sp-4) var(--sp-6); border: var(--stroke-1) solid var(--c-line); border-radius: var(--radius-2);
-  background: var(--c-surface);
-}
-.p1-stk__group { padding-bottom: var(--sp-1); font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c-dim); white-space: nowrap; }
-.p1-stk__panel [data-group="then"] { margin-left: calc(-1 * var(--sp-4)); padding-left: var(--sp-4); border-left: var(--stroke-1) solid var(--c-line); }
-.p1-stk__choice { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: var(--sp-4); align-items: center; min-height: 104px; }
+/* The plot, in its own pixels (parts/part1.js, PLOT), under a first row one line high, which
+   is where slides 9 and 10 set theirs: the upright AUROC axis (core/kit.css, .dk-axis) with
+   its two ends and no tick between them, the monitors as dots in the teal of what a reader
+   gives, and over them the ceiling line (core/kit.css, .dk-ceiling) in the amber of what is
+   built from continuations. */
+.p1-stk__plot { position: absolute; left: 0; top: calc(var(--lh-1) + var(--sp-3)); display: block; overflow: visible; }
+.p1-stk__plot text { font: 400 var(--fs-0) var(--font-sans); fill: var(--c-dim); }
+.p1-stk__plot .p1-stk__monitor { fill: var(--c-read); transform-box: fill-box; transform-origin: center; }
+.p1-stk__plot .p1-stk__who { fill: var(--c-read); text-anchor: middle; }
+/* The line's tag beats once, from its left end, when the first question names the ceiling. */
+.p1-stk__plot .dk-ceiling__tag { transform-box: fill-box; transform-origin: 0 50%; }
+/* Left of the plot: the paper's sentence on the ceiling, its word in the line's color, and
+   under it the two questions, each behind its number in a ring of Part 3's violet. */
+.p1-stk__story { position: absolute; left: 0; top: 72px; width: 760px; display: grid; row-gap: var(--sp-8); }
+.p1-stk__judged { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); }
+.p1-stk__judged b { color: var(--c-hidden); }
+.p1-stk__asks { display: grid; row-gap: var(--sp-4); }
+.p1-stk__ask { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: var(--sp-4); align-items: center; min-height: 64px; }
 .p1-stk__knob {
-  position: relative; width: 64px; height: 64px; border: var(--stroke-1) solid var(--c-faint); border-radius: 50%;
+  position: relative; width: 64px; height: 64px; border: var(--stroke-1) solid var(--c-open); border-radius: 50%;
   background: var(--c-surface-2);
 }
 .p1-stk__num { position: absolute; inset: 0; display: grid; place-items: center; font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); color: var(--c-text); }
-.p1-stk__knob.p1-is-named { border-color: var(--c-open); }
-/* A question's words: their place stays empty until the click that asks the three. */
 .p1-stk__name { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); }
 /* In a frame, what the project is about and what it is not (the scope line, core/kit.js,
-   scope: the closing slide shows the same frame); under it, its two limits. */
+   scope: the closing slide shows the same frame); under it, what a score depends on and,
+   dim, how most of the analyses stand. */
 .p1-stk__aim { position: absolute; left: 0; right: 0; bottom: 0; display: grid; row-gap: var(--sp-2); }
-.p1-stk__limits { display: flex; flex-wrap: wrap; column-gap: var(--sp-8); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); }
+.p1-stk__limits { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-text); }
+.p1-stk__limits span + span { color: var(--c-dim); white-space: nowrap; }
 
-/* ---------- slide 4: the task, two runs, the counts, how often the hint is restated, the second task ---------- */
+/* ---------- slide 4: the task, two runs, the counts, how often the hint is mentioned, the second task ---------- */
 .p1-data { position: absolute; inset: 0; }
 .p1-data b { font-weight: 600; }
 /* The second half of the title, from its comma on, waits for the count of click 3; it
@@ -280,18 +231,26 @@
 
 /* Wow 1. The bar now stands at the top. Under its red part, and as wide: a brace, the
    question, and a grid of a thousand cells for those traces, drawn to scale (a row to the
-   hundred; a cell is small until it lights up); beside the grid the share that restates the hint. Under them the
+   hundred; a cell is small until it lights up); beside the grid the share that mentions the hint. Under them the
    first limit of the talk. */
 .p1-data__wow { position: absolute; inset: 0; }
 .p1-data__of {
   position: absolute; left: 0; top: 80px; height: 8px; border: var(--stroke-1) solid var(--c-alarm); border-top: 0;
   border-radius: 0 0 var(--radius-1) var(--radius-1);
 }
-.p1-data__head { position: absolute; left: 0; top: 92px; display: flex; align-items: baseline; justify-content: space-between; column-gap: var(--sp-6); white-space: nowrap; }
+/* The question and, under it, one line on what the grid shows and what a dot stands for:
+   both as wide as the red part at most. */
+.p1-data__head { position: absolute; left: 0; top: 92px; white-space: nowrap; }
 .p1-data__q { font: 600 var(--fs-2)/var(--lh-2) var(--font-sans); color: var(--c-text); }
 .p1-data__unit { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); }
 .p1-data__grid { position: absolute; top: 176px; }
 .p1-data__grid .dk-grid i:not(.is-on) { transform: scale(var(--p1-unlit)); }
+/* The key of the grid's dots, under its left edge: a lit dot and a dark one as the grid
+   draws them (the dark one is small), at twice their size so that the key can be read. */
+.p1-data__key { position: absolute; top: 284px; display: flex; column-gap: var(--sp-8); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
+.p1-data__key span { display: flex; align-items: center; column-gap: var(--sp-2); }
+.p1-data__key i { width: 16px; height: 16px; border-radius: 50%; background: var(--c-read); }
+.p1-data__key i.p1-is-unlit { background: var(--c-line); transform: scale(var(--p1-unlit)); }
 .p1-data__grid .dk-lens { left: -14px; top: -8px; height: 114px; opacity: 0; }
 .p1-data__says { position: absolute; right: 0; top: 128px; display: grid; }
 .p1-data__lead, .p1-data__tail { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-dim); }
@@ -320,21 +279,17 @@
 .p1-ran__count { position: absolute; left: 0; top: 40px; display: flex; align-items: baseline; column-gap: var(--sp-4); white-space: nowrap; }
 .p1-ran__n { display: inline-block; font: 600 var(--fs-6)/var(--lh-6) var(--font-mono); color: var(--tone, var(--c-text)); text-align: right; }
 .p1-ran__noun { font: 600 var(--fs-2)/var(--lh-2) var(--font-sans); color: var(--c-text); }
+/* Under the count of continuations: the later check with more of them, a size smaller so
+   that it stays left of the bars in a wider face. */
+.p1-ran__more { position: absolute; left: 0; top: 132px; font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
+.p1-ran__more b { color: var(--tone, var(--c-text)); }
 /* The bar and its lines. The three bars start at one place and share one scale, so their
-   lengths compare; a segment is placed and sized in stage pixels. The traces without the
-   hint are an outline that grows from the left (--p1-grow, 0% to 100%). */
+   lengths compare; a segment is placed and sized in stage pixels. */
 .p1-ran__detail { position: absolute; left: 660px; top: 12px; }
 .p1-ran__bar { position: relative; height: 20px; margin-bottom: var(--sp-1); }
 .p1-ran__bar i { position: absolute; top: 0; height: 100%; border-radius: 4px; background: var(--tone); }
-.p1-ran__bar i[data-seg="unhinted"] {
-  background: none; border: var(--stroke-1) solid var(--c-faint);
-  clip-path: inset(0 calc(100% - var(--p1-grow, 100%)) 0 0);
-}
-.p1-ran__parts, .p1-ran__line { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
-.p1-ran__parts b, .p1-ran__line b { color: var(--c-text); }
-/* Under the first bar, each part's count under the place where the part starts. */
-.p1-ran__parts { position: relative; height: var(--lh-1); }
-.p1-ran__parts span { position: absolute; top: 0; }
+.p1-ran__line { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
+.p1-ran__line b { color: var(--c-text); }
 /* Under a row's lines, from the last click on: what its count lets us measure, behind a
    small tag in the part's teal. */
 .p1-ran__for { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); white-space: nowrap; }

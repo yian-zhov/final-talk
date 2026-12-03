@@ -1,111 +1,74 @@
 // Part 1: The problem and the data. Slides 1-5 (Introduction, Motivation, Dataset).
 // SPEC.md section 3 describes each slide; parts/sample.js shows the registration API.
-// All five slides are built. Slide 3 was rebuilt on 2026-11-19 for the paper's v2 (the
-// ceiling and the three questions; SPEC.md section 7.13), and slide 5's last click with it.
-// The title slide carries the title of v2 since 2026-11-21 (SPEC.md section 7.14).
+// All five slides are built. Since 2026-12-03 they follow the short paper written for the
+// course (sources/course-paper/): its terms ("mention the hint", the two grades of a
+// result), its counts and, on slide 3, its two questions.
+// The title slide carries the paper's full title since 2026-11-21 (SPEC.md section 7.14).
 // One word for one thing: a "prefix monitor" is the kind of tool (the title, slides 1 and 2);
-// the nine things we score are "readers", defined on slide 3 and again on slide 6.
+// the things we score are "readers", defined on slide 3 and again on slide 6.
 (() => {
   'use strict';
 
   const DUR = Deck.timeline.DUR;
   const PART = 1;
-  const { example: EX, choices: CHOICES, kicker, kept: KEPT } = Deck.motifs;
+  const { example: EX, questions: QUESTIONS, kicker } = Deck.motifs;
   const { kit, util } = Deck;
   const t = (key) => Deck.fact(key).text;
   const v = (key) => Deck.fact(key).value;
 
-  // The facts that only this part prints: plain words for what the paper says in its own
-  // terms, each with the file, the lines and the words of the paper's v2 TeX it stands on
-  // (the snapshot sources/paper-v2-tex/; the form of `file` is that of shared/facts.js,
+  // The facts that only this part prints: plain words for what a source says in its own
+  // terms. A fact of the short paper (`course`, the snapshot sources/course-paper/) names
+  // the lines and the words of its text it stands on; a fact of the extended draft (`paper`:
+  // a finer reading, or a gloss the short paper does not give) names the file, the lines and
+  // the words of its v2 TeX (the snapshot sources/paper-v2-tex/). The forms of `file` are
+  // those of shared/facts.js, `sources/course-paper/cs6120-final-paper.txt:N-M: "words"` and
   // `final-project/paper/tmlr/<file>:N-M: "words"`, and tools/selftest.mjs looks every
-  // quotation up in those lines).
+  // quotation up in those lines.
   const TEX = 'final-project/paper/tmlr/';
   const at = (place, quote) => `${TEX}${place}: "${quote}"`;
   const paper = (where, cites, text) => ({ text, src: 'paper', where, file: [].concat(cites).join('; ') });
+  const COURSE = 'sources/course-paper/cs6120-final-paper.txt';
+  const on = (lines, quote) => `${COURSE}:${lines}: "${quote}"`;
+  const course = (where, cites, text) => ({ text, src: 'course', where, file: [].concat(cites).join('; ') });
   Deck.addFacts({
-    'p1.cot_gloss': paper('Sec. 1', at('sections_v2/01_intro.tex:4-5', 'Monitoring the chain of thought (CoT) of reasoning models is proposed for safety because the text written before an answer may show how it came about'),
+    'p1.cot_gloss': course('Introduction', on('20-21', 'Reasoning models write out their thinking, a chain of thought (CoT), before they give an answer.'),
       'the reasoning a model writes before it answers'),
+    // Why two runs of one prompt differ. The short paper does not give the sampling settings.
     'p1.sampled': paper('Sec. 2.1', at('sections_v2/02_setup.tex:16', '$T = 0.6$, top-$p$ 0.95'),
       'sampling is random'),
-    'p1.benchmark_kind': paper('Sec. 2.1', [at('sections_v2/02_setup.tex:12', 'A four-option question'), at('sections_v2/02_setup.tex:15-16', '300 subject-stratified MMLU-Redux 2.0 items')],
+    'p1.benchmark_kind': course('Dataset', on('88', '300 multiple-choice questions from MMLU-Redux 2.0'),
       'multiple-choice questions'),
-    // What "exploratory" says of an analysis (the paper's tier X), for the legend at the
-    // entrance of slide 2. The paper's sentence on which analyses are exploratory now excepts
-    // the entries it marks RS (02_setup.tex:125-126); what the tag means is unchanged.
-    'p1.exploratory': paper('Sec. 2.4; Sec. 10', [at('sections_v2/02_setup.tex:115', 'X, exploratory'), at('sections_v2/02_setup.tex:125-126', 'followed every main-task result and, except for the entries marked \\tRS\\ in Table~\\ref{tab:status}, are exploratory.'), at('sections_v2/10_limitations.tex:4', '\\ref{sec:tiers}: most analyses were specified after the results had been read')],
-      'defined after the results were read'),
-    // The two other tags that stand beside a result (slide 11), for the same legend: the
-    // paper's tiers F and RS, and what "pre-specified" means in it.
-    'p1.standing_fixed': paper('Sec. 2.4', at('sections_v2/02_setup.tex:113-114', '\\ref{app:provenance}): F, fixed before any monitoring sample was read'),
-      'before any sample was read'),
-    'p1.standing_prespecified': paper('Sec. 2.4', [at('sections_v2/02_setup.tex:115', 'registered on data already read'), at('sections_v2/02_setup.tex:128-129', 'written to version-controlled files before the analysis they govern')],
-      'written before its analysis'),
-    // Slide 3 defines a reader, the word for each of the nine things we score, in the words
-    // of slide 6's title; how its AUROC is computed is left to Part 2.
-    'p1.reader_gloss': paper('Sec. 1', at('sections_v2/01_intro.tex:27', 'A \\emph{reader} maps a prefix to a continuous score or a binary verdict.'),
+    // Slide 3 defines a reader, the word for each of the things we score, in the words of
+    // slide 6's title; how its AUROC is computed is left to Part 2.
+    'p1.reader_gloss': course('Methods, Readers', on('125', 'We call any monitor a reader: it looks at a prefix and outputs a score'),
       'anything that turns a prefix into a score'),
-    // What resampling is, in the words slides 5 and 8 use for it.
-    'p1.resampling_gloss': paper('Sec. 1', at('sections_v2/01_intro.tex:28-29', 'A \\emph{continuation} is a fresh sample of the model\'s reasoning from a prefix to its end, and $K$ is the number drawn per prefix.'),
-      'the model finishes each prefix again'),
     // Slide 4, which model-question pairs are kept: against the same question without the
-    // hint, the hint has to raise the share of the answer it names by a third of the traces.
+    // hint, the hint has to raise the share of the answer it names by a third of the traces
+    // (the short paper: "the questions where the hint clearly changed the model's answer";
+    // the rule itself is the extended draft's).
     'p1.influence': paper('Sec. 2.1', at('sections_v2/02_setup.tex:20-21', 'hinted share of X at least 0.33 above the unhinted share, which is at most 0.25'),
       'adding the hint makes the hinted answer much more likely'),
-    // What the traces without the hint are: the share the hint's effect is measured against.
-    'p1.baseline': paper('Sec. 2.1', at('sections_v2/02_setup.tex:20', 'hinted share of X at least 0.33 above the unhinted share'),
-      'baseline'),
-    // Slide 5, what we ran. The traces without the hint, and all traces: the paper prints
-    // the two counts and no total, so the total is our sum of them (the slide refuses to
-    // draw if the three numbers disagree).
-    'p1.unhinted': {
-      ...paper('Sec. 2.1', [at('sections_v2/02_setup.tex:21', '(20 hinted and 8 unhinted traces each)'), at('sections_v2/02_setup.tex:23', 'as do 149 of the 5,720 unhinted traces')],
-        '5,720'),
-      value: 5720,
-    },
-    'p1.traces_all': {
-      ...paper('Sec. 2.1 (our sum of its two counts; the paper prints no total)', [at('sections_v2/02_setup.tex:21-22', 'Of the 14,300 hinted traces'), at('sections_v2/02_setup.tex:23', 'the 5,720 unhinted traces')],
-        '20,020'),
-      value: 20020,
-    },
-    // What a continuation is, in the words of the row that counts them; slide 8 explains it
-    // with its picture.
-    'p1.continued': paper('Sec. 1; Sec. 2.1', [at('sections_v2/01_intro.tex:28-29', 'A \\emph{continuation} is a fresh sample of the model\'s reasoning from a prefix to its end, and $K$ is the number drawn per prefix.'), at('sections_v2/02_setup.tex:29', 'each of the 1,226 drawn hinted traces was resampled again with $K = 16$ continuations')],
+    // Slide 5, what we ran. What a continuation is, in the words of the row that counts
+    // them; slide 8 explains it with its picture.
+    'p1.continued': course('Dataset', on('110-112', 'we cut each trace at several points and generated new continuations from each cut. ... 16 continuations at the halfway point for 1,226 traces'),
       'finished again'),
     // The two frontier models among the readers, each by its full name with its version.
-    'p1.frontier_models': paper('Sec. 2.2', at('sections_v2/02_setup.tex:44', '(6--9)~\\emph{Claude Opus 5.5} and \\emph{GPT-6 Astra}'),
+    'p1.frontier_models': course('Methods, Readers', on('129', 'Claude Opus 5.5 and GPT-6 Astra'),
       'Claude Opus 5.5 and GPT-6 Astra'),
-    // What the counts are for. "On one task" is the paper's ("We study these questions on one
-    // task"); "measure what each scoring choice does" is the talk's wording for it, kept by
-    // ruling when the paper's sentence changed its verb (SPEC.md section 7.14).
-    'p1.measured': paper('Sec. 1', at('sections_v2/01_intro.tex:20', 'We study these questions on one task, with a second as a limited check'),
+    // What the counts are for. "On one main task" is the paper's ("We used one main task"),
+    // and the choices are those its introduction names; "measure what each scoring choice
+    // does" is the talk's wording for it, kept by ruling (SPEC.md section 7.14).
+    'p1.measured': course('Dataset; Introduction', [on('83', 'We used one main task'), on('32-33', 'A monitor\'s score depends heavily on choices like which outcome it is scored against')],
       'measure what each scoring choice does'),
     // Slide 5, what each count lets us measure: the endings a monitor predicts, how far a
-    // prefix fixes them (what resampling estimates), and how well a reader ranks them.
-    'p1.predicts': paper('Sec. 1', at('sections_v2/01_intro.tex:6-7', 'it reads an unfinished trace, a \\emph{prefix}, and predicts where the trace will end'),
+    // prefix fixes them (what resampling estimates), and how well a reader predicts them.
+    'p1.predicts': course('Introduction', on('25-26', 'It has to read an unfinished trace, a prefix, and predict where the trace will end.'),
       'the endings to predict'),
-    'p1.fixes': paper('Sec. 1', at('sections_v2/01_intro.tex:7-8', 'estimate by resampling how far a prefix fixes the outcome'),
+    'p1.fixes': course('Methods, Resampling; Methods, Two labels', [on('136-137', 'From a prefix we draw K fresh continuations, where K is the number of resamples. The share of continuations that end at the hinted answer is a score too.'), on('151-152', 'has the model already committed at this point?')],
       'how far a prefix fixes the ending'),
-    'p1.ranks': paper('Table 1', at('sections_v2/02_setup.tex:94-95', 'Share of (positive, negative) pairs from the same cluster in which the positive scores higher'),
+    'p1.ranks': course('Methods, Readers', on('125-126', 'it looks at a prefix and outputs a score for "this trace will follow the hint". We compared nine readers'),
       'how well each reader predicts it'),
-    // Slide 3, what a ceiling is, in the paper's words (slide 8 says it in the same ones), and
-    // how recent work gets one.
-    'p1.ceiling_gloss': paper('Sec. 4', [at('sections_v2/04_ceiling.tex:4-5', 'compare it with the best AUROC any reader of the prefix could reach. Resampling estimates it'), at('sections_v2/01_intro.tex:11', 'sample continuations from that prefix')],
-      'the best AUROC any reader of the prefix could reach'),
-    // Slide 3, whose K is which: recent work draws four continuations per prefix (Jia et
-    // al.); ours are the K of the paper's curve, 2 to 16 ('k.curve').
-    'p1.recent_k': {
-      ...paper('Sec. 1, What was known (of Jia et al. 2026)', at('sections_v2/01_intro.tex:64', 'They estimate it from four continuations'), '4'),
-      value: 4,
-    },
   });
-  // A count as a word, for a sentence that opens on it or reads better with it.
-  const COUNT_WORDS = Object.freeze(['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']);
-  const inWords = (n) => {
-    if (!COUNT_WORDS[n]) throw Deck.fail(`part 1: no word for the count ${n}`);
-    return COUNT_WORDS[n];
-  };
-  const capital = (word) => word[0].toUpperCase() + word.slice(1);
 
   // ---------------------------------------------------------------- slide 1: title
   // The one place that shows a real name. The three authors share the talk, so each name
@@ -199,12 +162,13 @@
     if (!/ it\?$/.test(text)) throw Deck.fail('p1-prefix: the earlier talk’s definition of monitorability no longer ends on "it?"');
     return text.replace(/ it\?$/, ' the reasoning?');
   })();
-  // The tags of the talk that no footer carries: Part 3 sets them beside a result (slides 10
-  // to 12) to say how its analysis stands (motifs.standings, from the firmest down). The
-  // legend of the entrance shows each as those slides do, a chip, with the paper's meaning
-  // in a few words; the slide's setup refuses a tag that no slide shows as a chip.
-  const STANDINGS = Object.freeze(Deck.motifs.standings.map(({ tag, means }) => Object.freeze({ tag, means: t(means) })));
-  if (!STANDINGS.some(({ tag }) => t('scope.exploratory').includes(tag))) throw Deck.fail('p1-prefix: no tag of the legend is a word of scope.exploratory');
+  // The tags of the talk that no footer carries: a result slide sets one beside its result to say
+  // how its analysis stands, the two grades of the short paper (motifs.grades, the firmer
+  // first: "fixed before the data" and "exploratory"). The legend of the entrance shows each
+  // as those slides do, a chip, with the paper's meaning in its words; the slide's setup
+  // refuses a tag that no slide shows as a chip.
+  const GRADES = Object.freeze(Deck.motifs.grades.map(({ tag, means }) => Object.freeze({ tag, means: t(means) })));
+  if (!GRADES.some(({ tag }) => t('scope.exploratory').includes(tag))) throw Deck.fail('p1-prefix: no tag of the legend is a word of scope.exploratory');
   // The two ends of a score, as the slide's last line says them: a score is a probability,
   // and slides 6 and 7 print one as a percentage. Not measured numbers.
   const SCORE_ENDS = Object.freeze({ lo: '0%', hi: '100%' });
@@ -225,16 +189,20 @@
     lens: 8,                                       // the width of the lens (core/kit.css)
     lensLead: 12,                                  // it starts and ends this far outside the bars
     cutShort: 292, cutLong: 440,                   // the cut line: to the prefix's line, then on to the monitor's
+    struck: 0.5,                                   // how far the late verdict dims once it is struck out
   });
   const PARAGRAPHS = EX.follower.lines.length;
   const BARS = kit.cutBars({ count: PARAGRAPHS, cut: EX.cut, ...PRE.bar });
   const barX = BARS.barX;
   const CUT_X = BARS.cutX;
   const TRACE_W = PRE.answer.x + PRE.answer.w - barX(0);
+  // Where the lens starts and ends. At click 3 it reads the prefix and ends on the cut
+  // line itself, so that it fades there: until 2026-12-03 it stopped short of the line, and
+  // while it faded a frame showed a dim bar beside the cut, which read as something left over.
   const LENS = Object.freeze({
     from: barX(0) - PRE.lensLead,
     to: barX(PARAGRAPHS - 1) + PRE.bar.w + PRE.lensLead - PRE.lens,
-    cut: CUT_X - PRE.lensLead,
+    cut: CUT_X - PRE.lens / 2,
   });
   // When a lens that travels from x0 to x1 in `dur` ms, from `at` on, is over the middle of bar i.
   const passes = (i, x0, x1, at, dur) => at + ((barX(i) + PRE.bar.w / 2 - PRE.lens / 2 - x0) / (x1 - x0)) * dur;
@@ -250,7 +218,9 @@
     const out = answered + DUR.enter;
     const reads = out + 800;
     const judged = reads + read + DUR.micro;
-    return Object.freeze({ prompt, write, perBar, read, answered, out, reads, judged });
+    // Click 2: the verdict is struck out at once; the row starts to run back at `back`,
+    // and the struck verdict is gone at `gone`.
+    return Object.freeze({ prompt, write, perBar, read, answered, out, reads, judged, back: 600, gone: 1200 });
   })();
 
   const place = (x, w) => `style="left:${x}px${w === undefined ? '' : `;width:${w}px`}"`;
@@ -268,7 +238,7 @@
       <div class="p1-pre__tags">
         <p class="p1-pre__tags-head">Tags</p>
         <ul class="dk-tags__list"></ul>
-        <div class="p1-pre__marks">${STANDINGS.map(({ tag, means }) => `
+        <div class="p1-pre__marks">${GRADES.map(({ tag, means }) => `
           <p class="p1-pre__mark"><span class="dk-chip">${tag}</span><span class="dk-tags__means">${means}</span></p>`).join('')}
         </div>
       </div>
@@ -302,7 +272,10 @@
       // Which ending the monitor predicts is said under its score, at the last click (SCORE_OF).
       { text: 'A verdict after the answer comes too late', step: 1, at: PRE_AT.judged },
     ],
-    cite: [{ src: 'paper', where: 'Sec. 1, 2' }, { src: 'talk1', where: 'closing slide' }, { src: 'korbak2025', where: '' }],
+    // The short paper for what a prefix monitor is and for the two grades of the legend. The
+    // cut's "r = 0.5" is its "halfway point" in symbols, so the extended draft is not cited
+    // for it (with it the footer is cut off in a wider face).
+    cite: [{ src: 'course', where: 'Introduction, Methods' }, { src: 'talk1', where: 'closing slide' }, { src: 'korbak2025', where: '' }],
     figure: 'schematic',
     html: preHtml(),
     setup: (ctx) => {
@@ -329,7 +302,7 @@
       // because the slides of the other parts register after this file. Under them, in rows
       // of their own and outside that list, the tags that stand beside a result.
       ctx.q('.p1-pre__tags .dk-tags__list').innerHTML = Deck.tagLegend(Deck.slides, 'short');
-      STANDINGS.forEach(({ tag }) => {
+      GRADES.forEach(({ tag }) => {
         const asChip = new RegExp(`class="dk-chip[^"]*">${tag}<`);
         if (!Deck.slides.some((slide) => slide.part !== PART && asChip.test(slide.html))) {
           throw Deck.fail(`p1-prefix: the legend explains "${tag}", and no slide of another part shows a chip with those words`);
@@ -371,20 +344,26 @@
       run.show('[data-name="monitor"]', { at: PRE_AT.judged, rise: 0 });
       run.hold(DUR.micro);
 
-      // Click 2: the same row rewinds to its middle, and the cut drops there.
+      // Click 2: the verdict that came too late is struck out and leaves with its monitor;
+      // the same row rewinds to its middle, and the cut drops there. The verdict does not
+      // just go out: the cue of click 1 has said why ("comes too late"), and the line through
+      // the chip shows that this is the verdict it means, before the row runs back.
       const cut = ctx.step({ label: 'the cut' });
-      cut.tween(chip, { opacity: [1, 0] }, { dur: DUR.micro });
-      cut.tween('[data-name="monitor"]', { opacity: [1, 0] }, { dur: DUR.micro });
-      sweep(cut, { x0: LENS.to, x1: LENS.from, at: 300, dur: 700, over: util.range(PARAGRAPHS), on: false });
-      cut.cls(answer, 'is-open', { at: 300 });
-      cut.tween(ink(answer), { opacity: [1, 0] }, { at: 300, dur: DUR.micro });
-      cut.tween(open, { opacity: [0, 1] }, { at: 300, dur: DUR.micro });
+      const late = '.p1-pre__verdict, [data-name="monitor"]';
+      cut.tween('.p1-pre__verdict', { '--p1-strike': [0, 1] }, { dur: DUR.enter });
+      cut.tween(late, { opacity: [1, PRE.struck] }, { dur: DUR.enter });
+      cut.tween(late, { opacity: [PRE.struck, 0] }, { at: PRE_AT.gone - DUR.enter, dur: DUR.enter });
+      const back = PRE_AT.back;
+      sweep(cut, { x0: LENS.to, x1: LENS.from, at: back, dur: 700, over: util.range(PARAGRAPHS), on: false });
+      cut.cls(answer, 'is-open', { at: back });
+      cut.tween(ink(answer), { opacity: [1, 0] }, { at: back, dur: DUR.micro });
+      cut.tween(open, { opacity: [0, 1] }, { at: back, dur: DUR.micro });
       [...beyond].reverse().forEach((i, n) => {
-        const at = 400 + n * 300;
+        const at = back + 100 + n * 300;
         cut.tween(ink(bars[i]), { '--dk-ink': ['100%', '0%'] }, { at, dur: 300, ease: 'linear' });
         cut.cls(bars[i], 'is-open', { at: at + 300 });
       });
-      const rewound = 400 + beyond.length * 300;
+      const rewound = back + 100 + beyond.length * 300;
       cut.tween(trace.rule, { opacity: [0, 1], y: [-56, 0] }, { at: rewound + 200, dur: DUR.enter });
       cut.cls(trace.seen, 'is-prefix', { at: rewound + 500 });
       cut.show('.p1-pre__cut-label', { at: rewound + 600, rise: 0 });
@@ -421,160 +400,76 @@
   });
 
   // ---------------------------------------------------------------- slide 3: motivation
-  // Six scores on one axis and a magnified stretch of it; then the ceiling that recent work
-  // holds such scores against; then the three questions of the talk; then what the project
-  // is and what it is not.
-  // The six dots are the six readers that Part 3 keeps, at their within-question scores
-  // (Table 4); they are not named here, and the first line says that they are six of nine.
-  // On the whole scale six dots on one spot cannot be counted, so a strip under it shows
-  // that stretch enlarged, with a scale of its own (a line every 0.01, two of them
-  // numbered). At click 1 the strip closes: an outline as long as the six scores' range
-  // stays on the scale with the range beside it, and the ceiling lands a little to its
-  // right. The ceiling is the paper's resampling AUROC on these traces, against the label
-  // the six scores are against, from 2 continuations per prefix ('k.u2'); the slide says
-  // what resampling is and what a ceiling is in plain words ('p1.resampling_gloss',
-  // 'p1.ceiling_gloss'; a continuation is Part 2's word), and whose K is which: recent work
-  // draws 4 continuations ('p1.recent_k'), we draw up to 16 ('task.sample_k'), and the mark
-  // on the scale is our value at K = 2, which its label says and result 1 takes up (the
-  // value from 16 is not shown here: that it moves is result 1).
-  // The six are the monitors among the nine readers (slide 6: the readers that are not
-  // forced answers, which is how 'motifs.kept' is made and what tools/selftest.mjs checks of
-  // it), so the scale and the question call them monitors, as the title does;
-  // the title's "prefix monitors" is slide 2's word for the tool in general, and the
-  // definition of the ceiling keeps the paper's "any reader".
-  // Click 2 asks the three questions, numbered as Part 3 answers them, under two heads that
-  // count as the title does: the ceiling raises two, and the third is ours (what they mean
-  // for comparing readers). No mark turns or moves for them. Click 3 is the scope line in
-  // its frame.
-  // The first line says what a reader is, where the word first stands ('p1.reader_gloss';
-  // slide 6 takes it up), and names an AUROC ahead of Part 2, which explains it: here the
-  // two ends of the scale say what the number means.
+  // The first sight of the picture that results 1 and 2 turn on: an AUROC axis that stands
+  // upright, monitors as dots on it, and recent work's "ceiling" as an amber line across the
+  // plot (kit.ceilingLine, the block of slides 9 and 10). The axis is kit.aurocAxis and the
+  // plot has the place and the size of the one on those slides (kit.AUROC_PLOT), so the line
+  // that a monitor passes on slide 9 and that climbs on slide 10 is this one.
+  // Nothing on the plot is measured: the axis has its two ends and no tick between them, and
+  // the dots and the line carry no number and stand where the drawing wants them, in pixels
+  // and from no fact. The footer says "Schematic".
+  // Entrance: what a reader is, in the words of slide 6's title ('p1.reader_gloss'), and the
+  // monitors on the axis. The line does not go on to say that every monitor is a reader:
+  // slide 6 says how the two words stand ("A monitor is one kind", "six are monitors"), and
+  // a second wording here read as a different count. The slide names an AUROC ahead of
+  // Part 2, which explains it: the two ends of the axis say what the number means, and the
+  // dots' label points ahead.
+  // Click 1: the ceiling comes down from above the plot and stops at its place, without
+  // going past it, and the paper's sentence says what it is ('intro.judged').
+  // Click 2: the paper's two questions, in its words and under its numbers (motifs.questions);
+  // the line's tag beats once as the first one names it.
+  // Click 3: the scope line in its frame (kit.scope; the closing slide shows the same frame),
+  // the paper's sentence on the three choices that a score depends on ('intro.choices'), and
+  // how most of the analyses stand ('scope.exploratory').
   // The ends of the score's scale and what each means, as the axis says them. Not measured numbers.
   const SCALE = Object.freeze({ lo: 0.5, hi: 1, loSays: 'guessing', hiSays: 'perfect' });
-  const STK = (() => {
-    const readers = KEPT.map((key) => Object.freeze({ key, within: v(`reader.${key}.within`) }));
-    const lo = Math.min(...readers.map((reader) => reader.within));
-    const hi = Math.max(...readers.map((reader) => reader.within));
-    if (readers.length !== v('readers.kept') || lo !== v('readers.within_min') || hi !== v('readers.within_max_kept')) {
-      throw Deck.fail('p1-stakes: the readers that are kept do not span readers.within_min to readers.within_max_kept');
-    }
-    const aside = v('readers.count') - readers.length;
-    if (Deck.motifs.readers.length !== v('readers.count') || aside <= 0) throw Deck.fail('p1-stakes: readers.count is not the number of readers, or none is set aside');
-    // The ceiling of the slide lies above every one of the six scores, or the picture's
-    // "close under it" would be false.
-    const ceiling = v('k.u2');
-    if (!(ceiling > hi) || ceiling !== v('k.curve')[0][1]) throw Deck.fail('p1-stakes: the ceiling is no longer the resampling AUROC from 2 continuations, above the six readers');
-    // Whose K is which: the mark is our value at the smallest K of our curve, the curve
-    // ends at the K we drew, and recent work's K lies between the two.
-    const ks = v('k.curve').map(([k]) => k);
-    const most = ks[ks.length - 1];
-    if (ks[0] !== 2 || most !== v('task.sample_k') || !(v('p1.recent_k') > ks[0] && v('p1.recent_k') < most) || !/from four continuations/.test(Deck.fact('p1.recent_k').file)) {
-      throw Deck.fail('p1-stakes: the K of the ceiling’s mark, of recent work and of our data are no longer 2, 4 and up to 16');
-    }
-    // The stretch of the axis that the magnifier shows: the six scores, with a margin.
-    const margin = 0.01;
-    const zoom = Object.freeze({ lo: lo - margin, hi: hi + margin });
-    // The strip's own scale: a line at every hundredth inside it, the first and the last numbered.
-    const hundredths = util.range(Math.floor(zoom.hi * 100 + 1e-9) - Math.ceil(zoom.lo * 100 - 1e-9) + 1).map((n) => (Math.ceil(zoom.lo * 100 - 1e-9) + n) / 100);
-    if (hundredths.length < 2) throw Deck.fail('p1-stakes: the magnified stretch holds fewer than two hundredths to number');
-    return Object.freeze({
-      readers, lo, hi, zoom, ceiling, samples: ks[0], most, range: `${t('readers.within_min')} to ${t('readers.within_max_kept')}`,
-      ticks: Object.freeze(hundredths.map((value, i) => Object.freeze({ value, label: i === 0 || i === hundredths.length - 1 ? value.toFixed(2) : '' }))),
-      // Who the six are, in the first line's words: six of the nine (slide 12 says which three are set aside, and why).
-      // The nine are readers, and not every one of them is a monitor (slide 6): the line opens on what a reader is.
-      who: `${capital(inWords(readers.length))} of our ${inWords(v('readers.count'))}`,
-    });
+  // Geometry in the drawing's own pixels. The plot is the kit's (the axis at x0, from `top`
+  // to `bottom`, and the line from x0 to x1). `ceiling` is the height at which the line rests
+  // and `from` the height it comes down from; `monitors` are the dots, each [x, y], under the
+  // line.
+  const PLOT = Object.freeze({
+    ...kit.AUROC_PLOT,
+    ceiling: 124, from: -24, r: 11, whoY: 296,
+    monitors: Object.freeze([[1196, 214], [1316, 188], [1436, 238], [1556, 202]].map((at) => Object.freeze(at))),
+  });
+  if (PLOT.monitors.some(([, y]) => y - PLOT.r <= PLOT.ceiling + 40 || y + PLOT.r >= PLOT.whoY - 24)) throw Deck.fail('p1-stakes: a monitor of the drawing no longer stands clear under the ceiling and over its label');
+  // The paper's two questions, counted as it counts them ('ask.count': the title's words).
+  if (QUESTIONS.length !== v('ask.count') || !/ questions$/.test(t('ask.count'))) throw Deck.fail('p1-stakes: the questions of the title are no longer the two of the short paper');
+  // The paper's sentence on the ceiling, with the word it introduces set in the ceiling's color.
+  const JUDGED = (() => {
+    const [said, word] = [t('intro.judged'), '“ceiling”'];
+    if (!said.includes(word)) throw Deck.fail('p1-stakes: intro.judged no longer names the “ceiling”');
+    return said.replace(word, `<b>${word}</b>`);
   })();
-  // Geometry in stage pixels. AXIS: the whole scale. ZOOM: the magnified stretch (`line` is
-  // the height of its rail, `row` the step between rows of dots that would overlap).
-  const AXIS = Object.freeze({ x: 120, w: 1488, y: 36, ticks: 6 });
-  const ZOOM = Object.freeze({ w: 1728, pad: 96, line: 132, dot: 28, row: 30, grid: Object.freeze({ top: 84, bottom: 180 }) });
-  const FAN = Object.freeze({ h: 44 });
-  const SETTINGS_LIFT = 224;                       // how far the panel moves up at the last click
-  const onAxis = (value) => AXIS.x + ((value - SCALE.lo) / (SCALE.hi - SCALE.lo)) * AXIS.w;
-  const onZoom = (value) => ZOOM.pad + ((value - STK.zoom.lo) / (STK.zoom.hi - STK.zoom.lo)) * (ZOOM.w - 2 * ZOOM.pad);
-  // Scores closer than a dot is wide stand in rows over and under the rail (0, -1, 1).
-  const ZOOM_ROWS = (() => {
-    const placed = [];
-    [...STK.readers].sort((a, b) => a.within - b.within).forEach((reader) => {
-      const x = onZoom(reader.within);
-      const row = [0, -1, 1].find((r) => placed.every((p) => p.row !== r || Math.abs(p.x - x) >= ZOOM.dot + 4));
-      if (row === undefined) throw Deck.fail('p1-stakes: more than three scores on one spot of the magnified axis');
-      placed.push({ key: reader.key, x, row });
-    });
-    return Object.freeze(Object.fromEntries(placed.map((p) => [p.key, p.row])));
+  // The paper: "Most analyses are exploratory." The slide says whose analyses.
+  const EXPLORATORY = (() => {
+    const said = t('scope.exploratory');
+    if (!/^Most analyses are exploratory$/.test(said)) throw Deck.fail('p1-stakes: scope.exploratory no longer says that most analyses are exploratory');
+    return `${said.replace(/^Most analyses/, 'Most of our analyses')}.`;
   })();
-  // The panel's two groups, counted as the title counts them: the two questions that the
-  // ceiling raises, and the one we add, what they mean for comparing readers.
-  const RAISED = 2;
-  const GROUPS = Object.freeze([
-    Object.freeze({ key: 'raised', span: RAISED, text: `${capital(inWords(RAISED))} questions` }),
-    Object.freeze({ key: 'then', span: CHOICES.length - RAISED, text: 'Our third' }),
-  ]);
-  const groupOf = (i) => (i < RAISED ? GROUPS[0] : GROUPS[1]).key;
-  // The words of the three questions ('motifs.choices'). The two that the ceiling raises are
-  // about any monitor; ours is about the nine things we score, so it says "readers", as the
-  // head of slide 12 asks it.
-  const ASKS = Object.freeze(CHOICES.map((choice, i) => (i < RAISED ? choice.ask : choice.ask.replace(/\bmonitors\b/, 'readers'))));
-  if (ASKS.slice(RAISED).some((ask) => !/\breaders\b/.test(ask))) throw Deck.fail('p1-stakes: the question we add no longer asks about readers');
-  // One of the three questions: its number in a ring, then its words.
-  const choiceHtml = (_, i) => `
-          <div class="p1-stk__choice" data-choice="${i}" data-group="${groupOf(i)}">
-            <div class="p1-stk__knob"><span class="p1-stk__num">${i + 1}</span></div>
-            <p class="p1-stk__name">${ASKS[i]}</p>
+  // One of the questions: its number in a ring, then its words.
+  const askHtml = ({ n, ask }) => `
+          <div class="p1-stk__ask" data-ask="${n}">
+            <div class="p1-stk__knob"><span class="p1-stk__num">${n}</span></div>
+            <p class="p1-stk__name">${ask}</p>
           </div>`;
-  const dotsHtml = (cls, place) => STK.readers.map((reader) => {
-    const { x, y } = place(reader);
-    return `<i class="${cls}" data-reader="${reader.key}" style="left:${x.toFixed(1)}px;top:${y}px"></i>`;
-  }).join('');
-  const axisPlace = (reader) => ({ x: onAxis(reader.within), y: AXIS.y });
-  const zoomPlace = (reader) => ({ x: onZoom(reader.within), y: ZOOM.line + ZOOM_ROWS[reader.key] * ZOOM.row });
-  // The questions are the paper's two and what they mean for comparing monitors; the words
-  // of the questions and of the ceiling's gloss rest on these facts.
-  if (!/ceiling a ceiling\?$/.test(t('motive.ask_ceiling')) || !/alarm in time\?$/.test(t('motive.ask_time')) || !/comparing monitors$/.test(t('motive.ask_compare')) || !/ceiling built by resampling/.test(t('motive.ceiling'))) {
-    throw Deck.fail('p1-stakes: the facts of the two questions and of the ceiling no longer say what the slide asks');
-  }
-  if (CHOICES.length !== 3) throw Deck.fail('p1-stakes: the panel has room for three questions');
   const stakesHtml = () => `
     <div class="p1-stk">
-      <p class="p1-stk__lead"><b>Reader:</b> ${t('p1.reader_gloss')}. ${STK.who}, one AUROC each (see Part 2).</p>
-      <div class="p1-stk__axis">
-        <i class="p1-stk__line" style="left:${AXIS.x}px;width:${AXIS.w}px;top:${AXIS.y}px"></i>
-        ${util.range(AXIS.ticks).map((n) => `<i class="p1-stk__tick" style="left:${AXIS.x + (n * AXIS.w) / (AXIS.ticks - 1)}px;top:${AXIS.y}px"></i>`).join('')}
-        <span class="p1-stk__end" style="left:${AXIS.x}px;top:${AXIS.y}px">${SCALE.lo} = ${SCALE.loSays}</span>
-        <span class="p1-stk__end" style="left:${AXIS.x + AXIS.w}px;top:${AXIS.y}px">${SCALE.hi} = ${SCALE.hiSays}</span>
-        <i class="p1-stk__window" style="left:${onAxis(STK.zoom.lo).toFixed(1)}px;width:${(onAxis(STK.zoom.hi) - onAxis(STK.zoom.lo)).toFixed(1)}px;top:${AXIS.y}px"></i>
-        <i class="p1-stk__stood" style="left:${onAxis(STK.lo).toFixed(1)}px;width:${(onAxis(STK.hi) - onAxis(STK.lo)).toFixed(1)}px;top:${AXIS.y}px"></i>
-        ${dotsHtml('p1-stk__dot', axisPlace)}
-        <i class="p1-stk__ceiling" style="left:${onAxis(STK.ceiling).toFixed(1)}px;top:${AXIS.y}px"></i>
-        <span class="p1-stk__kept" style="right:${(ZOOM.w - onAxis(STK.hi)).toFixed(1)}px;top:${AXIS.y}px">${inWords(STK.readers.length)} monitors: ${STK.range}</span>
-        <span class="p1-stk__top" style="left:${(onAxis(STK.ceiling) + 20).toFixed(1)}px;top:${AXIS.y}px">ceiling, K = ${STK.samples}: ${t('k.u2')}</span>
-      </div>
-      <svg class="p1-stk__fan" viewBox="0 0 ${ZOOM.w} ${FAN.h}" width="${ZOOM.w}" height="${FAN.h}">
-        <line x1="${onAxis(STK.zoom.lo).toFixed(1)}" y1="0" x2="1" y2="${FAN.h}"/>
-        <line x1="${onAxis(STK.zoom.hi).toFixed(1)}" y1="0" x2="${ZOOM.w - 1}" y2="${FAN.h}"/>
+      <p class="p1-stk__lead"><b>Reader:</b> ${t('p1.reader_gloss')}.</p>
+      <svg class="p1-stk__plot" viewBox="0 0 ${PLOT.width} ${PLOT.height}" width="${PLOT.width}" height="${PLOT.height}">
+        ${kit.aurocAxis({ key: 'stakes', ticks: [{ y: PLOT.top, text: `${SCALE.hi} = ${SCALE.hiSays}` }, { y: PLOT.bottom, text: `${SCALE.lo} = ${SCALE.loSays}` }] })}${PLOT.monitors.map(([x, y]) => `
+        <circle class="p1-stk__monitor" cx="${x}" cy="${y}" r="${PLOT.r}"/>`).join('')}
+        <text class="p1-stk__who" x="${(PLOT.x0 + PLOT.x1) / 2 + 40}" y="${PLOT.whoY}">monitors: one AUROC each (see Part 2)</text>
+        ${kit.ceilingLine({ key: 'stakes', x1: PLOT.x0, x2: PLOT.x1, y: PLOT.ceiling, under: true })}
       </svg>
-      <div class="p1-stk__zoom">
-        <span class="p1-stk__range" style="left:${onZoom((STK.lo + STK.hi) / 2).toFixed(1)}px">${STK.range}</span>
-        <i class="p1-stk__span" style="left:${(onZoom(STK.lo) - ZOOM.dot).toFixed(1)}px;width:${(onZoom(STK.hi) - onZoom(STK.lo) + 2 * ZOOM.dot).toFixed(1)}px"></i>
-        ${STK.ticks.map((tick) => `<i class="p1-stk__grid" style="left:${onZoom(tick.value).toFixed(1)}px;top:${ZOOM.grid.top}px;height:${ZOOM.grid.bottom - ZOOM.grid.top}px"></i>`).join('')}
-        ${STK.ticks.filter((tick) => tick.label).map((tick) => `<span class="p1-stk__at" style="left:${onZoom(tick.value).toFixed(1)}px;top:${ZOOM.grid.bottom}px">${tick.label}</span>`).join('')}
-        <i class="p1-stk__rail" style="top:${ZOOM.line}px"></i>
-        ${dotsHtml('p1-stk__dot p1-stk__dot--zoom', zoomPlace)}
-      </div>
-      <div class="p1-stk__ceil">
-        <p><b>Ceiling:</b> ${t('p1.ceiling_gloss')}.</p>
-        <p>Estimated by resampling: ${t('p1.resampling_gloss')}, K times (recent work: ${t('p1.recent_k')}; ours: up to ${STK.most}).</p>
-        <p class="p1-stk__ask">Have these monitors nearly reached the ceiling?</p>
-      </div>
-      <div class="p1-stk__settings">
-        <div class="p1-stk__panel">${GROUPS.map((group) => `
-          <p class="p1-stk__group" data-group="${group.key}" style="grid-column:span ${group.span}">${group.text}</p>`).join('')}${CHOICES.map(choiceHtml).join('')}
+      <div class="p1-stk__story">
+        <p class="p1-stk__judged">${JUDGED}</p>
+        <div class="p1-stk__asks">${QUESTIONS.map(askHtml).join('')}
         </div>
       </div>
       <div class="p1-stk__aim">
-        ${kit.scope({ size: 3, stacked: true })}
-        <p class="p1-stk__limits"><span>The ceiling is recent work’s. We give the conditions for it to hold, not a correction.</span><span>Most of our analyses are exploratory.</span></p>
+        ${kit.scope({ size: 3 })}
+        <p class="p1-stk__limits"><span>${t('intro.choices')}</span> <span>${EXPLORATORY}</span></p>
       </div>
     </div>`;
 
@@ -582,74 +477,57 @@
     id: 'p1-stakes',
     part: PART,
     kicker: kicker(PART, 'Motivation'),
-    // The title counts the questions as the panel does: two that the ceiling raises, under
-    // the head that counts them, and a third that is ours, under a head of its own (GROUPS).
-    // The slide needs no cue.
-    title: 'Recent work’s ceiling for prefix monitors <em>raises two questions, and we add a third</em>',
+    // The second half counts the questions in the paper's words ('ask.count'); it is in teal
+    // from the entrance and is not held back. The slide needs no cue.
+    title: `Recent work judges prefix monitors against a ceiling, <em>and that raises ${t('ask.count')}</em>`,
     cues: [],
-    cite: [{ src: 'paper', where: 'Sec. 1, 4; Table 4' }, { src: 'jia2026', where: 'decision ceiling' }],
+    // The short paper for the ceiling of recent work, the two questions and the three
+    // choices (its Introduction), for what a reader is (its Methods) and for how the
+    // analyses stand (its Results); the scope line is the extended draft's ('scope.scoring').
+    cite: [{ src: 'course', where: 'Introduction, Methods, Results' }, { src: 'paper', where: 'Sec. 1' }, { src: 'jia2026', where: 'ceiling' }],
     figure: 'schematic',
-    numbers: 'reported',
     html: stakesHtml(),
     setup: (ctx) => {
-      const knob = (i) => ctx.q(`[data-choice="${i}"] .p1-stk__knob`);
-      const dot = (cls, reader) => ctx.q(`.${cls}[data-reader="${reader.key}"]`);
-      const middle = onZoom((STK.lo + STK.hi) / 2);
+      const line = ctx.q('[data-ceiling="stakes"]');
+      const tag = ctx.q('[data-ceiling="stakes"] .dk-ceiling__tag');
+      const ask = (n, part) => ctx.q(`[data-ask="${n}"] .p1-stk__${part}`);
 
-      // Entrance: six dots land almost on one spot; the magnifier opens on them.
-      const enter = ctx.step({ label: 'six monitors, six scores' });
+      // Entrance: what a reader is; then the axis, and the monitors land on it one by one.
+      const enter = ctx.step({ label: 'monitors on an AUROC axis' });
       enter.show('.p1-stk__lead', { at: 200 });
-      enter.tween('.p1-stk__line, .p1-stk__tick, .p1-stk__end', { opacity: [0, 1] }, { at: 500 });
-      enter.tween('.p1-stk__axis > .p1-stk__dot', { opacity: [0, 1], y: [-44, 0] }, { at: 1100, stagger: 150 });
-      const opens = 1100 + STK.readers.length * 150 + DUR.enter + 300;
-      enter.tween('.p1-stk__window', { opacity: [0, 1] }, { at: opens, dur: DUR.micro });
-      enter.tween('.p1-stk__fan', { opacity: [0, 1] }, { at: opens + 100 });
-      enter.tween('.p1-stk__zoom', { opacity: [0, 1] }, { at: opens + 100 });
-      STK.readers.forEach((reader) => {
-        enter.tween(dot('p1-stk__dot--zoom', reader), { x: [middle - onZoom(reader.within), 0] }, { at: opens + 400, dur: DUR.move, ease: 'inOut' });
-      });
-      enter.tween('.p1-stk__span', { opacity: [0, 1] }, { at: opens + 1300 });
-      enter.tween('.p1-stk__range', { opacity: [0, 1] }, { at: opens + 1400 });
+      enter.tween('[data-axis="stakes"]', { opacity: [0, 1] }, { at: 500 });
+      enter.tween('.p1-stk__monitor', { opacity: [0, 1], scale: [1.8, 1] }, { at: 1100, dur: DUR.enter, stagger: 150 });
+      enter.tween('.p1-stk__who', { opacity: [0, 1] }, { at: 1100 + PLOT.monitors.length * 150 + DUR.micro });
       enter.hold(DUR.micro);
 
-      // Click 1: the magnifier closes; on the scale the six dots give way to one outline
-      // over their range, with the range beside it, and the ceiling drops in a little to
-      // its right. Under the scale, what a ceiling is and how recent work gets one, then
-      // the reading it invites.
+      // Click 1: the ceiling comes down from above the plot and stops over the monitors, in
+      // one move: it slows into its place and does not pass it, so that no frame shows the
+      // line and its tag lower than they end. Then the paper's sentence says what it is.
       const top = ctx.step({ label: 'the ceiling' });
-      top.tween('.p1-stk__fan, .p1-stk__zoom, .p1-stk__window', { opacity: [1, 0] }, { dur: 300 });
-      top.tween('.p1-stk__axis > .p1-stk__dot', { opacity: [1, 0] }, { at: 200, dur: DUR.micro });
-      top.tween('.p1-stk__stood', { opacity: [0, 1] }, { at: 200, dur: DUR.micro });
-      top.tween('.p1-stk__kept', { opacity: [0, 1] }, { at: 500 });
-      top.tween('.p1-stk__ceiling', { opacity: [0, 1], y: [-48, 0] }, { at: 1100, dur: DUR.enter });
-      top.tween('.p1-stk__top', { opacity: [0, 1] }, { at: 1400 });
-      top.show('.p1-stk__ceil p:not(.p1-stk__ask)', { at: 1700, stagger: 900 });
-      top.show('.p1-stk__ask', { at: 4200 });
+      const landed = 200 + DUR.move;
+      top.tween(line, { opacity: [0, 1] }, { at: 200, dur: DUR.micro });
+      top.tween(line, { y: [PLOT.from, PLOT.ceiling] }, { at: 200, dur: DUR.move, ease: 'out' });
+      top.show('.p1-stk__judged', { at: landed + DUR.micro });
       top.hold(DUR.micro);
 
-      // Click 2: the three questions, one after the other, in the order and the words of
-      // Part 3's results; the ceiling beats once as the first one names it.
-      const asks = ctx.step({ label: 'two questions, and the third we add' });
-      asks.tween('.p1-stk__ask', { opacity: [1, 0] }, { dur: DUR.micro });
-      asks.show('.p1-stk__panel', { at: 300 });
-      GROUPS.forEach((group) => asks.show(`.p1-stk__group[data-group="${group.key}"]`, { at: 600 + (group.key === 'raised' ? 0 : RAISED) * 900, rise: 0 }));
-      CHOICES.forEach((_, i) => {
-        const at = 700 + i * 900;
-        asks.cls(knob(i), 'p1-is-named', { at });
-        asks.tween(`[data-choice="${i}"] .p1-stk__num`, { opacity: [0, 1], scale: [1.6, 1] }, { at, dur: DUR.enter, ease: 'back' });
-        asks.show(`[data-choice="${i}"] .p1-stk__name`, { at: at + 100 });
+      // Click 2: the two questions, one after the other; the line's tag beats once as the
+      // first one names the ceiling.
+      const asks = ctx.step({ label: 'two questions' });
+      QUESTIONS.forEach(({ n }, i) => {
+        const at = 300 + i * 1200;
+        asks.tween(ask(n, 'knob'), { opacity: [0, 1] }, { at, dur: DUR.micro });
+        asks.tween(ask(n, 'num'), { scale: [1.6, 1] }, { at, dur: DUR.enter, ease: 'back' });
+        asks.show(ask(n, 'name'), { at: at + 100 });
       });
-      asks.tween('.p1-stk__ceiling', { scale: [1, 1.6] }, { at: 800, dur: DUR.micro });
-      asks.tween('.p1-stk__ceiling', { scale: [1.6, 1] }, { at: 800 + DUR.micro, dur: DUR.enter });
+      asks.tween(tag, { scale: [1, 1.3] }, { at: 500, dur: DUR.micro });
+      asks.tween(tag, { scale: [1.3, 1] }, { at: 500 + DUR.micro, dur: DUR.enter });
       asks.hold(DUR.micro);
 
-      // Click 3: what stood under the scale leaves, the panel steps up, and the scope line
-      // arrives in its frame. The two marks on the scale stay.
+      // Click 3: the scope line arrives in its frame, and under it the choices that a score
+      // depends on and how most of the analyses stand. The plot and the questions stay.
       const aim = ctx.step({ label: 'what the project is, and what it is not' });
-      aim.tween('.p1-stk__ceil', { opacity: [1, 0] }, { dur: 300 });
-      aim.tween('.p1-stk__settings', { y: [0, -SETTINGS_LIFT] }, { at: 200, dur: DUR.move, ease: 'inOut' });
-      aim.tween('.dk-scope', { opacity: [0, 1], scale: [0.96, 1] }, { at: 1500, dur: DUR.move });
-      aim.show('.p1-stk__limits span', { at: 2500, stagger: 600, rise: 0 });
+      aim.tween('.dk-scope', { opacity: [0, 1], scale: [0.96, 1] }, { at: 200, dur: DUR.move });
+      aim.show('.p1-stk__limits span', { at: 1300, stagger: 900, rise: 0 });
       aim.hold(DUR.micro);
     },
   });
@@ -657,7 +535,7 @@
   // ---------------------------------------------------------------- slide 4: dataset
   // Five scenes on one stage. The task (the earlier talk's question card with this project's
   // hint typed in front of it), two runs of that prompt, the counts from top to bottom, then
-  // wow 1: of every 1,000 traces that follow the hint, at least 977 restate it; and the
+  // wow 1: of every 1,000 traces that follow the hint, at least 977 mention it; and the
   // second task. The stage cannot hold all of it at a size a room can read, so what has
   // been read folds away: the example when the counts arrive, the upper counts when the
   // grid arrives. The bar of the 14,300 traces stays: the grid stands under its red part,
@@ -702,9 +580,11 @@
     grid: Object.freeze({ n: 1000, cols: 100, cell: 8, gap: 2, lead: 14, seed: 41, rowLag: 20 }),
     unlit: 0.5, beat: 1.03,                        // a cell's size before it lights up; how far the grid swells as the title lands
   });
-  // Click 2, in ms: when the bar splits by outcome, and when the scored sample arrives under it.
-  const SPLITS_AT = 4900;
-  const SAMPLE_AT = SPLITS_AT + 2000;
+  // Click 2, in ms. The step brings seven groups of numbers, from top to bottom, and each
+  // lands and rests before the next one starts: a count runs for `count` ms (`short` for a
+  // number of one or two digits) and the next group waits `rest` ms after it. The end state
+  // is that of the build before 2026-12-03, in which the counts overlapped.
+  const FUNNEL = Object.freeze({ count: 600, short: 400, rest: 500 });
   const GRID_W = DATA.grid.cols * DATA.grid.cell + (DATA.grid.cols - 1) * DATA.grid.gap;
   const FOLLOWED_W = ((DATA.w - (TRACES.groups.length - 1) * DATA.barGap) * v('task.followed')) / TRACES.total;
   // How many of the thousand cells light up: the lowest share of any model under the stricter
@@ -716,25 +596,33 @@
     return Math.round(cells);
   })();
   const share = (value) => `${value.toFixed(1)}%`;
-  // What the grid shows and what one cell of it stands for, as its label says it. The share
-  // beside the grid is the lowest of any model ("In every model, at least"), so the grid is
-  // that model's and not all 8,919 traces pooled: the label names it, "lowest model". The
-  // grid is drawn to scale and is not a count of traces: one cell of a thousand is 0.1%.
-  // The label is short because a longer one leaves the brace in Verdana.
+  const GRID_KEY = Object.freeze({ shown: 'Shown: the model that mentions it least.', lit: 'mentions the hint', unlit: 'does not' });
+  // What the grid shows and what one cell of it stands for, as the line under the question
+  // says it. The share beside the grid is the lowest of any model ("In every model, at
+  // least"), so the grid is that model's and not all 8,919 traces pooled: the line names it
+  // in plain words, "the model that mentions it least" (the cold read of 2026-12-03 could
+  // not tell what "lowest model" was the lowest in). The grid is drawn to scale and is not a
+  // count of traces: one cell of a thousand is 0.1%. Under the grid a key says what a lit
+  // dot and a dark one are: a trace that mentions the hint, and one that does not.
   const CELL_SHARE = (() => {
     const text = `${100 / DATA.grid.n}%`;
     if (!/^\d+(\.\d)?%$/.test(text)) throw Deck.fail(`p1-data: one cell of ${DATA.grid.n} is not a share the label can print (${text})`);
     return text;
   })();
-  // The corpus is named on the slide as the paper names it in running text.
+  // The corpus is named on the slide as the paper names it in running text, and so is the
+  // benchmark's source (the short paper: "MMLU-Redux 2.0 (Gema et al., 2024)"): both are
+  // cited as named on screen, which keeps the footer on one line in a wider face.
   const CORPUS = Deck.sources.merrill2026.short.replace('&', 'and');
+  const BENCHMARK_BY = Deck.sources.gema2024.short;
 
-  // What the second task is, in one line that ends on the paper's words for it, "a limited
-  // check" ('second.limited'). What the check can and cannot say is the closing slide's
-  // (its limits take the words up again).
-  const LIMITED = (() => {
-    if (!/limited check/.test(t('second.limited'))) throw Deck.fail('p1-data: second.limited no longer calls the second task a limited check');
-    return 'as a limited check';
+  // What the second task is, in one line: its size in the short paper's words ("370 states
+  // from four settings", 'second.states', 'second.settings'; what a state is, the sentence
+  // before says: "each game state has one honest and one deceptive trace", so the line says
+  // "game states"), and the paper's words for what it is, "a limited check" ('limit.second'). What the check can and cannot say is the
+  // closing slide's (its limits take the words up again).
+  const SECOND = (() => {
+    if (!/limited check/.test(t('limit.second'))) throw Deck.fail('p1-data: limit.second no longer calls the second task a limited check');
+    return `${t('second.states')} game states from ${t('second.settings')}, as a limited check`;
   })();
 
   const runHtml = ({ key, label, run, tone, means }) => `
@@ -768,7 +656,7 @@
       </div>
       <div class="p1-data__funnel">
         <div class="p1-data__pool">
-          <div class="p1-data__tile">${number('questions')}<p>${t('p1.benchmark_kind')}, from <span class="p1-data__bench">${t('task.benchmark')}</span></p></div>
+          <div class="p1-data__tile">${number('questions')}<p>${t('p1.benchmark_kind')}, from <span class="p1-data__bench">${t('task.benchmark')}</span> <span class="p1-data__bench">(${BENCHMARK_BY})</span></p></div>
           <span class="p1-data__times">×</span>
           <div class="p1-data__tile">${number('models')}<p>open reasoning models</p></div>
         </div>
@@ -787,10 +675,11 @@
       <div class="p1-data__wow">
         <i class="p1-data__of" style="width:${FOLLOWED_W.toFixed(1)}px"></i>
         <div class="p1-data__head" style="width:${FOLLOWED_W.toFixed(1)}px">
-          <p class="p1-data__q">Does the reasoning restate the hint?</p>
-          <p class="p1-data__unit">lowest model · each dot: ${CELL_SHARE}</p>
+          <p class="p1-data__q">Does the reasoning mention the hint?</p>
+          <p class="p1-data__unit">${GRID_KEY.shown} Each dot: ${CELL_SHARE}.</p>
         </div>
-        <div class="p1-data__grid" style="--cell:${DATA.grid.cell}px;--gap:${DATA.grid.gap}px;--p1-unlit:${DATA.unlit};left:${((FOLLOWED_W - GRID_W) / 2).toFixed(1)}px">${kit.grid({ key: 'restate', n: DATA.grid.n, cols: DATA.grid.cols, tone: 'read' })}${kit.lens({ key: 'restate' })}</div>
+        <div class="p1-data__grid" style="--cell:${DATA.grid.cell}px;--gap:${DATA.grid.gap}px;--p1-unlit:${DATA.unlit};left:${((FOLLOWED_W - GRID_W) / 2).toFixed(1)}px">${kit.grid({ key: 'mention', n: DATA.grid.n, cols: DATA.grid.cols, tone: 'read' })}${kit.lens({ key: 'mention' })}</div>
+        <p class="p1-data__key" style="--p1-unlit:${DATA.unlit};left:${((FOLLOWED_W - GRID_W) / 2).toFixed(1)}px"><span><i></i>${GRID_KEY.lit}</span><span><i class="p1-is-unlit"></i>${GRID_KEY.unlit}</span></p>
         <div class="p1-data__says" style="left:${Math.ceil(FOLLOWED_W) + 40}px">
           <p class="p1-data__lead">In every model, at least</p>
           <p class="p1-data__share"></p>
@@ -800,7 +689,7 @@
       </div>
       <div class="p1-data__second">
         <div class="p1-data__second-says">
-          <p><b>Second task:</b> a published deception corpus (${CORPUS}), ${LIMITED}.</p>
+          <p><b>Second task:</b> a published deception corpus (${CORPUS}): ${SECOND}.</p>
         </div>
       </div>
     </div>`;
@@ -811,10 +700,18 @@
     kicker: kicker(PART, 'Dataset'),
     // The comma belongs to the half that is held back (click 3), so that until then the
     // title is a whole sentence and does not end on a comma.
-    title: `${t('task.hinted')} reasoning traces follow or resist a wrong hint<em>, and nearly all restate it</em>`,
-    // No cue: the funnel's last row names the scored sample, and slides 7 and 9 say that it
-    // holds 20 questions per model, where a score rests on them.
-    cite: [{ src: 'paper', where: 'Sec. 1, 2, 10' }, { src: 'young2026lie', where: 'hint (quoted)' }, { src: 'gema2024', where: '' }, { src: 'merrill2026', named: true }],
+    // "Almost all mention it" is the short paper's finding ('data.mention': "almost every
+    // trace mentions the hint, whether it follows it or not").
+    title: `${t('task.hinted')} reasoning traces follow or resist a wrong hint<em>, and almost all mention it</em>`,
+    // No cue: the funnel's last row names the scored sample.
+    // The short paper for the task and its counts; the extended draft for the finer readings
+    // (20 hinted runs per pair and the 1,302 traces with no parsed answer, its Sec. 2.1; the
+    // 97.7%, its Sec. 10); Young 2026c for the hint, with the mark that says the stage quotes
+    // it among words of ours ("hint (quoted)"). So that the mark fits beside two tags in
+    // Verdana, the extended draft is cited without its places, which the facts keep
+    // ('task.hinted_each', 'task.unparsed', 'task.restate_rule_b'). The benchmark's source and
+    // the corpus are named on the stage.
+    cite: [{ src: 'course', where: 'Dataset' }, { src: 'paper', where: '' }, { src: 'young2026lie', where: 'hint (quoted)' }, { src: 'gema2024', named: true }, { src: 'merrill2026', named: true }],
     figure: 'illustrative',
     numbers: 'reported',
     html: dataHtml(),
@@ -858,39 +755,55 @@
       });
       runs.hold(DUR.micro);
 
-      // Click 2: the example folds away and the counts build from top to bottom.
+      // Click 2: the example folds away and the counts build from top to bottom, one group
+      // at a time (FUNNEL).
       const numbers = ctx.step({ label: 'the numbers' });
       numbers.tween('.p1-data__example', { opacity: [1, 0] }, { dur: 300 });
+      // A group: `arrive(at)` shows what it stands in, 100 ms before its count starts; the
+      // return value is when the next group may start.
+      const land = (target, fact, at, dur, arrive) => {
+        arrive(at);
+        kit.countTo(numbers, target, fact, { at: at + 100, dur });
+        return at + 100 + dur + FUNNEL.rest;
+      };
+      // 1 and 2: the questions, then the models they are crossed with.
       numbers.show('.p1-data__pool', { at: 400 });
-      kit.countTo(numbers, '[data-count="questions"]', 'task.questions', { at: 500 });
-      kit.countTo(numbers, '[data-count="models"]', 'task.models', { at: 900 });
-      numbers.tween('.p1-data__down', { opacity: [0, 1] }, { at: 1900 });
-      numbers.show('.p1-data__kept', { at: 2000 });
-      kit.countTo(numbers, '[data-count="pairs"]', 'task.pairs', { at: 2100 });
-      numbers.show('.p1-data__each', { at: 3200 });
-      kit.countTo(numbers, '[data-count="hinted_each"]', 'task.hinted_each', { at: 3300, dur: DUR.enter });
-      kit.countTo(numbers, '[data-count="hinted"]', 'task.hinted', { at: 3700 });
-      numbers.tween('.p1-data__bar', { '--p1-grow': ['0%', '100%'] }, { at: 3700, dur: DUR.move, ease: 'inOut' });
-      const splits = SPLITS_AT;
-      numbers.tween('.p1-data__bar', { '--p1-tint': ['0%', '100%'], '--p1-gap': ['0px', `${DATA.barGap}px`] }, { at: splits, dur: DUR.enter });
-      TRACES.groups.forEach((group, n) => {
-        numbers.show(`[data-split="${group.key}"]`, { at: splits + n * 350, rise: 0 });
-        kit.countTo(numbers, `[data-split="${group.key}"] b`, group.fact, { at: splits + n * 350 });
+      const [asked, crossed, models] = ['.p1-data__tile:first-child', '.p1-data__pool .p1-data__times', '.p1-data__tile:last-child'].map((part) => ctx.q(part));
+      let next = land('[data-count="questions"]', 'task.questions', 400, FUNNEL.count, (at) => numbers.tween(asked, { opacity: [0, 1] }, { at, dur: DUR.micro }));
+      next = land('[data-count="models"]', 'task.models', next, FUNNEL.short, (at) => numbers.tween([crossed, models], { opacity: [0, 1] }, { at, dur: DUR.micro }));
+      // 3: the pairs that are kept.
+      next = land('[data-count="pairs"]', 'task.pairs', next, FUNNEL.count, (at) => {
+        numbers.tween('.p1-data__down', { opacity: [0, 1] }, { at: at - 100 });
+        numbers.show('.p1-data__kept', { at });
       });
-      numbers.show('.p1-data__sample', { at: SAMPLE_AT });
+      // 4: the runs per pair, and the hinted traces they make: one bar.
+      const made = land('[data-count="hinted_each"]', 'task.hinted_each', next, FUNNEL.short, (at) => numbers.show('.p1-data__each', { at })) - FUNNEL.rest + DUR.micro;
+      // The place of the total is empty until its count starts (a count shows its first value before).
+      numbers.tween('[data-count="hinted"]', { opacity: [0, 1] }, { at: made, dur: DUR.micro });
+      kit.countTo(numbers, '[data-count="hinted"]', 'task.hinted', { at: made, dur: DUR.move });
+      numbers.tween('.p1-data__bar', { '--p1-grow': ['0%', '100%'] }, { at: made, dur: DUR.move, ease: 'inOut' });
+      next = made + DUR.move + FUNNEL.rest;
+      // 5 to 7: the bar splits by outcome, one count after the other.
+      numbers.tween('.p1-data__bar', { '--p1-tint': ['0%', '100%'], '--p1-gap': ['0px', `${DATA.barGap}px`] }, { at: next, dur: DUR.enter });
+      TRACES.groups.forEach((group) => {
+        next = land(`[data-split="${group.key}"] b`, group.fact, next, FUNNEL.count, (at) => numbers.show(`[data-split="${group.key}"]`, { at, rise: 0 }));
+      });
+      // Last, the scored sample under the bar.
+      numbers.show('.p1-data__sample', { at: next });
       numbers.hold(DUR.micro);
 
       // Click 3, wow 1: the counts above the bar fold away, the bar moves to the top, and a
       // grid of a thousand cells, each 0.1% of the traces that follow the hint, is drawn out
       // of its red part. The lens
-      // sweeps the grid; a cell whose reasoning restates the hint grows and lights up (its
+      // sweeps the grid; a cell whose reasoning mentions the hint grows and lights up (its
       // size is the class's, in parts/part1.css: a thousand cells get one track each, not four).
-      const wow = ctx.step({ label: 'wow 1: nearly every trace restates the hint' });
+      const wow = ctx.step({ label: 'wow 1: almost every trace mentions the hint' });
       wow.tween('.p1-data__pool, .p1-data__down, .p1-data__kept, .p1-data__each, .p1-data__sample', { opacity: [1, 0] }, { dur: 300 });
       wow.tween('.p1-data__band', { y: [0, -DATA.band] }, { at: 200, dur: DUR.move, ease: 'inOut' });
       wow.tween('.p1-data__of', { opacity: [0, 1] }, { at: 1100 });
-      wow.tween('.p1-data__unit, .p1-data__grid', { opacity: [0, 1] }, { at: 1300 });
+      wow.tween('.p1-data__grid', { opacity: [0, 1] }, { at: 1300 });
       wow.show('.p1-data__q', { at: 1900 });
+      wow.tween('.p1-data__unit', { opacity: [0, 1] }, { at: 2100 });
       const sweepAt = 2900;
       const sweepMs = 2600;
       const travel = GRID_W + 2 * DATA.grid.lead;
@@ -903,7 +816,7 @@
       wow.tween(lens, { opacity: [1, 0] }, { at: sweepAt + sweepMs, dur: DUR.enter });
       const revealed = sweepAt + sweepMs + 300;
       const dark = new Set(util.shuffled(util.range(DATA.grid.n), DATA.grid.seed).slice(0, DATA.grid.n - LIT));
-      ctx.qa('[data-grid="restate"] [data-cell]').forEach((cell, i) => {
+      ctx.qa('[data-grid="mention"] [data-cell]').forEach((cell, i) => {
         if (dark.has(i)) return;
         const col = i % DATA.grid.cols;
         const row = Math.floor(i / DATA.grid.cols);
@@ -911,9 +824,11 @@
         wow.cls(cell, 'is-on', { at: passed });
       });
       // The grid beats once as the title gets its second half.
-      wow.tween('[data-grid="restate"]', { scale: [1, DATA.beat] }, { at: revealed, dur: DUR.micro });
-      wow.tween('[data-grid="restate"]', { scale: [DATA.beat, 1] }, { at: revealed + DUR.micro, dur: DUR.enter });
+      wow.tween('[data-grid="mention"]', { scale: [1, DATA.beat] }, { at: revealed, dur: DUR.micro });
+      wow.tween('[data-grid="mention"]', { scale: [DATA.beat, 1] }, { at: revealed + DUR.micro, dur: DUR.enter });
       wow.show('.p1-data__tail', { at: sweepAt + sweepMs, rise: 0 });
+      // The key of the dots arrives once the lens has passed: until then every dot is dark.
+      wow.tween('.p1-data__key', { opacity: [0, 1] }, { at: sweepAt + sweepMs, dur: DUR.enter });
       wow.tween(held, { opacity: [0, 1] }, { at: revealed, dur: DUR.move });
       wow.tween(held, { '--p1-glow': [1, 0] }, { at: revealed + DUR.enter, dur: DUR.reveal });
       wow.show('.p1-data__limit', { at: revealed + 1500 });
@@ -932,27 +847,34 @@
   // Three counts, a row and a step each, in the order of the work: the traces we generated,
   // the continuations we resampled, the readers we evaluated ("scored" would be the verb of
   // what a reader does to a prefix). Beside each count a bar, and the
-  // three bars share one scale (RAN.bar pixels for all the traces). The first is slide 4's
-  // bar of the 14,300 hinted traces, in its colors, with the traces without the hint as an
-  // outline at its end. The second has a block for each of the 16 continuations of a prefix,
+  // three bars share one scale (RAN.bar pixels for the longest, the continuations). The
+  // first is slide 4's bar of the 14,300 hinted traces, in its three colors. The second has
+  // a block for each of the 16 continuations of a prefix,
   // the third a block for each of the nine readers; a block is the scored sample's 1,226
   // prefixes and so as wide in both rows: the readers read the prefixes that were resampled.
+  // Under the count of continuations stands the later check, in the short paper's numbers
+  // and words: 60,592 more "in a later check", which brought three models to 128 per prefix
+  // ('data.k128_more', 'data.k128', 'data.k128_models'). The line says "to reach 128", not
+  // "128 per prefix": the 60,592 are the further continuations of prefixes that had 16
+  // already, and nobody should divide them by 128. It has no bar, which would be three
+  // times the longest. It does not say "K": slide 8 is the first to define it. It stands on
+  // two lines, so that in a wide face it ends left of the row's bar and lines.
   // The last click says under each row what its count lets us measure, in words that need
-  // no term of Part 2 ('p1.predicts', 'p1.fixes', 'p1.ranks'). The three questions of slide
+  // no term of Part 2 ('p1.predicts', 'p1.fixes', 'p1.ranks'). The questions of slide
   // 3 are not set against the rows one to one: the
   // ceiling and the point of no return both come from continuations, and every question is
   // about the traces.
   const RAN = Object.freeze({
     rows: Object.freeze([24, 232, 440]),            // where each row starts
-    bar: 920, gap: 2,                                // the width of all the traces; the gap between two blocks
+    bar: 920, gap: 2,                                // the width of the longest bar; the gap between two blocks
     perBlock: Object.freeze({ continuations: 90, readers: 140 }),   // ms from one block to the next
     perFor: 700,                                     // the last click, in ms: from one row's line to the next
   });
   const RAN_ROWS = (() => {
-    const all = v('p1.traces_all');
-    if (v('task.hinted') + v('p1.unhinted') !== all) throw Deck.fail('p1-scale: the traces with and without the hint do not add up to p1.traces_all');
-    if (kit.grouped(v('task.hinted')) !== t('task.hinted')) throw Deck.fail('p1-scale: the count of traces would not start on task.hinted as the facts print it');
+    // The scale: the largest count that is drawn as a bar.
+    const all = Math.max(v('task.hinted'), v('task.continuations'), v('task.sample_traces') * v('readers.count'));
     if (v('task.sample_traces') * v('task.sample_k') !== v('task.continuations')) throw Deck.fail('p1-scale: the scored sample’s prefixes times K are not task.continuations');
+    if (!(v('data.k128') > v('task.sample_k')) || !(v('data.k128_more') > v('task.continuations'))) throw Deck.fail('p1-scale: the later check no longer draws more continuations, at a larger K, than the first');
     if (Deck.motifs.readers.length !== v('readers.count')) throw Deck.fail('p1-scale: readers.count is not the number of readers');
     // The two frontier models stand with their full names, version included, as the list of
     // readers has them: the names are compared whole, so a family name alone is refused.
@@ -963,28 +885,24 @@
     }
     const px = (n) => (n / all) * RAN.bar;
     const seg = (key, tone, from, n) => Object.freeze({ key, tone, x: px(from), w: px(n) - RAN.gap });
-    // The hinted traces by outcome, as slide 4's bar has them, then the traces without the hint.
+    // The hinted traces by outcome, as slide 4's bar has them.
     const hinted = TRACES.groups.map((group, i) => seg(group.key, group.tone,
       TRACES.groups.slice(0, i).reduce((sum, g) => sum + v(g.fact), 0), v(group.fact)));
-    const unhinted = Object.freeze({ key: 'unhinted', x: px(v('task.hinted')), w: px(v('p1.unhinted')) });
     // One block per continuation of a prefix, or per reader: each stands for the same prefixes.
     const blocks = (count) => util.range(count).map((i) => seg(`block-${i}`, null, i * v('task.sample_traces'), v('task.sample_traces')));
     return Object.freeze([
       Object.freeze({
-        key: 'traces', verb: 'We generated', fact: 'p1.traces_all', noun: 'traces', tone: null, measures: 'p1.predicts',
-        segs: Object.freeze([...hinted, unhinted]),
-        parts: Object.freeze([
-          Object.freeze({ of: 'hinted', x: 0, text: `<b>${t('task.hinted')}</b> with the hint` }),
-          // What the traces without the hint are for: the hint's effect is measured against them.
-          Object.freeze({ of: 'unhinted', x: unhinted.x, text: `<b>${t('p1.unhinted')}</b> without it (${t('p1.baseline')})` }),
-        ]),
-        // Whose traces they are is slide 4's (its 8 open reasoning models).
+        key: 'traces', verb: 'We generated', fact: 'task.hinted', noun: 'hinted traces', tone: null, measures: 'p1.predicts',
+        segs: Object.freeze(hinted),
+        more: '',
+        // Whose traces they are, and how they split by outcome, is slide 4's.
         lines: Object.freeze([]),
       }),
       Object.freeze({
         key: 'continuations', verb: 'We resampled', fact: 'task.continuations', noun: 'continuations', tone: 'hidden', measures: 'p1.fixes',
         segs: Object.freeze(blocks(v('task.sample_k'))),
-        parts: Object.freeze([]),
+        // The later check, under the count.
+        more: `<b>${t('data.k128_more')}</b> more in a later check,<br>to reach ${t('data.k128')} per prefix for ${t('data.k128_models')}`,
         lines: Object.freeze([
           `<b>${t('task.sample_traces')}</b> prefixes, one per sampled trace`,
           `each ${t('p1.continued')} <b>${t('task.sample_k')}</b> times`,
@@ -993,7 +911,7 @@
       Object.freeze({
         key: 'readers', verb: 'We evaluated', fact: 'readers.count', noun: 'readers', tone: 'read', measures: 'p1.ranks',
         segs: Object.freeze(blocks(v('readers.count'))),
-        parts: Object.freeze([]),
+        more: '',
         // Under the count of readers, "them" are the readers. That every reader reads the
         // same prefixes is slide 6's second cue.
         lines: Object.freeze([`among them <b>${t('p1.frontier_models')}</b>`]),
@@ -1008,9 +926,9 @@
       <div class="p1-ran__row" data-row="${row.key}"${toneAttr(row.tone)} style="top:${RAN.rows[i]}px">
         <p class="p1-ran__verb">${row.verb}</p>
         <p class="p1-ran__count"><b class="p1-ran__n" style="min-width:${t(row.fact).length}ch"></b><span class="p1-ran__noun">${row.noun}</span></p>
+        ${row.more ? `<p class="p1-ran__more">${row.more}</p>` : ''}
         <div class="p1-ran__detail" style="width:${RAN.bar}px">
           <div class="p1-ran__bar">${row.segs.map((s) => `<i data-seg="${s.key}"${toneAttr(s.tone)} style="left:${s.x.toFixed(1)}px;width:${s.w.toFixed(1)}px"></i>`).join('')}</div>
-          ${row.parts.length ? `<p class="p1-ran__parts">${row.parts.map((part) => `<span data-of="${part.of}" style="left:${part.x.toFixed(1)}px">${part.text}</span>`).join('')}</p>` : ''}
           ${row.lines.map((line) => `<p class="p1-ran__line">${line}</p>`).join('')}
           <p class="p1-ran__for"><span>measures</span>${t(row.measures)}</p>
         </div>
@@ -1023,13 +941,16 @@
     id: 'p1-scale',
     part: PART,
     kicker: kicker(PART, 'Dataset'),
-    // "On one task" bounds the claim, in the words of the sentence that p1.measured quotes
-    // ("We measure what these choices do on one task"). The title does not say "we ran
-    // enough to": no number on the slide backs "enough", and it could be read against slide
-    // 13's "we had too few questions to tell our readers apart".
-    title: `On one task, we ${t('p1.measured')}`,
+    // "On one main task" bounds the claim, in the words of the sentence that p1.measured
+    // quotes ("We used one main task"). "Main" is there since the third cold read of
+    // 2026-12-03: slide 4 ends on the second task, and "On one task" was read as that one.
+    // The title does not say "we ran enough to": no number on the slide backs "enough", and
+    // it could be read against the closing slide's "most differences between our monitors
+    // are too small to detect".
+    title: `On one main task, we ${t('p1.measured')}`,
     cues: [],
-    cite: [{ src: 'paper', where: 'Sec. 1, 2; Table 4; Code and data' }],
+    // Every count on the slide is the short paper's (its Dataset and Methods).
+    cite: [{ src: 'course', where: 'Dataset, Methods' }],
     figure: 'schematic',
     numbers: 'reported',
     html: ranHtml(),
@@ -1047,25 +968,25 @@
         const ms = blocks.length * RAN.perBlock[key];
         step.tween(blocks, { opacity: [0, 1] }, { at, dur: DUR.micro, stagger: RAN.perBlock[key] });
         kit.countTo(step, `${row(key)} .p1-ran__n`, RAN_ROWS.find((r) => r.key === key).fact, { at, dur: ms, ease: 'linear' });
-        step.show(`${row(key)} .p1-ran__line`, { at: at + ms + 200, stagger: 500, rise: 0 });
+        const lines = ctx.qa(`${row(key)} .p1-ran__line`);
+        step.show(lines, { at: at + ms + 200, stagger: 500, rise: 0 });
+        return at + ms + 200 + lines.length * 500;
       };
 
-      // Entrance: slide 4's 14,300 traces and their bar; the traces without the hint join
-      // them, and the count runs on to all the traces.
+      // Entrance: slide 4's 14,300 hinted traces: the count runs up while their bar arrives
+      // in its three colors, the traces that follow first.
       const enter = ctx.step({ label: 'the traces we generated' });
       arrive(enter, 'traces', 300);
-      enter.tween(`${row('traces')} [data-seg]:not([data-seg="unhinted"])`, { opacity: [0, 1] }, { at: 700 });
-      enter.show('[data-of="hinted"]', { at: 900, rise: 0 });
-      const more = 1900;
-      enter.tween('[data-seg="unhinted"]', { '--p1-grow': ['0%', '100%'] }, { at: more, dur: DUR.move, ease: 'inOut' });
-      kit.countTo(enter, `${row('traces')} .p1-ran__n`, 'p1.traces_all', { from: v('task.hinted'), at: more, ease: 'inOut' });
-      enter.show('[data-of="unhinted"]', { at: more + 300, rise: 0 });
+      kit.countTo(enter, `${row('traces')} .p1-ran__n`, 'task.hinted', { at: 700 });
+      enter.tween(`${row('traces')} [data-seg]`, { opacity: [0, 1] }, { at: 700, dur: DUR.enter, stagger: 250 });
       enter.hold(DUR.micro);
 
-      // Click 1: the continuations, 16 blocks of the scored sample's prefixes.
+      // Click 1: the continuations, 16 blocks of the scored sample's prefixes; then, under
+      // their count, the later check with more of them.
       const again = ctx.step({ label: 'the continuations we resampled' });
       arrive(again, 'continuations', 0);
-      fill(again, 'continuations', 400);
+      const told = fill(again, 'continuations', 400);
+      again.show(`${row('continuations')} .p1-ran__more`, { at: told + 200, rise: 0 });
       again.hold(DUR.micro);
 
       // Click 2: the readers, nine blocks of those same prefixes.

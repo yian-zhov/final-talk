@@ -61,4 +61,50 @@
       enter.tween('[data-lens="scan"]', { x: [0, kit.latticeSize({ cols: 6 }).width - 8] }, { at: 800, dur: ctx.dur.reveal, ease: 'inOut' });
     },
   });
+
+  // The blocks of the result slides (2026-12-03): the head of a result, the fan of
+  // continuations, the upright AUROC axis with a ceiling line on it, and the practice a
+  // result ends on. The drawing has the size of a result slide's picture (kit.AUROC_PLOT),
+  // so the axis stands where slides 3, 9 and 10 set theirs. Its levels and lanes are made up.
+  const PLOT = kit.AUROC_PLOT;
+  const FAN = Object.freeze({ ox: 300, oy: (PLOT.top + PLOT.bottom) / 2, bx: 560 });
+  const LEVEL = Object.freeze({ high: PLOT.top + 40, ceiling: PLOT.top + 120, low: PLOT.bottom - 40 });
+  const SHEET_LANES = Object.freeze([
+    { id: 'a', y: FAN.oy - 120, follows: true, drawn: true },
+    { id: 'own', y: FAN.oy - 40, follows: true, drawn: true, own: true, ex: 760 },
+    { id: 'b', y: FAN.oy + 40, follows: false, drawn: true },
+    { id: 'c', y: FAN.oy + 120, follows: true },
+  ]);
+
+  Deck.register({
+    id: 'kit-sheet-results',
+    part: 0,
+    kicker: 'Kit sheet · not in the talk',
+    title: 'Blocks of the result slides: head, fan, AUROC axis, ceiling line, practice',
+    cues: ['kit.resultTop, kit.fan with fanDraw and fanMove', 'kit.aurocAxis, kit.ceilingLine, kit.resultPractice'],
+    cite: [],
+    figure: 'illustrative',
+    html: `
+      <div style="display:grid;row-gap:var(--sp-6)">
+        ${kit.resultTop(3)}
+        <svg viewBox="0 0 ${PLOT.width} ${PLOT.height}" width="${PLOT.width}" height="${PLOT.height}">
+          ${kit.fan({ key: 'sheet', ...FAN, lanes: SHEET_LANES })}
+          ${kit.aurocAxis({ key: 'sheet', ticks: [{ y: PLOT.top, text: '1 = perfect' }, { y: PLOT.bottom, text: '0.5 = guessing' }], nameGap: 200 })}
+          ${kit.ceilingLine({ key: 'sheet', x1: PLOT.x0, x2: PLOT.x1, y: LEVEL.low, tag: 'kit.ceilingLine', value: 'value' })}
+        </svg>
+        ${kit.resultPractice(2)}
+      </div>`,
+    setup: (ctx) => {
+      const fan = ctx.q('[data-fan="sheet"]');
+      const enter = ctx.step({ label: 'result head; a lane drawn; the ceiling line rises' });
+      kit.enterResult(enter);
+      const drawn = kit.fanDraw(enter, kit.fanLane(fan, 'c'), { at: 400 });
+      enter.tween('[data-ceiling="sheet"]', { y: [LEVEL.low, LEVEL.ceiling] }, { at: drawn, dur: ctx.dur.move, ease: 'inOut' });
+      enter.show('.dk-rec', { at: drawn + ctx.dur.move });
+      // One lane travels to another height (a continuation lifted out as the label).
+      const second = ctx.step({ label: 'a lane moves: kit.fanMove in paint' });
+      const lift = second.signal({ at: 0, dur: ctx.dur.move, ease: 'inOut' });
+      ctx.paint(() => kit.fanMove(kit.fanLane(fan, 'a'), ctx.util.lerp(SHEET_LANES[0].y, LEVEL.high - 20, lift())));
+    },
+  });
 })();

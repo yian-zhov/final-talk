@@ -71,46 +71,82 @@
   // slide and again on the closing slide ('scope.scoring').
   const scope = 'This is about scoring. It is not evidence about how monitorable reasoning is.';
 
-  // The four practices the paper recommends (its Sec. 11), in its order and in the talk's
-  // words; `fact` is the paper's wording. The first is a known point that the paper
-  // replicates: the slide on AUROC ends on it. The other three close the three results of
-  // Part 3, and the closing slide gathers the four ("Recommendation n of 4").
-  const recs = Object.freeze([
-    Object.freeze({ rec: 'Score within the question; report pooled AUROC beside it', fact: 'rec.1' }),
-    Object.freeze({ rec: 'Report the resampling AUROC as a curve in K; state its label; treat limit estimates as sensitivity analyses', fact: 'rec.2' }),
-    Object.freeze({ rec: 'Report alarm timing against a stated reference and a per-trace false-alarm budget', fact: 'rec.3' }),
-    Object.freeze({ rec: 'Test reader differences jointly; state the label and the detectable difference', fact: 'rec.4' }),
-  ]);
-
-  // The three questions of the talk: the two that a resampling ceiling raises, and what
-  // both mean for comparing monitors (the paper's contributions (i) to (iii)). The
-  // motivation slide asks them, in words that need none of Part 2's terms but "resampling",
-  // which it glosses; each result slide of Part 3 opens on its question ("Result n of 3")
-  // and ends on its recommendation, `rec` of the four above (`fact` is that one's).
-  const choices = Object.freeze([
-    { ask: 'When is a resampling ceiling a ceiling?', rec: 2 },
-    { ask: 'Does a monitor alarm in time?', rec: 3 },
-    { ask: 'Can the data tell two monitors apart?', rec: 4 },
-  ].map((choice) => {
-    if (!recs[choice.rec - 1]) throw Deck.fail(`motifs.choices: there is no recommendation ${choice.rec}`);
-    return Object.freeze({ ...choice, fact: recs[choice.rec - 1].fact });
-  }));
-
   // The nine readers in the order of the paper's Fig. 1a (by within-question AUROC), by the
   // key of their facts ('reader.<key>.name', '.within', '.pooled', '.norm2', '.norm15').
   // `kept` are the six that remain when the three forced readers are set aside.
   const readers = Object.freeze(['forced_nohint', 'forced', 'opus_ap', 'opus_in', 'qwen32', 'astra_in', 'qwen32_forced', 'astra_ap', 'qwen8']);
   const kept = Object.freeze(readers.filter((key) => !Deck.fact(`reader.${key}.name`).forced));
 
-  // The tags that stand beside a result and in no footer: how the analysis behind it stands
-  // (the paper's Sec. 2.4 and Table 2), from the firmest down. `tag` is the chip as the
-  // slides of Part 3 print it; `means` is the fact with what the two legends say of it (the
-  // entrance of slide 2 and the sources slide; the facts are parts/part1.js's).
-  const standings = Object.freeze([
-    Object.freeze({ tag: Deck.fact('alarm.fixed').text, means: 'p1.standing_fixed' }),
-    Object.freeze({ tag: Deck.fact('looks.tier').text, means: 'p1.standing_prespecified' }),
-    Object.freeze({ tag: 'exploratory', means: 'p1.exploratory' }),
+  // ================================================================ the short paper's set (2026-12-03)
+  // Since 2026-12-03 the talk follows the short paper written for the course
+  // (sources/course-paper/). The five motifs below are its set: `questions`, `practices`,
+  // `grades`, `labels` and `results`. Every string below is the
+  // `text` of a fact of the short paper (shared/facts.js, course(...)), read by its key, but
+  // the two chips of `labels`, which are checked against their facts here.
+  const said = (key) => Deck.fact(key).text;
+
+  // The two questions of the paper (its Introduction, "The problem"), in its words and its
+  // order. The motivation slide asks them, numbered 1 and 2; results 1 to 3 answer them.
+  const questions = Object.freeze(['ask.1', 'ask.2'].map((fact, i) => Object.freeze({ n: i + 1, ask: said(fact), fact })));
+
+  // The four practices the paper recommends (its Conclusion), in its words and its order.
+  // The closing slide lists the four with their numbers. A result slide ends on its one
+  // under the word "Recommendation", without a number: the paper's order of practices is
+  // not its order of results.
+  const practices = Object.freeze(['practice.1', 'practice.2', 'practice.3', 'practice.4'].map((fact, i) => Object.freeze({ n: i + 1, text: said(fact), fact })));
+
+  // The two grades of a result, the chip beside it (the paper's Methods, "Evaluation"), the
+  // firmer first. `tag` is the chip; `means` is the fact with what a legend says of it.
+  const grades = Object.freeze([
+    Object.freeze({ key: 'fixed', tag: said('grade.fixed'), means: 'grade.fixed_means' }),
+    Object.freeze({ key: 'exploratory', tag: said('grade.exploratory'), means: 'grade.exploratory_means' }),
   ]);
 
-  Deck.motifs = Object.freeze({ BLOCKS, kicker, example, hint, scope, recs, choices, readers, kept, standings });
+  // The two labels a reader is scored against (the paper's Methods, "Two labels"). `full` is
+  // the paper's name for the label and `asks` the question it answers; `chip` is the short
+  // form for a chip or a row name, words of `full`.
+  const labels = Object.freeze(Object.fromEntries([
+    ['own', 'own outcome', 'label.own', 'label.own_asks'],
+    ['held', 'held-out continuation', 'label.held', 'label.held_asks'],
+  ].map(([key, chip, fact, asksFact]) => {
+    if (!said(fact).includes(chip)) throw Deck.fail(`motifs.labels: the chip "${chip}" is not words of ${fact}`);
+    return [key, Object.freeze({ key, chip, full: said(fact), fact, asks: said(asksFact), asksFact })];
+  })));
+
+  // The five results, in the paper's order ("Result n of 5"). `id` is the slide; `head` is
+  // the sentence the paper sets in bold at the start of the result, the first half of the
+  // slide's title. `under` is what the result hangs under in the slide's head: one of the
+  // two questions (`kind: 'question'`, with its `n`), or, for the two results that belong
+  // to neither, a phrase of the paper (`kind: 'problem'`) with `frame`, the paper's sentence
+  // that the way these monitors are evaluated has problems of its own. `practice` is the
+  // number of the practice the result leads to, and `showsPractice` says whether the slide
+  // ends on it: results 1 and 2 lead to the same one, and only result 2 shows it. `grade`
+  // is the key of its grade and `tag` that grade's chip.
+  const results = Object.freeze([
+    { id: 'p2-ceiling', question: 1, practice: 2, showsPractice: false, grade: 'exploratory' },
+    { id: 'p2-k', question: 1, practice: 2, showsPractice: true, grade: 'exploratory' },
+    { id: 'p3-alarm', question: 2, practice: 3, showsPractice: true, grade: 'fixed' },
+    { id: 'p3-pool', problem: 'r4.problem', practice: 1, showsPractice: true, grade: 'exploratory' },
+    { id: 'p3-resolve', problem: 'r5.problem', practice: 4, showsPractice: true, grade: 'exploratory' },
+  ].map(({ id, question, problem, practice, showsPractice, grade }, i) => {
+    const n = i + 1;
+    const asked = questions[question - 1];
+    const led = practices[practice - 1];
+    const graded = grades.find((g) => g.key === grade);
+    if (question !== undefined && !asked) throw Deck.fail(`motifs.results: result ${n} names question ${question}, and there are ${questions.length}`);
+    if (!led) throw Deck.fail(`motifs.results: result ${n} names practice ${practice}, and there are ${practices.length}`);
+    if (!graded) throw Deck.fail(`motifs.results: result ${n} has the grade "${grade}", which is none of ${grades.map((g) => g.key).join(', ')}`);
+    const under = asked
+      ? Object.freeze({ kind: 'question', n: asked.n, text: asked.ask, fact: asked.fact })
+      : Object.freeze({ kind: 'problem', text: said(problem), fact: problem, frame: said('intro.own_problems'), frameFact: 'intro.own_problems' });
+    return Object.freeze({
+      n, id, head: said(`r${n}.head`), fact: `r${n}.head`, under,
+      practice: led.n, practiceFact: led.fact, showsPractice, grade: graded.key, tag: graded.tag,
+    });
+  }));
+
+  Deck.motifs = Object.freeze({
+    BLOCKS, kicker, example, hint, scope, readers, kept,
+    questions, practices, grades, labels, results,
+  });
 })();

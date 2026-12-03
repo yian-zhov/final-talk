@@ -16,7 +16,7 @@
   --c-hidden: #ffb454;    /* what a reader is not shown: beyond the cut; continuations; the reference */
   --c-alarm: #ff7f8c;     /* a trace that follows the hint; a pair ranked wrongly */
   --c-ok: #8fe38f;        /* a trace that resists the hint */
-  --c-open: #b9a1ff;      /* Part 3: the recommendations; a question still open */
+  --c-open: #b9a1ff;      /* Part 3's kicker; a result and its recommendation, in either part; a question still open */
 
   /* Type: system stacks only, so the deck renders offline from file://. */
   --font-sans: system-ui, -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif;

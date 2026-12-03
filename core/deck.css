@@ -140,12 +140,14 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-
 .dk-tags__list li { display: contents; }
 .dk-tags__list .dk-figure-tag { justify-self: start; }
 .dk-tags__means { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); }
-/* Under the footer tags, a row each: the tags that stand beside a result and in no footer,
-   as the chips the slides show, with what each means. They have a grid of their own, so
-   that the longest chip does not widen the column of the footer tags. */
-.dk-tags__marks { grid-column: 1 / -1; display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--sp-4); row-gap: var(--sp-2); align-items: center; }
-.dk-tags__mark { display: contents; }
-.dk-tags__mark .dk-chip { justify-self: start; line-height: var(--lh-0); white-space: nowrap; }
+/* Under the footer tags, on one row: the tags that stand beside a result and in no footer,
+   as the chips the slides show, each with what it means, after the words that hold for all
+   of them. The row is a line of its own across the grid, so that the longest chip does not
+   widen the column of the footer tags; a chip and its meaning do not part. */
+.dk-tags__marks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sp-8); row-gap: var(--sp-2); }
+.dk-tags__lead { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
+.dk-tags__mark { display: flex; align-items: center; column-gap: var(--sp-4); white-space: nowrap; }
+.dk-tags__mark .dk-chip { line-height: var(--lh-0); white-space: nowrap; }
 
 /* --- text helpers --- */
 .c-read { color: var(--c-read); } .c-hidden { color: var(--c-hidden); } .c-alarm { color: var(--c-alarm); }

@@ -109,16 +109,10 @@
 .dk-lattice__token.is-dot text { fill: var(--c-hidden); }
 
 /* Generic pieces. */
-.dk-card { padding: var(--sp-8); border: var(--stroke-1) solid var(--c-line); border-radius: var(--radius-2); background: var(--c-surface); }
 .dk-chip {
   display: inline-block; padding: 0 var(--sp-4); border: var(--stroke-1) solid var(--tone, var(--c-line)); border-radius: 999px;
   font: 600 var(--fs-0)/var(--lh-1) var(--font-mono); color: var(--tone, var(--c-dim));
 }
-.dk-num { font: 600 var(--fs-6)/var(--lh-6) var(--font-mono); color: var(--tone, var(--c-text)); }
-.dk-lead { font: 400 var(--fs-3)/var(--lh-3) var(--font-sans); color: var(--c-text); }
-.dk-body { font: 400 var(--fs-2)/var(--lh-2) var(--font-sans); color: var(--c-dim); }
-.dk-label { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-dim); }
-.dk-quote { font: italic 400 var(--fs-3)/var(--lh-3) var(--font-serif); color: var(--c-text); }
 
 /* ---------- the cut trace (core/kit.js, cutTrace) ---------- */
 /* The talk's motif: the paragraphs of a trace, a cut, and what lies beyond it. A paragraph
@@ -199,7 +193,7 @@
 .dk-cols .dk-cols__dot.is-follows { fill: var(--c-alarm); }
 .dk-cols .dk-cols__arc { fill: none; stroke: var(--c-text); stroke-width: 3; }
 .dk-cols .dk-cols__arc.is-faint { stroke: var(--c-faint); stroke-width: 2; opacity: .7; }
-.dk-cols .dk-cols__legend text, .dk-cols .dk-cols__key text { font: 400 var(--fs-0) var(--font-sans); fill: var(--c-dim); }
+.dk-cols .dk-cols__legend text { font: 400 var(--fs-0) var(--font-sans); fill: var(--c-dim); }
 
 /* ---------- the caption of a step (core/kit.js, says) ---------- */
 /* What the step on screen says: one block per step, all in the same place; the timeline
@@ -221,9 +215,11 @@
 .dk-scope[data-size="2"] { padding: var(--sp-2) var(--sp-8); font-size: var(--fs-2); line-height: var(--lh-2); }
 .dk-scope.is-stacked .dk-scope__line { display: block; }
 
-/* ---------- a result's head and its recommendation (core/kit.js, resultHead, rec) ---------- */
-/* The head: which result it is, the question it answers, and a tag that says how its
-   analyses stand. The recommendation, in Part 3's violet: its tag and the line. */
+/* ---------- a result's head and its recommendation (core/kit.js, resultTop, practice) ---------- */
+/* The head: which result it is, what it hangs under, and the chip of its grade. The
+   recommendation: its tag and the line. Both are in the violet of the
+   results and recommendations (--c-open) in whichever part the slide stands; only the
+   kicker takes the part's color. */
 .dk-result { display: flex; align-items: center; column-gap: var(--sp-6); white-space: nowrap; }
 .dk-result__n { font: 600 var(--fs-0)/var(--lh-1) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c-open); }
 .dk-result__ask { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); }
@@ -232,3 +228,56 @@
 .dk-rec { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--sp-6); color: var(--c-open); }
 .dk-rec__tag { font: 600 var(--fs-0)/var(--lh-2) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 .dk-rec__move { font: 600 var(--fs-2)/var(--lh-2) var(--font-sans); }
+
+/* ---------- the ceiling line (core/kit.js, ceilingLine) ---------- */
+/* Recent work's "ceiling" on an AUROC axis: amber, as everything built from continuations.
+   The tag and the value are svg text; the selectors outweigh a part's own rule for the text
+   of its drawings. */
+.dk-ceiling .dk-ceiling__line { stroke: var(--c-hidden); stroke-width: 4; stroke-linecap: round; }
+.dk-ceiling .dk-ceiling__tag, .dk-ceiling .dk-ceiling__value { fill: var(--c-hidden); font: 600 var(--fs-0) var(--font-sans); }
+.dk-ceiling .dk-ceiling__value { font-family: var(--font-mono); text-anchor: end; }
+
+/* ---------- the fan of continuations (core/kit.js, fan) ---------- */
+/* A continuation is a dashed amber path, sampled after the cut; the trace's own remainder a
+   solid one. A path ends in a dot: red for the hinted answer, green for another. */
+.dk-fan .dk-fan__path { fill: none; stroke: var(--c-hidden); stroke-width: 3; stroke-dasharray: 10 8; stroke-linecap: round; }
+.dk-fan .dk-fan__lane.is-own .dk-fan__path { stroke-dasharray: none; stroke-width: 4; }
+.dk-fan .dk-fan__dot { fill: var(--c-ok); transform-box: fill-box; transform-origin: center; }
+.dk-fan .dk-fan__dot.is-follows { fill: var(--c-alarm); }
+
+/* ---------- the upright AUROC axis (core/kit.js, aurocAxis) ---------- */
+/* The axis of the motivation slide and of results 1 and 2: a line that stands upright, a
+   level line across the plot for each tick with its words left of the axis, and the scale's
+   name read upward. */
+.dk-axis text { font: 400 var(--fs-0) var(--font-sans); fill: var(--c-dim); }
+.dk-axis .dk-axis__line { stroke: var(--c-line); stroke-width: 2; }
+.dk-axis .dk-axis__grid { stroke: var(--c-line); stroke-width: 1; opacity: .6; }
+.dk-axis .dk-axis__tick { font-family: var(--font-mono); text-anchor: end; }
+.dk-axis .dk-axis__name { text-anchor: middle; }
+
+/* ---------- the frame of a result slide (core/kit.js, resultTop, resultSays, conclude) ---------- */
+/* The result slides of Part 2 (results 1 and 2) and of Part 3 (results 3 to 5) stand in one
+   frame. Three rows that keep their place through every step: the result's head (resultTop),
+   the picture, and the caption of the step (resultSays), three lines at most. On the last
+   click the caption's place holds the practice (resultPractice). */
+.dk-res { position: absolute; inset: 0; display: grid; grid-template-rows: var(--lh-1) minmax(0, 1fr) 120px; row-gap: var(--sp-3); }
+.dk-res__picture { position: relative; min-height: 0; display: flex; align-items: flex-start; justify-content: space-between; }
+/* The practice runs on behind its tag, so that in a wider face it takes two lines and not
+   three. */
+.dk-res .dk-rec { display: block; font: 600 var(--fs-2)/var(--lh-2) var(--font-sans); text-wrap: balance; }
+.dk-res .dk-rec__tag { margin-right: var(--sp-6); line-height: 1; }
+
+/* A drawing of a result slide, in stage pixels: an svg is as large as its viewBox, so its
+   text keeps its size. A part gives it a class of its own beside this one (.p2-svg,
+   .p3-svg), which the part's rules for the drawing start with. */
+.dk-draw { display: block; flex: none; overflow: visible; }
+.dk-draw text { font: 400 var(--fs-0) var(--font-sans); fill: var(--c-dim); }
+.dk-draw .dk-draw__num { font-family: var(--font-mono); }
+.dk-draw .dk-draw__end { text-anchor: end; }
+.dk-draw .dk-draw__mid { text-anchor: middle; }
+.dk-draw .dk-draw__pop { transform-box: fill-box; transform-origin: center; }
+.dk-draw .dk-draw__axis { stroke: var(--c-line); stroke-width: 2; }
+
+/* A caption's second line is a statement of its own on a result slide, at the caption's
+   size. */
+.dk-res .dk-says__block p + p { font-size: var(--fs-1); line-height: var(--lh-1); }

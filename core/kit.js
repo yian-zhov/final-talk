@@ -1,8 +1,9 @@
 // Shared visual building blocks, returned as HTML strings for a slide's `html`, and the
 // timeline moves that belong to them. They carry the motifs that recur across parts (the cut
 // trace, the question columns, the caption of a step, the scope line in its frame, a result's
-// head and its recommendation, the trace a monitor reads, meter, unit grid, lattice, the line
-// that decays into dots), so a callback in one part is the original of another. A block that
+// head and its recommendation, the frame of a result slide and its last click, the trace a
+// monitor reads, meter, unit grid, lattice, the line that decays into dots), so a callback in
+// one part is the original of another. A block that
 // prints words of the talk reads them from shared/motifs.js when it is called (the parts call
 // after that file has loaded). Styles: core/kit.css.
 (() => {
@@ -314,34 +315,10 @@
     return `<div class="dk-scope${stacked ? ' is-stacked' : ''}" data-size="${size}">${D.motifs.scope.split(/(?<=\.)\s+/).map((sentence) => `<span class="dk-scope__line">${sentence}</span>`).join(' ')}</div>`;
   };
 
-  // ---------------------------------------------------------------- a result and its recommendation
-  // The three questions of the talk (motifs.choices) and the four practices it recommends
-  // (motifs.recs). A result slide opens on its question, in the words of the motivation
-  // slide, with a tag that says how its analyses stand, and ends on a recommendation; the
-  // closing slide shows the four recommendations again.
-  const choice = (n) => {
-    const found = D.motifs.choices[n - 1];
-    if (!found) throw D.fail(`kit: there is no question ${n} (motifs.choices has ${D.motifs.choices.length})`);
-    return found;
-  };
+  // ---------------------------------------------------------------- the grade chip
+  // The chip of a result's grade, at the right end of its head (resultTop below).
   const standing = (text) => `<span class="dk-chip dk-result__standing">${text}</span>`;
-  const resultHead = (n, stands) => `
-    <div class="dk-result" data-result="${n}">
-      <span class="dk-result__n">Result ${n} of ${D.motifs.choices.length}</span>
-      <span class="dk-result__ask">${choice(n).ask}</span>
-      ${stands ? standing(stands) : ''}
-    </div>`;
-  // `short`: the tag is the number alone, for a list that stands under a tag of its own (the
-  // closing slide).
-  const rec = (n, { short = false } = {}) => {
-    const found = D.motifs.recs[n - 1];
-    if (!found) throw D.fail(`kit: there is no recommendation ${n} (motifs.recs has ${D.motifs.recs.length})`);
-    return `
-    <p class="dk-rec" data-rec="${n}">
-      <span class="dk-rec__tag">${short ? n : `Recommendation ${n} of ${D.motifs.recs.length}`}</span>
-      <span class="dk-rec__move">${found.rec}.</span>
-    </p>`;
-  };
+
   // How a count, a tag or a short line arrives: a small overshoot inside its own row. A line
   // as wide as the stage does not arrive this way: enlarged, it would reach past the stage.
   const POP = Object.freeze({ opacity: [0, 1], scale: [1.15, 1] });
@@ -350,6 +327,158 @@
     step.show('.dk-result__n', { at: 150, rise: 0 });
     step.show('.dk-result__ask', { at: 250, rise: 0 });
     step.tween('.dk-result__standing', POP, { at: 700, dur: DUR.enter, ease: 'back' });
+  };
+
+  // ---------------------------------------------------------------- the short paper's result head and practice
+  // Since 2026-12-03 a result slide opens on "Result n of 5" (motifs.results): what the
+  // result hangs under (one of the paper's two questions, or the paper's phrase for a
+  // problem of the evaluation itself), and the chip of its grade. It ends on the practice it
+  // leads to (motifs.practices) under the word "Recommendation", without a number: the
+  // paper's order of practices is not its order of results. enterResult above plays the head.
+  const resultOf = (n) => {
+    const found = D.motifs.results[n - 1];
+    if (!found) throw D.fail(`kit: there is no result ${n} (motifs.results has ${D.motifs.results.length})`);
+    return found;
+  };
+  const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+  const resultTop = (n) => {
+    const result = resultOf(n);
+    return `
+    <div class="dk-result" data-result="${result.n}">
+      <span class="dk-result__n">Result ${result.n} of ${D.motifs.results.length}</span>
+      <span class="dk-result__ask">${capital(result.under.text)}</span>
+      ${standing(result.tag)}
+    </div>`;
+  };
+  const practice = (n) => {
+    const found = D.motifs.practices[n - 1];
+    if (!found) throw D.fail(`kit: there is no practice ${n} (motifs.practices has ${D.motifs.practices.length})`);
+    return `
+    <p class="dk-rec" data-practice="${found.n}">
+      <span class="dk-rec__tag">Recommendation</span>
+      <span class="dk-rec__move">${found.text}</span>
+    </p>`;
+  };
+  // The practice that result n ends on; a result that leaves its practice to a later one has none.
+  const resultPractice = (n) => {
+    const result = resultOf(n);
+    if (!result.showsPractice) throw D.fail(`kit: result ${n} does not end on a practice (motifs.results)`);
+    return practice(result.practice);
+  };
+
+  // ---------------------------------------------------------------- the frame of a result slide
+  // The five result slides stand in two parts (results 1 and 2 close Part 2, results 3 to 5
+  // open Part 3) and share one frame, .dk-res (core/kit.css): the head (resultTop), the
+  // picture (.dk-res__picture), and under it the caption of the step, whose place takes the
+  // practice on the last click. A drawing in it is an svg in stage pixels, .dk-draw. What the
+  // slides of both parts do to that frame is here, so that neither part keeps a copy.
+  // A title: the paper's bold sentence (the result's `head`), then the half that waits for
+  // the picture.
+  const heldTitle = (n, held) => `${resultOf(n).head}<em>${held}</em>`;
+  // The part of a title that is held back until the picture has shown it.
+  const revealTitle = (ctx, step, when) => step.tween(ctx.q('.dk-title em'), { opacity: [0, 1] }, { at: when, dur: DUR.move });
+  // A sentence of the paper with one of its phrases set in bold.
+  const bold = (text, phrase) => {
+    if (!text.includes(phrase)) throw D.fail(`kit.bold: "${phrase}" is no longer words of "${text}"`);
+    return text.replace(phrase, `<b>${phrase}</b>`);
+  };
+  // The captions of a result slide, { key: line or [line, ...] }, and in their place the
+  // practice that result `n` ends on (no `n`: a result that leaves its practice to a later one).
+  const resultSays = (notes, n) => says(
+    Object.fromEntries(Object.entries(notes).map(([key, html]) => [key, [].concat(html)])),
+    { inner: n ? resultPractice(n) : '' },
+  );
+  // The last click of a result slide: the last sentence (`leaves`) goes, the picture steps
+  // back and the practice arrives in the violet of the recommendations. `dims` names what
+  // steps back, where a slide keeps a part of its picture at full strength to the end (the
+  // whole picture otherwise).
+  const conclude = (step, { leaves, dims = '.dk-res__picture' }) => {
+    step.tween(`[data-says="${leaves}"]`, { opacity: [1, 0] }, { dur: DUR.micro });
+    step.tween(dims, { opacity: [1, 0.4] }, { dur: DUR.enter });
+    step.show('.dk-rec', { at: DUR.enter });
+    step.hold(DUR.enter);
+  };
+  // A place or a difference to three decimals, for a drawing's coordinates and for checks
+  // of one printed number against another.
+  const round3 = (n) => Math.round(n * 1000) / 1000;
+
+  // ---------------------------------------------------------------- the ceiling line
+  // Recent work's "ceiling" as a mark on an AUROC axis: an amber line across the plot from
+  // x1 to x2, with its tag at the left end and, if given, its value at the right end, over
+  // the line or `under` it. An svg fragment in the drawing's own units, drawn around y = 0
+  // and set at `y`; a slide moves it with step.tween(el, { y: [from, to] }).
+  const ceilingLine = ({ key, x1, x2, y = 0, tag = 'ceiling', value = '', under = false }) => `
+    <g class="dk-ceiling" data-ceiling="${key}" transform="translate(0 ${y})">
+      <line class="dk-ceiling__line" x1="${x1}" x2="${x2}" y1="0" y2="0"/>
+      <text class="dk-ceiling__tag" x="${x1 + 12}" y="${under ? 30 : -12}">${tag}</text>
+      <text class="dk-ceiling__value" x="${x2 - 12}" y="${under ? 30 : -12}">${value}</text>
+    </g>`;
+
+  // ---------------------------------------------------------------- the upright AUROC axis
+  // The plot that the motivation slide and results 1 and 2 share: an AUROC axis that stands
+  // upright at x0, from `top` to `bottom`, with the plot to its right as far as x1.
+  // AUROC_PLOT is its place in a drawing of 1728 x 448, the picture of a result slide, so the
+  // ceiling line of slide 3 is where slides 9 and 10 set theirs.
+  // `ticks` is [{ y, text }]: a level line across the plot at y and its words left of the
+  // axis (a number, or what an end of the scale means). `nameGap` is how far left of the
+  // axis the scale's name stands, read upward. An svg fragment in the drawing's own units.
+  const AUROC_PLOT = Object.freeze({ width: 1728, height: 448, x0: 1016, x1: 1656, top: 28, bottom: 380 });
+  const aurocAxis = ({ key, x0 = AUROC_PLOT.x0, x1 = AUROC_PLOT.x1, top = AUROC_PLOT.top, bottom = AUROC_PLOT.bottom, ticks, name = 'AUROC', nameGap = 32 }) => {
+    const mid = (top + bottom) / 2;
+    return `
+    <g class="dk-axis" data-axis="${key}">
+      ${ticks.map((tick) => `<line class="dk-axis__grid" x1="${x0}" x2="${x1}" y1="${tick.y}" y2="${tick.y}"/>`).join('')}
+      <line class="dk-axis__line" x1="${x0}" x2="${x0}" y1="${top}" y2="${bottom}"/>
+      ${ticks.map((tick) => `<text class="dk-axis__tick" x="${x0 - 12}" y="${tick.y + 8}">${tick.text}</text>`).join('')}
+      <text class="dk-axis__name" transform="rotate(-90 ${x0 - nameGap} ${mid})" x="${x0 - nameGap}" y="${mid + 8}">${name}</text>
+    </g>`;
+  };
+
+  // ---------------------------------------------------------------- the fan of continuations
+  // K continuations of one prefix: from the cut at (ox, oy) a path bends to its lane, runs
+  // level from x = bx on, and ends at the lane's `ex` (bx, unless the lane's length is part
+  // of the picture) in a dot: red where the continuation ends at the hinted answer, green
+  // where it does not. A continuation is a dashed amber path (sampled after the cut); `own`
+  // draws a solid one (already written when the cut was placed). A lane is hidden until
+  // fanDraw draws it, unless it is `drawn` from the start. An svg fragment in the drawing's
+  // own units; `key` names the clips that draw the paths, so no two fans of the deck share one.
+  const tenth = (n) => Math.round(n * 10) / 10;
+  const fanPath = ({ ox, oy, bx }, y, ex = bx) => {
+    const bend = (bx - ox) / 2;
+    return `M${ox} ${oy} C${ox + bend} ${oy} ${bx - bend} ${tenth(y)} ${bx} ${tenth(y)}${ex > bx ? ` H${ex}` : ''}`;
+  };
+  const fan = ({ key, ox, oy, bx, r = 9, lanes }) => `
+    <g class="dk-fan" data-fan="${key}" data-ox="${ox}" data-oy="${oy}" data-bx="${bx}">${lanes.map((lane, i) => {
+    const id = lane.id ?? i;
+    const ex = lane.ex ?? bx;
+    const reach = ex - ox + r + 8;
+    return `
+      <g class="dk-fan__lane${lane.own ? ' is-own' : ''}" data-lane="${id}" data-ex="${ex}">
+        <clipPath id="dk-fan-${key}-${id}"><rect x="${ox - 4}" y="-4000" width="${lane.drawn ? reach : 0}" height="8000" data-reach="${reach}"/></clipPath>
+        <path class="dk-fan__path" d="${fanPath({ ox, oy, bx }, lane.y, ex)}" clip-path="url(#dk-fan-${key}-${id})"/>
+        <circle class="dk-fan__dot${lane.follows ? ' is-follows' : ''}" cx="${ex}" cy="${lane.y}" r="${r}"/>
+      </g>`;
+  }).join('')}
+    </g>`;
+  const fanLane = (el, id) => el.querySelector(`[data-lane="${id}"]`);
+  // Draws one lane from the cut to its end. Its dot lands when the path arrives there and
+  // not before: the dot is the continuation's ending, and a slide that counts endings counts
+  // at the time this returns, so a readout and the dots on screen agree in every frame. The
+  // dot is whole from that instant and settles from twice its size.
+  const fanDraw = (step, lane, { at = 0, dur = 600 } = {}) => {
+    const clip = lane.querySelector('clipPath rect');
+    const dot = lane.querySelector('.dk-fan__dot');
+    step.tween(clip, { 'attr:width': [0, Number(clip.dataset.reach)] }, { at, dur, ease: 'inOut' });
+    step.tween(dot, { opacity: [0, 1] }, { at: at + dur, dur: 0 });
+    step.tween(dot, { scale: [2, 1] }, { at: at + dur, dur: DUR.micro });
+    return at + dur;
+  };
+  // Sets a lane at another height: a slide's paint calls it while a lane travels (one
+  // continuation taken out of the bundle, two that change places).
+  const fanMove = (lane, y) => {
+    const { ox, oy, bx } = lane.closest('.dk-fan').dataset;
+    lane.querySelector('.dk-fan__path').setAttribute('d', fanPath({ ox: Number(ox), oy: Number(oy), bx: Number(bx) }, y, Number(lane.dataset.ex)));
+    lane.querySelector('.dk-fan__dot').setAttribute('cy', String(tenth(y)));
   };
 
   // ---------------------------------------------------------------- counting up to a fact
@@ -367,6 +496,9 @@
     term, meter, grid, flag, lens, legend, lattice, latticePoint, latticeSize,
     trace, traceParts, readTrace, stamp, setTrace, decay,
     cutTrace, cutParts, cutBars, cutBar, cols, colsDot, colsArc, says, say, scope,
-    resultHead, standing, rec, enterResult, POP, grouped, countTo,
+    standing, enterResult, POP, grouped, countTo,
+    resultTop, practice, resultPractice, heldTitle, revealTitle, bold, resultSays, conclude, round3,
+    ceilingLine, fan, fanPath, fanLane, fanDraw, fanMove,
+    AUROC_PLOT, aurocAxis,
   });
 })();
