@@ -1143,7 +1143,7 @@
         <div class="p3-close__open">
           <p class="p3-close__ask"><span class="p3-close__tag">Open question</span><span class="p3-close__asks">${t('open.ask')}</span></p>
           <p class="p3-close__pilot">${CLOSE.pilot}</p>
-          <p class="p3-close__next">${CLOSE.next}</p>
+          <p class="p3-close__next"></p>
         </div>
       </div>`,
     setup: (ctx) => {
