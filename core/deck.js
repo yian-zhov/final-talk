@@ -38,11 +38,13 @@
   const words = (html) => plain(html).split(' ').filter(Boolean);
 
   // What every part gives: `name`, which the kicker reads. The deck gives `authors`, the
-  // names the title slide lists with an equal-contribution mark; no part belongs to a name.
+  // names in the paper's order, and `speakers`, the same names in the order they speak: the
+  // title slide lists the speakers, each with an equal-contribution mark and its number.
+  // Speakers who are not the authors, each once, are rejected.
   const PART_FIELDS = Object.freeze(['name']);
 
   const configure = (config) => {
-    if (!config || !config.title || !config.parts) throw fail('Deck.configure needs { title, authors, parts }');
+    if (!config || !config.title || !config.parts) throw fail('Deck.configure needs { title, authors, speakers, parts }');
     Object.entries(config.parts).forEach(([n, part]) => {
       const missing = PART_FIELDS.filter((field) => !part || typeof part[field] !== 'string' || !part[field].trim());
       if (missing.length) throw fail(`Deck.configure: part ${n} has ${missing.map((field) => `no ${field}`).join(', ')}`);
@@ -51,7 +53,14 @@
     if (!Array.isArray(authors) || authors.length === 0 || authors.some((a) => typeof a !== 'string' || !a.trim())) {
       throw fail('Deck.configure: authors must be a non-empty list of names');
     }
-    meta = Object.freeze({ ...config, authors: Object.freeze([...authors]), parts: Object.freeze({ ...config.parts }) });
+    const speakers = config.speakers;
+    const sorted = (names) => JSON.stringify([...names].sort());
+    if (!Array.isArray(speakers) || speakers.some((s) => typeof s !== 'string') || sorted(speakers) !== sorted(authors)) {
+      throw fail('Deck.configure: speakers must be the authors, each once, in the order they speak');
+    }
+    meta = Object.freeze({
+      ...config, authors: Object.freeze([...authors]), speakers: Object.freeze([...speakers]), parts: Object.freeze({ ...config.parts }),
+    });
   };
 
   const addSources = (entries) => {

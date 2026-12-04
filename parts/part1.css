@@ -23,10 +23,17 @@
 .p1-title__gloss { display: block; }
 .p1-title__gloss b { font-weight: 600; color: var(--c-text); }
 .p1-title__trace { margin: var(--sp-2) 0 var(--sp-12); width: 1080px; --dk-cut-inset: 0px; }
+/* The three names in the order they speak, each a column: the name, and under it its
+   label, "Speaker n", set like the course line over the title but in the color of a label. */
 .p1-title__who { display: flex; flex-wrap: wrap; column-gap: var(--sp-16); row-gap: var(--sp-2); }
+.p1-title__slot { display: flex; flex-direction: column; align-items: flex-start; }
 .p1-title__person { font: 600 var(--fs-2)/var(--lh-2) var(--font-sans); color: var(--c-text); white-space: nowrap; }
 /* The mark beside each name. */
 .p1-title__mark { margin-left: var(--sp-1); color: var(--c-read); }
+.p1-title__role {
+  font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--c-dim); white-space: nowrap;
+}
 
 /* ---------- slide 2: the bridge from the earlier talk, then one trace drawn in time ---------- */
 .p1-pre { position: absolute; inset: 0; }

@@ -67,11 +67,18 @@
   });
 
   // ---------------------------------------------------------------- slide 1: title
-  // The one place that shows a real name. The three authors share the talk, so each name
-  // carries the same mark. The slide has no line that explains the mark.
+  // The one place that shows a real name, and the one place that says who presents: the three
+  // names in the order they speak (`speakers` of shared/meta.js; the user's ruling of
+  // 2026-12-04, SPEC.md section 7.20), each with its label under it, "Speaker 1" to
+  // "Speaker 3". The three share the work, so each name carries the same mark. The slide has
+  // no line that explains the mark, and it does not say which part a speaker presents.
   const EQUAL_MARK = '*';
-  const authors = () => Deck.meta.authors.map((name) => `
-    <span class="p1-title__person">${name}<span class="p1-title__mark">${EQUAL_MARK}</span></span>`).join('');
+  const SPEAKER_LABEL = (n) => `Speaker ${n}`;
+  const speakers = () => Deck.meta.speakers.map((name, i) => `
+    <span class="p1-title__slot">
+      <span class="p1-title__person">${name}<span class="p1-title__mark">${EQUAL_MARK}</span></span>
+      <span class="p1-title__role">${SPEAKER_LABEL(i + 1)}</span>
+    </span>`).join('');
   // The talk's motif, the cut trace (kit.cutTrace): the first paragraphs of the worked example
   // (the prefix, what a monitor has read), a cut, and the rest of the reasoning not written yet.
   const TITLE = Object.freeze({
@@ -110,14 +117,14 @@
         <h1 class="p1-title__name"><span class="p1-title__ask">${TITLE_PARTS.ask}</span> <span class="p1-title__rest">${TITLE_PARTS.rest.replace(TITLE.whole, `<span class="p1-title__whole">${TITLE.whole}</span>`)}</span></h1>
         <p class="p1-title__says"><span class="p1-title__gloss">${TITLE.gloss}</span></p>
         <div class="p1-title__trace">${kit.cutTrace({ key: 'title', seen, unseen: unseen.map(() => ''), cut: TITLE.cut, end: TITLE.end, size: 28 })}</div>
-        <div class="p1-title__who">${authors()}</div>
+        <div class="p1-title__who">${speakers()}</div>
       </div>`,
     setup: (ctx) => {
       const cut = kit.cutParts(ctx.q('[data-cut="title"]'));
       const enter = ctx.step({ label: 'a trace is typed, cut halfway' });
       enter.show('.p1-title__course', { at: 200 });
       enter.show('.p1-title__name', { at: 350, dur: DUR.move });
-      enter.show('.p1-title__person', { at: 1100, stagger: 140 });
+      enter.show('.p1-title__slot', { at: 1100, stagger: 140 });
       enter.show('.p1-title__says', { at: TITLE.typeAt - DUR.micro, rise: 0 });
       // The prefix types in teal: what the monitor reads.
       seen.forEach((line, i) => enter.type(cut.seenTexts[i], line, { at: i === 0 ? TITLE.typeAt : enter.end + DUR.micro, cps: TITLE.cps }));
