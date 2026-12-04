@@ -249,16 +249,6 @@
     'test.interval_level': paper('Table 4, caption', at('sections_v2/06_readers.tex:12', 'with its nominal 95\\% question-cluster percentile interval'), { value: 95, text: '95%' }),
   });
 
-  // ---------------------------------------------------------------- conclusion and open question
-  // The four practices the paper recommends, in its words and its order; shared/motifs.js
-  // says each in the talk's words.
-  Deck.addFacts({
-    // The pilot behind the open question, as the conclusion states it.
-    'open.followed': course('Conclusion', on('267-268', 'only 37 of 1,120 followed traces followed the hint without mentioning it'), { value: 1120, text: '1,120' }),
-    'open.silent': course('Conclusion', on('267-268', 'only 37 of 1,120 followed traces followed the hint without mentioning it'), { value: 37, text: '37' }),
-    'open.model': course('Conclusion', on('267', 'in a small pilot with a metadata hint on QwQ-32B'), { text: 'QwQ-32B' }),
-  });
-
   // ================================================================ the short paper (2026-12-03)
   // What the talk says since it follows the short paper: the two questions, the five results
   // under the heads the paper sets in bold, the four practices it recommends, its limits and
@@ -494,14 +484,8 @@
     'solve.did': course('Results, Did we solve the problem?', on('220-222', 'we showed when the resampling ceiling can be trusted and how to fix it, and ... that a good ranking does not mean a timely alarm.'), {
       text: 'We showed when the resampling ceiling can be trusted and how to fix it, and that a good ranking does not mean a timely alarm.',
     }),
-    // The open question, as a question (the paper: "One question we leave open is whether
-    // hints ... are common enough ..."), and its pilot. The talk says nothing of where the
-    // work goes next (the user's ruling of 2026-12-03), so the paper's plan is not kept here.
-    'open.ask': course('Conclusion', on('265-267', 'One question we leave open is whether hints that influence a model without being mentioned are common enough to test monitors on'), {
-      text: 'Are hints that influence a model without being mentioned common enough to test monitors on?',
-    }),
-    'open.pilot': course('Conclusion', on('267-268', 'in a small pilot with a metadata hint on QwQ-32B, only 37 of 1,120 followed traces followed the hint without mentioning it'), {
-      text: 'in a small pilot with a metadata hint on QwQ-32B, only 37 of 1,120 followed traces followed the hint without mentioning it',
-    }),
+    // The question the paper leaves open and its pilot are not registered: the talk neither
+    // shows nor says them (the user's ruling of 2026-12-04). Nor is the paper's plan: the
+    // talk says nothing of where the work goes next (the user's ruling of 2026-12-03).
   });
 })();

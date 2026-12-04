@@ -1306,23 +1306,22 @@
     },
   });
 
-  // ---------------------------------------------------------------- slide 14: conclusion and open question
-  // The paper's conclusion in one sentence, a clause for each of its three statements
-  // ('end.sentence'), set a clause to a line. The entrance is that statement and nothing
-  // else (the user's ruling of 2026-12-04: where the talk peaks, the rest of the slide steps
-  // back and returns with the next click): it stands in the middle of the empty stage,
-  // enlarged (CLOSE.hero), its lines arriving one after another, and the course block over
-  // the stage waits. Click 1: the statement takes its place over the rest, at its size
-  // there; the course block is back, and under the statement the scope line of the
-  // motivation slide arrives. Clicks 2 to 5:
-  // the four practices in the paper's words and order, numbered, one a click, each as the
-  // presenter reads it. Click 6: the paper's limitations in one quiet row. Click 7: the
-  // question the paper leaves open and the count of its small pilot behind it; the
-  // limitations step back, so that the last state reads as the statement, the four
-  // practices and the open question.
-  // After click 1 nothing moves. Every block has its place in the last state from the
-  // entrance on (the statement is moved there by a transform, not laid out anew): the
-  // open question's rows are kept free at the bottom until the last click fills them.
+  // ---------------------------------------------------------------- slide 14: conclusion
+  // The paper's conclusion as three points, a clause of its one sentence ('end.sentence') to
+  // a line: each behind the number of the result it sums up, as a result slide's head is
+  // marked, and with its verdict in the color of a result title's second half. The entrance
+  // brings the course block, the three points in their place, and under them the scope line
+  // of the motivation slide as one quiet line. Clicks 1 to 4: the four practices in the
+  // paper's words and order, numbered, one a click, each as the presenter reads it. Click 5:
+  // the paper's limitations in one quiet row, and the last state.
+  // No click moves anything: every block has its place in the last state from the entrance
+  // on, shown or not.
+  // By the user's rulings of 2026-12-04 the entrance is an ordinary one (until then the
+  // statement stood alone, enlarged, in the middle of an empty stage, and a click set it in
+  // its place: the talk keeps that for its two peaks, slides 4 and 9), the question the
+  // paper leaves open, with its pilot, is neither shown nor said, and the statement is the
+  // three points and not three centered lines of white over the scope line in a frame, which
+  // read as a disclaimer.
   // The limits are one row since the user's ruling of 2026-12-03 (after the fourth cold
   // read): of the paper's four, the kind of hint and the benchmark, what follows for a model
   // influenced silently, and "exploratory", each said shorter than 'limit.*' prints it. That
@@ -1336,30 +1335,26 @@
       t('limit.silent').replace(' that is ', ' '),
       t('limit.exploratory'),
     ]),
-    // The statement, a clause to a line: each clause is one of the conclusion's three
-    // statements, and the presenter says them one after another.
-    clauses: (() => {
-      const parts = t('end.sentence').split(/(?<=,) /);
-      if (parts.length !== 3) throw Deck.fail('part 3: the statement of slide 14 no longer has three clauses, one for each statement of the paper’s conclusion');
-      return Object.freeze(parts);
+    // The statement as three points: each clause of 'end.sentence' is one of the
+    // conclusion's three statements, and the presenter says them one after another. A point
+    // is a clause without the comma and the "and" that join it to the next, its first
+    // letter a capital; `result` is the result it sums up, and `verdict` the words at its
+    // end that are set in the color of a result title's second half.
+    points: (() => {
+      const marks = [{ result: 1, verdict: 'only under a condition' }, { result: 3, verdict: 'not timing' }, { result: 5, verdict: 'too small to detect' }];
+      const clauses = t('end.sentence').replace(/\.$/, '').split(/, (?:and )?/);
+      if (clauses.length !== marks.length) throw Deck.fail('part 3: the statement of slide 14 no longer has three clauses, one for each statement of the paper’s conclusion');
+      return Object.freeze(clauses.map((clause, i) => {
+        const { result, verdict } = marks[i];
+        if (!clause.endsWith(` ${verdict}`)) throw Deck.fail(`part 3: clause ${i + 1} of the statement of slide 14 no longer ends on "${verdict}"`);
+        const text = clause.charAt(0).toUpperCase() + clause.slice(1);
+        return Object.freeze({ result, text, lead: text.slice(0, -verdict.length), verdict });
+      }));
     })(),
-    // The entrance, where the statement stands alone in the middle of the stage: how much
-    // larger it is there than in its place over the practices (less in a face so wide that
-    // the longest clause would come closer than `margin` px to an edge of the stage), and
-    // how long after a clause the next one arrives, in ms. The first clause starts with the
-    // slide (`at`; until the fifth cold read of 2026-12-04 it waited 300 ms, and with nothing
-    // else on the stage that was a blank frame).
-    hero: Object.freeze({ scale: 1.2, margin: 48, at: 0, perClause: 900 }),
-    // What steps back at the last click, and how far.
-    quiet: 0.6,
-    // The pilot behind the open question, in the paper's own sentence ('open.pilot') without
-    // its "in a": it is another hint (a metadata hint) on another model than the main task's,
-    // which is why its count does not contradict the 97.7% of slide 4, and its "followed
-    // traces" are the traces that "followed the hint".
-    pilot: `${t('open.pilot').replace(/^in a small pilot /, 'Small pilot ').replace(', only ', ': only ')}.`,
     cite: Object.freeze([{ src: 'course', where: 'Results; Conclusion' }]),
-    // In ms: when a click's practice arrives, and when the open question does.
-    recAt: 100, askAt: 700,
+    // In ms: when the scope line arrives on the entrance, once the three points stand, and
+    // when a click's practice does.
+    scopeAt: 900, recAt: 100,
     // The label of the click that brings a practice: its number and its first clause, which
     // is what the presenter reads out.
     recLabel: (practice) => `recommendation ${practice.n}: ${practice.text.replace(/,.*$/, '').replace(/^./, (c) => c.toLowerCase())}`,
@@ -1377,8 +1372,10 @@
         <div class="dk-kicker p3-close__kicker">${kicker(PART, 'Conclusion')}</div>
         <div class="p3-close__body">
           <div class="p3-close__head">
-            <h2 class="p3-close__say">${CLOSE.clauses.map((clause) => `<span class="p3-close__clause">${clause}</span>`).join(' ')}</h2>
-            ${kit.scope({ size: 2 })}
+            <div class="p3-close__say">${CLOSE.points.map((point) => `
+              <p class="p3-close__point" data-result="${point.result}"><span class="p3-close__result">Result ${point.result}</span> <span class="p3-close__clause">${point.lead}<em>${point.verdict}</em></span></p>`).join('')}
+            </div>
+            <p class="p3-close__scope">${Deck.motifs.scope}</p>
           </div>
           <div class="p3-close__recs">
             <span class="p3-close__tag">Recommendations</span>
@@ -1389,44 +1386,26 @@
             <div class="p3-close__rows">${CLOSE.limits.map((limit) => `<span class="p3-close__limit">${limit}</span>`).join('')}</div>
           </div>
         </div>
-        <div class="p3-close__open">
-          <p class="p3-close__ask"><span class="p3-close__tag">Open question</span><span class="p3-close__asks">${t('open.ask')}</span></p>
-          <p class="p3-close__pilot">${CLOSE.pilot}</p>
-        </div>
       </div>`,
     setup: (ctx) => {
       const { fact, dur } = ctx;
-      // The statement's three clauses are the conclusion's three statements.
+      // The statement's three clauses are the conclusion's three statements; the three
+      // points are those clauses, word for word, and each sums up the result it names.
+      if (`${CLOSE.points[0].text}, ${CLOSE.points[1].text.replace(/^./, (c) => c.toLowerCase())}, and ${CLOSE.points[2].text.replace(/^./, (c) => c.toLowerCase())}.` !== fact('end.sentence').text) throw new Error('the three points of slide 14 no longer hold the words of the paper’s conclusion');
+      if (!RESULT_SET[CLOSE.points[0].result - 1].head.endsWith(CLOSE.points[0].verdict) || !/alarms too late$/.test(RESULT_SET[CLOSE.points[1].result - 1].head) || !/^Most monitor differences/.test(RESULT_SET[CLOSE.points[2].result - 1].head)) throw new Error('the three points of slide 14 no longer sum up results 1, 3 and 5');
       if (!fact('end.bound').text.startsWith('A resampling ceiling bounds prefix monitors only under') || !fact('end.sentence').text.startsWith('A resampling ceiling bounds prefix monitors only under a condition, ') || !fact('end.sentence').text.includes(`, ${fact('end.timing').text.replace(/^R/, 'r')}, `) || !/too small to detect\.$/.test(fact('end.sentence').text) || !/too small to detect/.test(fact('end.detect').text)) throw new Error('the paper’s conclusion no longer says what the statement of slide 14 says');
       // The four practices are the paper's four, in its order.
       if (Deck.motifs.practices.length !== fact('practice.count').value || Deck.motifs.practices.some((practice, i) => practice.fact !== `practice.${i + 1}` || practice.n !== i + 1)) throw new Error('the recommendations of slide 14 are no longer the paper’s four, in its order');
       // The one row of limits keeps the paper's words.
       if (CLOSE.limits.join(' | ') !== 'one kind of hint, one benchmark | results may not carry over to a model influenced silently | most analyses are exploratory') throw new Error('the paper’s limitations no longer say what the one row of slide 14 prints');
-      // The pilot's line is the paper's sentence: its hint, its model and its count.
-      if (CLOSE.pilot !== `Small pilot with a metadata hint on ${t('open.model')}: only ${t('open.silent')} of ${t('open.followed')} followed traces followed the hint without mentioning it.` || !/without being mentioned/.test(fact('open.ask').text)) throw new Error('the paper no longer reports the pilot as slide 14 prints it');
 
-      // Where the statement stands on the entrance: in the middle of the stage (`y`, from
-      // its place in the layout, which the last state keeps), enlarged about its center.
-      const say = ctx.q('.p3-close__say');
-      const room = ctx.q('.p3-close');
-      const hero = Object.freeze({
-        y: room.clientHeight / 2 - (say.offsetTop + say.offsetHeight / 2),
-        scale: Math.min(CLOSE.hero.scale, (room.clientWidth - 2 * CLOSE.hero.margin) / say.offsetWidth),
-      });
-
-      // Enter: the statement alone, a clause after the other. Nothing else is on the stage,
-      // the course block included.
-      const enter = ctx.step({ label: 'the conclusion' });
-      enter.show('.p3-close__clause', { at: CLOSE.hero.at, stagger: CLOSE.hero.perClause, dur: dur.move });
+      // Enter: the course block and the three points, in their places from the first frame
+      // on, then the scope line under them.
+      const enter = ctx.step({ label: 'the conclusion, and its scope: about scoring, not about how monitorable reasoning is' });
+      enter.show('.p3-close__kicker', { at: 0, rise: 0 });
+      enter.show('.p3-close__say', { at: 0, dur: dur.move });
+      enter.show('.p3-close__scope', { at: CLOSE.scopeAt });
       enter.hold(300);
-
-      // Click 1: the statement goes to its place and its size there; the course block is
-      // back, and once the statement stands the scope line arrives under it.
-      const placed = ctx.step({ label: 'the scope: about scoring, not about how monitorable reasoning is' });
-      placed.tween(say, { y: [hero.y, 0], scale: [hero.scale, 1] }, { dur: dur.move, ease: 'inOut' });
-      placed.show('.p3-close__kicker', { at: 200, rise: 0 });
-      placed.show('.dk-scope', { at: dur.move });
-      placed.hold(300);
 
       // A click a practice: the presenter reads one out, and it arrives. The tag comes with
       // the first.
@@ -1441,12 +1420,6 @@
       const limits = ctx.step({ label: 'the limits; said only: did we solve the problem? partly' });
       limits.show(ctx.qa('.p3-close__limits > *'), { at: 200, rise: 0 });
       limits.hold(300);
-
-      const open = ctx.step({ label: 'the open question and the pilot' });
-      open.tween('.p3-close__limits', { opacity: [1, CLOSE.quiet] }, { dur: dur.enter });
-      open.tween('.p3-close__ask', POP, { at: CLOSE.askAt, dur: dur.enter, ease: 'back' });
-      open.show('.p3-close__pilot', { at: CLOSE.askAt + 900, rise: 0 });
-      open.hold(300);
     },
   });
 })();

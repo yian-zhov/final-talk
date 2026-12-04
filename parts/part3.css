@@ -231,33 +231,36 @@
 .p3-svg .p3-rule__panel[data-panel="held"] .p3-rule__value, .p3-svg .p3-rule__panel[data-panel="held"] .p3-rule__label { fill: var(--c-hidden); }
 
 /* ---------- slide 14, p3-close ---------- */
-/* The course block stands in the top left corner; the rest is centered under its row. The
-   blocks stand 16px apart: the last state holds the statement, the scope line, four
-   practices, the limits in one row, and the open question with its pilot. Every block is
-   laid out from the entrance on, shown or not, so each stands where the last state has it.
-   The statement is set a clause to a line; on the entrance it alone is on the stage, in
-   the middle and enlarged, by a transform that click 1 takes away (parts/part3.js,
-   CLOSE.hero), and no later click moves anything. */
-.p3-close { position: absolute; inset: 0; padding-top: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; row-gap: var(--sp-4); text-align: center; }
+/* The course block stands in the top left corner, and everything under it starts at the
+   left edge, as on every other slide: the three points where a title stands, the scope
+   line under them, then the practices and the limits. Every block is laid out from the
+   entrance on, shown or not, so each stands where the last state has it and no click moves
+   anything. */
+.p3-close { position: absolute; inset: 0; padding-top: 40px; display: flex; flex-direction: column; text-align: left; }
 .p3-close__kicker { position: absolute; left: 0; top: 0; }
-.p3-close__body { width: 100%; display: flex; flex-direction: column; align-items: center; row-gap: var(--sp-4); }
-.p3-close__head { display: grid; justify-items: center; row-gap: var(--sp-4); }
-.p3-close__say { max-width: 1640px; font: 600 var(--fs-3)/var(--lh-3) var(--font-serif); letter-spacing: -.01em; color: var(--c-text); text-wrap: balance; }
-.p3-close__clause { display: block; }
+.p3-close__body { display: flex; flex-direction: column; row-gap: var(--sp-16); }
+.p3-close__head { display: grid; row-gap: var(--sp-4); }
+/* The statement, a point to a line: the number of its result, as a result slide's head has
+   it, and the clause, its verdict in the color of a result title's second half. The clauses
+   share one left edge, and one that takes a second line (in a wider face) keeps it beside
+   the number. */
+.p3-close__say { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-6); row-gap: var(--sp-4); }
+.p3-close__point { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: baseline; }
+.p3-close__result { font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: var(--c-open); }
+.p3-close__clause { font: 600 var(--fs-3)/var(--lh-3) var(--font-serif); letter-spacing: -.01em; color: var(--c-text); }
+.p3-close__clause em { font-style: normal; color: var(--c-read); }
+/* The scope line: one quiet line under the points, without a frame. */
+.p3-close__scope { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); }
 /* The four practices under one tag, each behind its number; they share one left edge, and a
    practice that takes a second line keeps it beside the number. */
-.p3-close__recs { width: 100%; display: grid; text-align: left; }
+.p3-close__recs { display: grid; }
 .p3-close__recs .p3-close__tag { color: var(--c-open); }
 .p3-close__recs .dk-rec { flex-wrap: nowrap; column-gap: var(--sp-4); }
 .p3-close__recs .dk-rec__tag { line-height: var(--lh-1); }
 .p3-close__recs .dk-rec__move { font-size: var(--fs-1); line-height: var(--lh-1); }
 .p3-close__tag { font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 /* The limits, quiet, beside their tag, in one row (a face that is wider may wrap it). */
-.p3-close__limits { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-6); align-items: start; text-align: left; color: var(--c-dim); }
+.p3-close__limits { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-6); align-items: start; color: var(--c-dim); }
 .p3-close__rows { display: flex; flex-wrap: wrap; column-gap: var(--sp-6); row-gap: var(--sp-1); align-items: flex-start; }
 .p3-close__limits .p3-close__tag { color: var(--c-faint); }
 .p3-close__limit { padding-left: var(--sp-4); border-left: var(--stroke-2) solid var(--c-line); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); text-wrap: balance; }
-.p3-close__open { display: grid; justify-items: center; row-gap: var(--sp-1); }
-.p3-close__ask { display: grid; justify-items: center; color: var(--c-open); }
-.p3-close__asks { max-width: 1640px; font: 600 var(--fs-2)/var(--lh-2) var(--font-serif); text-wrap: balance; }
-.p3-close__pilot { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-text); }
