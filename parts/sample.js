@@ -51,7 +51,6 @@
       { text: 'Pooled: every pair, whatever the question', step: 2 },
     ],
     cite: [{ src: 'paper', where: 'Table 2; Fig. 2a' }],   // keys from shared/sources.js
-    figure: 'data',                     // 'data' | 'schematic' | 'illustrative': tag in the footer
     html: `
       <div class="sm-wrap">
         <div class="sm-term">

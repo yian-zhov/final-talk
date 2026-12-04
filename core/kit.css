@@ -216,15 +216,13 @@
 .dk-scope.is-stacked .dk-scope__line { display: block; }
 
 /* ---------- a result's head and its recommendation (core/kit.js, resultTop, practice) ---------- */
-/* The head: which result it is, what it hangs under, and the chip of its grade. The
+/* The head: which result it is and what it hangs under. The
    recommendation: its tag and the line. Both are in the violet of the
    results and recommendations (--c-open) in whichever part the slide stands; only the
    kicker takes the part's color. */
 .dk-result { display: flex; align-items: center; column-gap: var(--sp-6); white-space: nowrap; }
 .dk-result__n { font: 600 var(--fs-0)/var(--lh-1) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c-open); }
 .dk-result__ask { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); }
-.dk-result__standing { line-height: var(--lh-0); white-space: nowrap; }
-.dk-result > .dk-result__standing { margin-left: auto; }
 .dk-rec { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--sp-6); color: var(--c-open); }
 .dk-rec__tag { font: 600 var(--fs-0)/var(--lh-2) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
 .dk-rec__move { font: 600 var(--fs-2)/var(--lh-2) var(--font-sans); }

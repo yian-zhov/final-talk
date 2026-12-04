@@ -160,10 +160,8 @@
     if (e.clientX < window.innerWidth * 0.25) prev(); else next();
   };
 
-  // `tags` is what the registration asks the footer to carry, in order (Deck.tagsOf).
   const info = () => mounted.map((m, i) => ({
     index: i, id: m.def.id, part: m.def.part, title: D.plain(m.def.title), total: m.total,
-    tags: D.tagsOf(m.def).map((t) => t.tag),
     steps: m.steps.map((s) => ({ label: s.label, start: s.start, dur: s.dur })),
   }));
 

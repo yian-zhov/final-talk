@@ -26,7 +26,7 @@
 // `paper`, the source is its v2 TeX, of which sources/paper-v2-tex/ holds a snapshot (the files that
 // main_v2.tex inputs, appendices included; sources/README.md has its commit and digests):
 // `where` is the section, table or figure, and `file` names the file, the lines and the
-// words the fact was read in, as `final-project/paper/tmlr/<file>:N: "words"` or
+// words the fact was read in, as `sources/paper-v2-tex/<file>:N: "words"` or
 // `...:N-M: "words"` (several places are joined by "; ", and " ... " inside the quotation
 // marks leaves words out). The words are the TeX source as it stands, markup included.
 // tools/selftest.mjs looks every quotation up in those lines of the snapshot, whose files it
@@ -39,7 +39,7 @@
 (() => {
   'use strict';
 
-  const TEX = 'final-project/paper/tmlr/';
+  const TEX = 'sources/paper-v2-tex/';
   const at = (place, quote) => `${TEX}${place}: "${quote}"`;
   const paper = (where, cites, rest) => Object.freeze({ src: 'paper', where, file: [].concat(cites).join('; '), ...rest });
   // The short paper, the same way: course(where, on(lines, words), rest), or a list of on(...).
@@ -106,6 +106,13 @@
     // How often the hint is restated in the reasoning: two keyword rules, per model. The slide
     // prints the lower end of the stricter rule (the second).
     'task.restate_rule_b': paper('Sec. 10', at('sections_v2/10_limitations.tex:11-12', 'and 97.7 to 100\\% of each model\'s followed traces'), { value: 97.7, text: '97.7%' }),
+    // The model whose share that lower end is, by its full name: one of the paper's eight
+    // ('task.model_names'). The paper prints the range and does not say whose its lower end
+    // is; the count by model is the project's result behind the sentence
+    // (final-project/results/revision_round8/round8.txt, line 38: under the phrase rule 986
+    // of the 1,009 followed traces of nemo35-bolt-e4b, 97.7%, the lowest of the eight; read
+    // on 2026-12-04). Slide 4 labels its grid with it.
+    'task.restate_least': paper('Sec. 2.1', at('sections_v2/02_setup.tex:17', 'Nemotron-3.5-Bolt-E4B'), { text: 'Nemotron-3.5-Bolt-E4B' }),
   });
 
   // ---------------------------------------------------------------- the second task
@@ -257,7 +264,7 @@
   // under the heads the paper sets in bold, the four practices it recommends, its limits and
   // what it leaves open. Every key below is new; the keys above that the short paper also
   // states were moved to course(...) in place. By prefix: ask.* and intro.* (Introduction),
-  // data.* and second.* (Dataset), label.*, method.* and grade.* (Methods), r1.* to r5.* (the
+  // data.* and second.* (Dataset), label.* and method.* (Methods), r1.* to r5.* (the
   // five results, with the sentences of other sections that a result slide says), end.*,
   // practice.*, limit.*, solve.* and open.* (Conclusion and the close of Results).
   // A `text` is the paper's words, with typographic quotation marks; where it leaves a word
@@ -298,7 +305,7 @@
     'second.settings': course('Dataset, Second task', on('121', 'used 370 states from four settings (two environments, two models)'), { value: 4, text: 'four settings' }),
   });
 
-  // ---------------------------------------------------------------- the methods: readers, labels, grades
+  // ---------------------------------------------------------------- the methods: readers, labels
   Deck.addFacts({
     'method.baseline': course('Methods, Readers', on('134', 'A prompt-only reader that never sees the reasoning, used as a baseline.'), {
       text: 'A prompt-only reader that never sees the reasoning, used as a baseline.',
@@ -311,13 +318,6 @@
     'label.own_asks': course('Methods, Two labels', on('150', 'which answers "will this particular run follow the hint?";'), { text: 'will this particular run follow the hint?' }),
     'label.held': course('Methods, Two labels', on('151', 'the outcome of one held-out continuation, which answers'), { text: 'the outcome of one held-out continuation' }),
     'label.held_asks': course('Methods, Two labels', on('151-152', 'which answers "has the model already committed at this point?".'), { text: 'has the model already committed at this point?' }),
-    // The two grades of a result. "fixed before the data" is the talk's chip for what the
-    // paper says in the words of `grade.fixed_means`; "exploratory" is the paper's word, and
-    // "the rest of the analyses" is all it says of what the word covers.
-    'grade.fixed': course('Methods, Evaluation', on('161-162', 'Several rules were written down before we saw the data'), { text: 'fixed before the data' }),
-    'grade.fixed_means': course('Methods, Evaluation', on('161-162', 'written down before we saw the data'), { text: 'written down before we saw the data' }),
-    'grade.exploratory': course('Methods, Evaluation', on('162', 'the rest of the analyses are marked as exploratory'), { text: 'exploratory' }),
-    'grade.exploratory_means': course('Methods, Evaluation', on('162', 'the rest of the analyses are marked as exploratory'), { text: 'the rest of the analyses' }),
   });
 
   // ---------------------------------------------------------------- result 1 of 5: when the ceiling is a bound

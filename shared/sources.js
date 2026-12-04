@@ -1,13 +1,16 @@
 // Bibliography registry. A slide cites by key: cite: [{ src: 'course', where: 'Results 1' }].
-// The footer prints `short, where`; the final Sources slide prints `authors. title. full ?? ref`.
+// The footer prints `short, where` for the work of others; the final Sources slide prints
+// `authors. title. full ?? ref` for every source. `own: true` marks a source of ours (the
+// project's paper, its extended draft, the earlier talk): a footer does not print it, and
+// the sources slide lists it with the slides that cite it (SPEC.md, section 7.17).
 // Shared file. The project's own paper stands here twice, under two keys.
-// `course` ("Our paper" on screen) is the short paper written for the course, which the talk
-// follows since 2026-12-03: its structure, its terms and its conclusions are the slides'.
+// `course` ("Our paper" in the short form) is the short paper written for the course, which
+// the talk follows since 2026-12-03: its structure, its terms and its conclusions are the slides'.
 // The snapshot is sources/course-paper/ (the PDF and its extracted text; sources/README.md
 // has the digests). A cite's `where` names its section as the paper heads it ("Dataset",
 // "Methods", "Results 3", "Conclusion"); the paper numbers no section and has no table or
 // figure number.
-// `paper` ("Our extended draft" on screen; "Our paper" until 2026-12-03) is the longer v2
+// `paper` ("Our extended draft"; "Our paper" until 2026-12-03) is the longer v2
 // draft, read in its TeX source: the snapshot sources/paper-v2-tex/ (sources/README.md has
 // its commit and digests), whose section, table and figure numbers the cites use (in the main
 // text they are those of the v2 draft PDF, sources/paper-v2-draft.pdf). It stays the source
@@ -27,18 +30,21 @@
 Deck.addSources({
   course: {
     short: 'Our paper',
+    own: true,
     authors: 'This project',
     title: 'When Is a Resampling Ceiling a Ceiling? Bounds and Alarm Timing for Chain-of-Thought Prefix Monitors',
     ref: 'CS6120 final paper, 2026',
   },
   paper: {
     short: 'Our extended draft',
+    own: true,
     authors: 'This project',
     title: 'When Is a Resampling Ceiling a Ceiling? Bounds and Alarm Timing for Chain-of-Thought Prefix Monitors',
     ref: 'extended draft (v2) of the CS6120 final paper, 2026',
   },
   talk1: {
     short: 'Our special topic talk',
+    own: true,
     authors: 'This group',
     title: 'When Thoughts Stop Being Words',
     ref: 'CS6120 special topic, 2026',

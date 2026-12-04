@@ -77,10 +77,15 @@
   const readers = Object.freeze(['forced_nohint', 'forced', 'opus_ap', 'opus_in', 'qwen32', 'astra_in', 'qwen32_forced', 'astra_ap', 'qwen8']);
   const kept = Object.freeze(readers.filter((key) => !Deck.fact(`reader.${key}.name`).forced));
 
+  // The key of the endings' colors, red for an ending at the hinted answer and green for
+  // another: the dots of slide 9 and the outcomes of slide 11's timeline say it in the same
+  // words (one copy each in parts/part2.js and parts/part3.js until 2026-12-04).
+  const endsKey = Object.freeze([Object.freeze({ follows: true, text: 'hinted answer' }), Object.freeze({ follows: false, text: 'another answer' })]);
+
   // ================================================================ the short paper's set (2026-12-03)
   // Since 2026-12-03 the talk follows the short paper written for the course
-  // (sources/course-paper/). The five motifs below are its set: `questions`, `practices`,
-  // `grades`, `labels` and `results`. Every string below is the
+  // (sources/course-paper/). The four motifs below are its set: `questions`, `practices`,
+  // `labels` and `results`. Every string below is the
   // `text` of a fact of the short paper (shared/facts.js, course(...)), read by its key, but
   // the two chips of `labels`, which are checked against their facts here.
   const said = (key) => Deck.fact(key).text;
@@ -94,13 +99,6 @@
   // under the word "Recommendation", without a number: the paper's order of practices is
   // not its order of results.
   const practices = Object.freeze(['practice.1', 'practice.2', 'practice.3', 'practice.4'].map((fact, i) => Object.freeze({ n: i + 1, text: said(fact), fact })));
-
-  // The two grades of a result, the chip beside it (the paper's Methods, "Evaluation"), the
-  // firmer first. `tag` is the chip; `means` is the fact with what a legend says of it.
-  const grades = Object.freeze([
-    Object.freeze({ key: 'fixed', tag: said('grade.fixed'), means: 'grade.fixed_means' }),
-    Object.freeze({ key: 'exploratory', tag: said('grade.exploratory'), means: 'grade.exploratory_means' }),
-  ]);
 
   // The two labels a reader is scored against (the paper's Methods, "Two labels"). `full` is
   // the paper's name for the label and `asks` the question it answers; `chip` is the short
@@ -120,33 +118,30 @@
   // to neither, a phrase of the paper (`kind: 'problem'`) with `frame`, the paper's sentence
   // that the way these monitors are evaluated has problems of its own. `practice` is the
   // number of the practice the result leads to, and `showsPractice` says whether the slide
-  // ends on it: results 1 and 2 lead to the same one, and only result 2 shows it. `grade`
-  // is the key of its grade and `tag` that grade's chip.
+  // ends on it: results 1 and 2 lead to the same one, and only result 2 shows it.
   const results = Object.freeze([
-    { id: 'p2-ceiling', question: 1, practice: 2, showsPractice: false, grade: 'exploratory' },
-    { id: 'p2-k', question: 1, practice: 2, showsPractice: true, grade: 'exploratory' },
-    { id: 'p3-alarm', question: 2, practice: 3, showsPractice: true, grade: 'fixed' },
-    { id: 'p3-pool', problem: 'r4.problem', practice: 1, showsPractice: true, grade: 'exploratory' },
-    { id: 'p3-resolve', problem: 'r5.problem', practice: 4, showsPractice: true, grade: 'exploratory' },
-  ].map(({ id, question, problem, practice, showsPractice, grade }, i) => {
+    { id: 'p2-ceiling', question: 1, practice: 2, showsPractice: false },
+    { id: 'p2-k', question: 1, practice: 2, showsPractice: true },
+    { id: 'p3-alarm', question: 2, practice: 3, showsPractice: true },
+    { id: 'p3-pool', problem: 'r4.problem', practice: 1, showsPractice: true },
+    { id: 'p3-resolve', problem: 'r5.problem', practice: 4, showsPractice: true },
+  ].map(({ id, question, problem, practice, showsPractice }, i) => {
     const n = i + 1;
     const asked = questions[question - 1];
     const led = practices[practice - 1];
-    const graded = grades.find((g) => g.key === grade);
     if (question !== undefined && !asked) throw Deck.fail(`motifs.results: result ${n} names question ${question}, and there are ${questions.length}`);
     if (!led) throw Deck.fail(`motifs.results: result ${n} names practice ${practice}, and there are ${practices.length}`);
-    if (!graded) throw Deck.fail(`motifs.results: result ${n} has the grade "${grade}", which is none of ${grades.map((g) => g.key).join(', ')}`);
     const under = asked
       ? Object.freeze({ kind: 'question', n: asked.n, text: asked.ask, fact: asked.fact })
       : Object.freeze({ kind: 'problem', text: said(problem), fact: problem, frame: said('intro.own_problems'), frameFact: 'intro.own_problems' });
     return Object.freeze({
       n, id, head: said(`r${n}.head`), fact: `r${n}.head`, under,
-      practice: led.n, practiceFact: led.fact, showsPractice, grade: graded.key, tag: graded.tag,
+      practice: led.n, practiceFact: led.fact, showsPractice,
     });
   }));
 
   Deck.motifs = Object.freeze({
-    BLOCKS, kicker, example, hint, scope, readers, kept,
-    questions, practices, grades, labels, results,
+    BLOCKS, kicker, example, hint, scope, readers, kept, endsKey,
+    questions, practices, labels, results,
   });
 })();

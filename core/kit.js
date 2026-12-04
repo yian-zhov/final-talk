@@ -30,8 +30,8 @@
   // A note about a box's content, set on the box's bottom border (the box is positioned):
   // what a mark in it means, or which model its numbers are from. It sits on the frame,
   // outside the content, so that a note about a trace is never read as part of the trace.
-  // Where content comes from, and whether it is a source's or ours, is not said here: the
-  // footer says it, in its tags and its cite (SPEC.md section 7.29).
+  // Where content comes from is not said here: the footer's cite names the work of others,
+  // and the sources slide lists every source.
   const legend = ({ key, text = '' }) => `<span class="dk-legend" data-legend="${key}">${text}</span>`;
 
   // A horizontal meter: animate the fill with tl.tween(fill, { '--v': ['0%', '95%'] })
@@ -315,39 +315,34 @@
     return `<div class="dk-scope${stacked ? ' is-stacked' : ''}" data-size="${size}">${D.motifs.scope.split(/(?<=\.)\s+/).map((sentence) => `<span class="dk-scope__line">${sentence}</span>`).join(' ')}</div>`;
   };
 
-  // ---------------------------------------------------------------- the grade chip
-  // The chip of a result's grade, at the right end of its head (resultTop below).
-  const standing = (text) => `<span class="dk-chip dk-result__standing">${text}</span>`;
-
   // How a count, a tag or a short line arrives: a small overshoot inside its own row. A line
   // as wide as the stage does not arrive this way: enlarged, it would reach past the stage.
   const POP = Object.freeze({ opacity: [0, 1], scale: [1.15, 1] });
-  // A result's head arrives: its number, its question, then the tag.
+  // A result's head arrives: its number, then its question.
   const enterResult = (step) => {
     step.show('.dk-result__n', { at: 150, rise: 0 });
     step.show('.dk-result__ask', { at: 250, rise: 0 });
-    step.tween('.dk-result__standing', POP, { at: 700, dur: DUR.enter, ease: 'back' });
   };
 
   // ---------------------------------------------------------------- the short paper's result head and practice
   // Since 2026-12-03 a result slide opens on "Result n of 5" (motifs.results): what the
   // result hangs under (one of the paper's two questions, or the paper's phrase for a
-  // problem of the evaluation itself), and the chip of its grade. It ends on the practice it
-  // leads to (motifs.practices) under the word "Recommendation", without a number: the
-  // paper's order of practices is not its order of results. enterResult above plays the head.
+  // problem of the evaluation itself). It ends on the practice it leads to
+  // (motifs.practices) under the word "Recommendation", without a number: the paper's order
+  // of practices is not its order of results. enterResult above plays the head. `after` is
+  // markup that a slide sets behind what its result hangs under (slide 10's own question).
   const resultOf = (n) => {
     const found = D.motifs.results[n - 1];
     if (!found) throw D.fail(`kit: there is no result ${n} (motifs.results has ${D.motifs.results.length})`);
     return found;
   };
   const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
-  const resultTop = (n) => {
+  const resultTop = (n, after = '') => {
     const result = resultOf(n);
     return `
     <div class="dk-result" data-result="${result.n}">
       <span class="dk-result__n">Result ${result.n} of ${D.motifs.results.length}</span>
-      <span class="dk-result__ask">${capital(result.under.text)}</span>
-      ${standing(result.tag)}
+      <span class="dk-result__ask">${capital(result.under.text)}</span>${after ? `\n      ${after}` : ''}
     </div>`;
   };
   const practice = (n) => {
@@ -372,9 +367,18 @@
   // picture (.dk-res__picture), and under it the caption of the step, whose place takes the
   // practice on the last click. A drawing in it is an svg in stage pixels, .dk-draw. What the
   // slides of both parts do to that frame is here, so that neither part keeps a copy.
-  // A title: the paper's bold sentence (the result's `head`), then the half that waits for
-  // the picture.
-  const heldTitle = (n, held) => `${resultOf(n).head}<em>${held}</em>`;
+  // A title that keeps its verdict for the last click (the user's ruling of 2026-12-04 on
+  // how a result is built up: the question first, the evidence layer by layer, the
+  // conclusion last). It opens on the subject of the paper's bold sentence alone, a neutral
+  // phrase, and the rest of that sentence, the verdict, waits in the <em> on a line of its
+  // own, where revealTitle shows it: the whole title is the paper's sentence, word for
+  // word, and the title has its two lines from the entrance on. Fails if `subject` is not
+  // how the sentence of result `n` opens.
+  const verdictTitle = (n, subject) => {
+    const { head } = resultOf(n);
+    if (!head.startsWith(`${subject} `)) throw D.fail(`kit.verdictTitle: "${subject}" is no longer the subject of result ${n}’s sentence, "${head}"`);
+    return `${subject}<br><em>${head.slice(subject.length + 1)}</em>`;
+  };
   // The part of a title that is held back until the picture has shown it.
   const revealTitle = (ctx, step, when) => step.tween(ctx.q('.dk-title em'), { opacity: [0, 1] }, { at: when, dur: DUR.move });
   // A sentence of the paper with one of its phrases set in bold.
@@ -496,8 +500,8 @@
     term, meter, grid, flag, lens, legend, lattice, latticePoint, latticeSize,
     trace, traceParts, readTrace, stamp, setTrace, decay,
     cutTrace, cutParts, cutBars, cutBar, cols, colsDot, colsArc, says, say, scope,
-    standing, enterResult, POP, grouped, countTo,
-    resultTop, practice, resultPractice, heldTitle, revealTitle, bold, resultSays, conclude, round3,
+    enterResult, POP, grouped, countTo,
+    resultTop, practice, resultPractice, verdictTitle, revealTitle, bold, resultSays, conclude, round3,
     ceilingLine, fan, fanPath, fanLane, fanDraw, fanMove,
     AUROC_PLOT, aurocAxis,
   });

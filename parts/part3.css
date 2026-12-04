@@ -12,23 +12,37 @@
 /* At the left three questions as lanes (core/kit.js, cols) on a score axis, with the kit's
    key of the two dots under them: the prompt-only reader's lens, a teal frame, stands on
    each question's name in turn, each lane gets one level (gray, as the score axis is: teal
-   is kept for a pair ranked correctly), and its traces stand on it in a row. Pooled, the walls go, the rows come together beside the axis, and
-   every pair of a follower and a resister from two rows gets a line (the kit's arc of a
-   pair): teal where the pair is ranked correctly, red and thinner where it is not, with a
-   key beside the dots' key, and under the rows what the drawing is, a sketch (the kit's
-   gray of a drawing's text). At click 2 two rows take one more dot, ringed, with a note
-   beside the row. At the right the reader's AUROC by how pairs are taken: a number, the
+   is kept for a pair ranked correctly), and its traces stand on it in a row. Pooled, the walls step back, nothing moves, and
+   every pair of a follower and a resister from two rows gets a line across the walls (the
+   kit's arc of a pair): teal where the pair is ranked correctly, red and thinner where it
+   is not, with a key beside the dots' key. At click 2 two rows take one more dot, ringed,
+   with a note in the row's lane (over the highest row, under the lowest). At the right the reader's AUROC by how pairs are taken: a number, the
    rise as a bar from the within-question value (red, as the prompt-only reader's pooled
    value was on slide 7), and under the two pooled rows what real readers gain from
    pooling, with their largest rise as a short bar in the color of the text. */
 .p3-pool .dk-res__picture { justify-content: flex-start; column-gap: var(--sp-12); }
+/* The head: what the result hangs under is the topic, fainter; the question behind it has
+   the color of the text. */
+.p3-pool .dk-result__ask:not(.p3-pool__asks) { color: var(--c-dim); }
+/* The caption is built up in three rows, each a line high (parts/part3.js, POOL_SAYS): the
+   reader's row, which stays to the last click; "pooled"; the two terms of click 2 side by
+   side, each behind its own rule. The paper's sentence of click 3 and the practice of
+   click 4 take the second and the third row. */
+.p3-pool .dk-says { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(3, var(--lh-1)); }
+.p3-pool .dk-says__block, .p3-pool .dk-says .dk-rec { position: static; grid-column: 1; }
+.p3-pool [data-says="reader"] { grid-row: 1; }
+.p3-pool [data-says="pooled"] { grid-row: 2; }
+.p3-pool [data-says="natural"] { grid-row: 3; display: grid; grid-template-columns: max-content max-content; justify-content: start; column-gap: var(--sp-12); }
+.p3-pool [data-says="known"], .p3-pool .dk-says .dk-rec { grid-row: 2 / span 2; }
+.p3-pool .dk-says__block p { white-space: nowrap; }
+.p3-pool [data-says="known"] p { white-space: normal; }
 .p3-pool__art .dk-cols__dot { transform-box: fill-box; transform-origin: center; }
 .p3-pool__art .p3-pool__shelf { stroke: var(--c-dim); stroke-width: 4; stroke-linecap: round; }
 .p3-pool__art .p3-pool__lens { fill: none; stroke: var(--c-read); stroke-width: 3; }
 .p3-pool__art .p3-pool__pair.is-right { stroke: var(--c-read); stroke-width: 2; }
 .p3-pool__art .p3-pool__pair.is-wrong { stroke: var(--c-alarm); stroke-width: 1.5; }
 .p3-pool__art .p3-pool__key .p3-pool__pair { stroke-width: 3; }
-/* Click 2: a ring on each of the two dots that join a row, and beside the row what it
+/* Click 2: a ring on each of the two dots that join a row, and in the row's lane what it
    gained, in the color of the text. */
 .p3-pool__art .p3-pool__ring { fill: none; stroke: var(--c-text); stroke-width: 3; }
 .p3-pool__art .p3-pool__changed { fill: var(--c-text); }
@@ -65,12 +79,35 @@
    stroke in the color of the text for the part that is late, and its first alarm. A dashed
    copy of the line stands for the same point placed at a later cut point, past the alarm
    (click 3), with its name, "or later?", in the row and the face of the line's name. At the bottom the key of the outcomes' colors. The picture stands in the
-   middle of the stage until the numbers at the right need their half. */
+   left half from the entrance on and never moves; the right half is empty until the numbers
+   of click 2 arrive in it. */
 .p3-al__left { position: absolute; left: 0; top: 0; }
-/* The statement of click 2 is set on two rows, those of the first two lines of click 1's
-   caption, over that caption's last line (the miss and the miss rate), which stays while
-   the bars are read: a caption has three rows. */
-.p3-al [data-says="held"] p { max-width: 1240px; }
+/* The caption is built up in four rows (parts/part3.js, ALARM_SAYS). The first three stand
+   in the stage, so this slide gives the caption 168px where the frame has 120px, and its
+   picture is 400px high. The first row, a line high, is the point of no return; the
+   second, a line high, the alarm and the miss rate side by side, each behind its own rule.
+   Both stay to the last click. The third row holds two lines of a sentence, with a little
+   room under them: under the alarm and the miss rate it holds "late" and the miss in the
+   same two columns (click 1), then the statement, then the limitation, which stays to the
+   last click too. The fourth row is the practice's (click 4), as high as the practice is,
+   and it lies under the stage, in the cue row, which this slide leaves empty: under a
+   picture of 400px the stage has room for three rows, not four (.p3-al__rec carries
+   data-bleed). */
+.p3-al { grid-template-rows: var(--lh-1) minmax(0, 1fr) 168px; }
+.p3-al .dk-says { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--lh-1) var(--lh-1) calc(2 * var(--lh-1) + var(--sp-2)) auto; align-content: start; }
+.p3-al .dk-says__block, .p3-al__rec { position: static; grid-column: 1; }
+.p3-al [data-says="pnr"] { grid-row: 1; }
+.p3-al [data-says="terms"] { grid-row: 2 / span 2; display: grid; grid-template-columns: max-content max-content; justify-content: start; align-content: start; column-gap: var(--sp-12); }
+.p3-al [data-says="pnr"] p, .p3-al [data-says="terms"] p { white-space: nowrap; }
+.p3-al [data-says="held"], .p3-al [data-says="limit"] { grid-row: 3; }
+.p3-al__rec { grid-row: 4; }
+/* The limitation breaks between its two clauses, the reason whole in the first. */
+.p3-al__clause { white-space: nowrap; }
+/* The practice and, behind it in the same paragraph, what a false alarm is: one line each
+   in the deck's faces; in a wider face the practice takes two lines and the false alarm
+   follows on the second. */
+.p3-al__rec { font: 600 var(--fs-2)/var(--lh-2) var(--font-sans); }
+.p3-al .p3-al__rec .dk-rec { display: inline; }
 .p3-svg .p3-tl__written { fill: var(--c-surface); stroke: var(--c-dim); stroke-width: 2; }
 .p3-svg .p3-tl__seen { fill: color-mix(in srgb, var(--c-read) 25%, var(--c-bg)); stroke: var(--c-read); stroke-width: 2; }
 .p3-svg .p3-tl__tip { stroke: var(--c-text); stroke-width: 4; stroke-linecap: round; }
@@ -98,9 +135,9 @@
    miss rate in each of the seven models on a scale from 0 to 1 (teal; gray where a bar ends
    before the dashed line at 0.5, which lies under the bars; beside the 0.5 under the axis
    the statement's word, "most", and an arrow to the right, in the line's color); the count
-   with the paper's range, the second monitor's count beside it. From click 4, at full
-   strength: the conclusion's words. */
-.p3-al__right { position: absolute; right: 0; top: 0; width: 820px; display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); grid-template-rows: 40px 32px 36px 220px 52px 52px; }
+   with the paper's range, the second monitor's count beside it. Left of the axis's 0,
+   under the names: the key of the teal bars, a swatch and its words. */
+.p3-al__right { position: absolute; right: 0; top: 0; width: 820px; display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); grid-template-rows: 40px 32px 36px 220px 52px; }
 .p3-al__rank { display: grid; grid-template-columns: 440px auto; justify-content: start; column-gap: var(--sp-4); align-items: center; font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-text); white-space: nowrap; }
 .p3-al__rank .dk-chip { justify-self: end; line-height: var(--lh-0); white-space: nowrap; }
 .p3-al__rank b, .p3-al__of b { font-weight: 600; color: var(--c-text); }
@@ -114,23 +151,38 @@
 .p3-svg .p3-mr__row.is-under .p3-mr__name { fill: var(--c-dim); }
 .p3-svg .p3-mr__most line { stroke: var(--c-text); stroke-width: 2; stroke-dasharray: 4 6; }
 .p3-svg .p3-mr__word { fill: var(--c-text); }
+.p3-svg .p3-mr__swatch { fill: var(--c-read); }
 .p3-svg .p3-mr__arrow { fill: none; stroke: var(--c-text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .p3-al__count { justify-self: end; text-align: right; font: 400 var(--fs-1)/var(--lh-3) var(--font-sans); color: var(--c-text); white-space: nowrap; transform-origin: 100% 50%; }
 .p3-al__count b { font: 600 var(--fs-3)/var(--lh-3) var(--font-mono); color: var(--c-read); }
 .p3-al__count em { font: 600 var(--fs-1)/var(--lh-3) var(--font-mono); font-style: normal; }
 .p3-al__count span { margin-left: var(--sp-8); font: 400 var(--fs-0)/var(--lh-3) var(--font-sans); color: var(--c-dim); }
-.p3-al__say { justify-self: end; font: 600 var(--fs-3)/var(--lh-3) var(--font-serif); color: var(--c-text); white-space: nowrap; transform-origin: 100% 50%; }
 .p3-al__scope { justify-self: start; padding-left: calc(440px + var(--sp-4)); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
-/* Under the practice of the last click: what a false alarm is, at the size of a label so
-   that it still stands in the caption's row when a wider face sets the practice on two lines. */
-.p3-al__budget { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-text); }
+/* Behind the practice of the last click: what a false alarm is, at the size of a label and
+   never broken, so that it follows the practice as a whole on the line that has room. */
+.p3-al__budget { display: inline-block; font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-text); white-space: nowrap; }
 .p3-al__budget b { font-weight: 600; }
 
 /* ---------- slide 13, p3-resolve ---------- */
-/* At the left the nine readers as named nodes on one spine; under the six monitors a rule,
-   the range of their AUROCs and, in small print, how it is scored; the three forced-answer
-   readers stand apart and turn gray, a ring for a node. At the right of the six that
-   remain, an arc for each of their fifteen pairs. */
+/* At the left, from the entrance on, the nine readers as named nodes on one spine; under
+   the six monitors a rule, the range of their AUROCs and, in small print, how it is scored;
+   the three forced-answer readers stand apart and turn gray, a ring for a node. At the
+   right of the six that remain, an arc for each of their fifteen pairs. The three parts of
+   the picture (the list, the counts, the ruler) each stand where the last state has them
+   and never move; the middle and the right are empty until clicks 1 and 3 fill them. */
+/* The caption is built up in three rows (parts/part3.js, RESOLVE_SAYS), so this slide, like
+   slide 11, gives it 168px where the frame has 120px, and its picture is 400px high. The
+   first row, a line high, says when and why the forced-answer readers are set aside; the
+   second, a line high, what "resolved" means. Both stay to the last click. The third row
+   is as high as two lines of the practice: it holds "tested jointly" (the second line of
+   the block that "resolved" opens), then the ruler's sentence, then the practice. */
+.p3-resolve { grid-template-rows: var(--lh-1) minmax(0, 1fr) 168px; }
+.p3-resolve .dk-says { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: var(--lh-1) var(--lh-1) calc(2 * var(--lh-2)); }
+.p3-resolve .dk-says__block, .p3-resolve .dk-says .dk-rec { position: static; grid-column: 1; }
+.p3-resolve [data-says="aside"] { grid-row: 1; }
+.p3-resolve [data-says="resolved"] { grid-row: 2 / span 2; }
+.p3-resolve [data-says="detect"], .p3-resolve .dk-says .dk-rec { grid-row: 3; }
+.p3-resolve .dk-says__block p { white-space: nowrap; }
 .p3-svg .p3-rd__row text { fill: var(--c-text); }
 .p3-svg .p3-rd__row circle { fill: var(--c-read); stroke: var(--c-read); stroke-width: 2; }
 .p3-svg .p3-rd__row.is-aside text { fill: var(--c-dim); }
@@ -142,7 +194,7 @@
 /* The counts: what is counted, then a row for each label: its chip, the count at the right,
    and under them a strip of fifteen tiles, one per difference, filled where one is resolved
    (amber: the held-out label is made of a continuation). */
-.p3-rs { flex: none; width: 504px; display: grid; align-content: start; row-gap: 20px; }
+.p3-rs { flex: none; width: 504px; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: 20px; }
 .p3-rs__what { height: 64px; font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); }
 .p3-rs__row { height: 80px; display: grid; grid-template-columns: 1fr auto; column-gap: var(--sp-3); grid-template-rows: 56px 24px; align-items: center; }
 .p3-rs__row .dk-chip { justify-self: start; line-height: var(--lh-0); white-space: nowrap; }
@@ -153,13 +205,19 @@
 .p3-rs__tiles i.is-on { background: var(--c-hidden); border-color: var(--c-hidden); }
 /* "At most 4" is an upper bound: its tiles are outlined, not filled. */
 .p3-rs__row[data-bound] .p3-rs__tiles i.is-on { background: none; }
+/* From click 4, at full strength, under the two counts and on their right edge: the words
+   that go with the title's verdict, on two lines, in the title's serif face at the size of
+   the body (--fs-2), so that the longer line stays in the counts' column (in a wider face
+   it reaches a few px into the gap at the left; the column keeps its width). */
+.p3-rs__equal { justify-self: end; text-align: right; font: 600 var(--fs-2)/var(--lh-2) var(--font-serif); color: var(--c-text); white-space: nowrap; transform-origin: 100% 50%; }
 /* The ruler: over it, at the caption's size and in the color of the text, what "detectable"
    means. Then a panel for each label on one zero line: a plain stick as long as the
    smallest difference the design could detect (teal for the own outcome, amber for the
    held-out continuation), its value with the unit, a dashed line down from its end, and
    under it that label's fifteen observed differences as thin bars, a sketch, all in one
    gray whether or not they reach the line; beside them the label's name in the stick's
-   color. */
+   color and, in the color of the text, the bars' name (in the first panel under a line
+   that says what a bar is). */
 .p3-svg .p3-rule__what text { fill: var(--c-text); font-size: var(--fs-1); }
 .p3-svg .p3-rule__what .p3-rule__term { font-weight: 600; }
 .p3-svg .p3-rule__seen { fill: var(--c-dim); }
@@ -176,13 +234,16 @@
 /* The course block stands in the top left corner; the rest is centered under its row. The
    blocks stand 16px apart: the last state holds the statement, the scope line, four
    practices, the limits in one row, and the open question with its pilot. Every block is
-   laid out from the entrance on, shown or not, so each stands where the last state has it
-   and a click moves nothing. */
+   laid out from the entrance on, shown or not, so each stands where the last state has it.
+   The statement is set a clause to a line; on the entrance it alone is on the stage, in
+   the middle and enlarged, by a transform that click 1 takes away (parts/part3.js,
+   CLOSE.hero), and no later click moves anything. */
 .p3-close { position: absolute; inset: 0; padding-top: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; row-gap: var(--sp-4); text-align: center; }
 .p3-close__kicker { position: absolute; left: 0; top: 0; }
 .p3-close__body { width: 100%; display: flex; flex-direction: column; align-items: center; row-gap: var(--sp-4); }
 .p3-close__head { display: grid; justify-items: center; row-gap: var(--sp-4); }
 .p3-close__say { max-width: 1640px; font: 600 var(--fs-3)/var(--lh-3) var(--font-serif); letter-spacing: -.01em; color: var(--c-text); text-wrap: balance; }
+.p3-close__clause { display: block; }
 /* The four practices under one tag, each behind its number; they share one left edge, and a
    practice that takes a second line keeps it beside the number. */
 .p3-close__recs { width: 100%; display: grid; text-align: left; }

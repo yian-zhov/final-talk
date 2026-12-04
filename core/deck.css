@@ -46,22 +46,13 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-
 }
 .dk-cue b, .dk-cue strong { color: var(--c-text); font-weight: 600; }
 
-/* Footer: what the picture is (schematic / illustrative / data; a picture that is two of
-   these carries both tags), whether its numbers are a source's, and the sources of the
-   slide's facts. A tag that says "ours" is amber; a tag that says "the source's" is plain.
-   The sources slide prints what each tag in use means. The tags are set tight (8px of
-   padding, little tracking, 12px between them): three of them and a cite of two sources
-   share the 1384px to the left of the chrome, also in a wide font. */
+/* Footer: the work of others that the slide rests on, each with its place (core/deck.js,
+   citeText). It shares the 1384px to the left of the chrome with nothing else. */
 .dk-foot {
   position: absolute; left: var(--sp-24); right: 440px; bottom: var(--sp-6); min-height: var(--lh-0);
   display: flex; align-items: center; gap: var(--sp-3);
   font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-faint);
 }
-.dk-figure-tag {
-  flex: none; padding: 0 var(--sp-2); border: var(--stroke-1) solid var(--c-hidden); border-radius: var(--radius-1);
-  color: var(--c-hidden); font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); letter-spacing: .04em; text-transform: uppercase;
-}
-.dk-figure-tag.is-reported { border-color: var(--c-dim); color: var(--c-dim); }
 .dk-cite { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* --- chrome: step dots, page number, progress by part --- */
@@ -112,9 +103,8 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-
 }
 
 /* --- sources slide --- */
-/* The slide has no cues, so its stage takes the cue row as well. In a wide fallback face
-   (Verdana, DejaVu Sans) the title, the list and the tag legend all run to more lines, and
-   without that row the legend left the stage. */
+/* The slide has no cues, so its stage takes the cue row as well: in a wide fallback face
+   (Verdana, DejaVu Sans) the title and the list run to more lines. */
 .dk-slide[data-slide="sources"] { grid-template-rows: auto minmax(0, 1fr); }
 .dk-slide[data-slide="sources"] .dk-cues { display: none; }
 .dk-sources { list-style: none; column-count: 2; column-gap: var(--sp-16); }
@@ -125,30 +115,6 @@ body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; text-
 .dk-sources b { color: var(--c-text); font-weight: 600; }
 .dk-sources .dk-ref { font-family: var(--font-mono); color: var(--c-read); white-space: nowrap; }
 .dk-sources .dk-used { color: var(--c-faint); white-space: nowrap; }
-/* Under the list: what the footer tags mean. The heading stands on the rule that parts the
-   legend from the list, so the rule takes no row of its own. One grid for all of it, two
-   tags to a row: the list and the row under it give their cells to that grid, so the row
-   starts where the tags above it do. */
-.dk-tags { margin-top: var(--sp-3); display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); column-gap: var(--sp-4); row-gap: var(--sp-2); align-items: center; }
-.dk-tags__head {
-  grid-column: 1 / -1;
-  display: flex; align-items: center; column-gap: var(--sp-4); white-space: nowrap;
-  font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c-faint);
-}
-.dk-tags__head::after { content: ""; flex: 1; height: var(--stroke-1); background: var(--c-line); }
-.dk-tags__list { list-style: none; display: contents; }
-.dk-tags__list li { display: contents; }
-.dk-tags__list .dk-figure-tag { justify-self: start; }
-.dk-tags__means { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); }
-/* Under the footer tags, on one row: the tags that stand beside a result and in no footer,
-   as the chips the slides show, each with what it means, after the words that hold for all
-   of them. The row is a line of its own across the grid, so that the longest chip does not
-   widen the column of the footer tags; a chip and its meaning do not part. */
-.dk-tags__marks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--sp-8); row-gap: var(--sp-2); }
-.dk-tags__lead { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
-.dk-tags__mark { display: flex; align-items: center; column-gap: var(--sp-4); white-space: nowrap; }
-.dk-tags__mark .dk-chip { line-height: var(--lh-0); white-space: nowrap; }
-
 /* --- text helpers --- */
 .c-read { color: var(--c-read); } .c-hidden { color: var(--c-hidden); } .c-alarm { color: var(--c-alarm); }
 .c-ok { color: var(--c-ok); } .c-open { color: var(--c-open); } .c-dim { color: var(--c-dim); }

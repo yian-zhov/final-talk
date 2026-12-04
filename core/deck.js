@@ -6,25 +6,6 @@
   const D = window.Deck;
   const STAGE = Object.freeze({ width: 1920, height: 1080 });
   const LIMITS = Object.freeze({ cues: 3, cueWords: 12 });
-  // What a slide's picture is (`figure`) and whether the numbers printed on it are a source's
-  // (`numbers`). The footer shows the tags; the sources slide prints what each one in use means
-  // (`means`), and the first slide of the talk that has room says it in a few words (`short`),
-  // so that a made-up example is not read as data before the sources slide is reached.
-  // `figure` is one key of FIGURES, or a list of them for a picture that is more than one
-  // thing (a drawing of ours that holds an example of ours): not empty, no key twice. The
-  // footer shows them in the order given, so the first says what most of the picture is.
-  // `ours` marks the tags that say "this part is our own work" (they share one look).
-  const FIGURES = Object.freeze({
-    data: Object.freeze({ tag: 'Reported data', ours: false, means: 'a chart of the source’s own numbers', short: 'the source’s numbers, charted' }),
-    schematic: Object.freeze({ tag: 'Schematic', ours: true, means: 'our drawing of what a source reports, not its data', short: 'our drawing, not data' }),
-    illustrative: Object.freeze({ tag: 'Illustrative', ours: true, means: 'an example we wrote, not from a source', short: 'our made-up example' }),
-  });
-  const NUMBERS = Object.freeze({
-    reported: Object.freeze({ tag: 'Reported numbers', ours: false, means: 'the measured numbers on the slide are the source’s', short: 'the source’s numbers' }),
-  });
-  const TAG_KINDS = Object.freeze({ figure: FIGURES, numbers: NUMBERS });
-  // The order in which the sources slide lists the tags.
-  const TAG_ORDER = Object.freeze([['figure', 'data'], ['numbers', 'reported'], ['figure', 'schematic'], ['figure', 'illustrative']]);
   const LAYOUTS = Object.freeze(['default', 'bare']);
 
   const params = new URLSearchParams(window.location.search);
@@ -77,6 +58,7 @@
     Object.entries(entries).forEach(([key, s]) => {
       if (sources[key]) throw fail(`source "${key}" is registered twice`);
       if (!s.short || !s.title || !s.ref) throw fail(`source "${key}" needs { short, title, ref }`);
+      if (s.own !== undefined && typeof s.own !== 'boolean') throw fail(`source "${key}": own must be true or false`);
     });
     sources = Object.freeze({ ...sources, ...entries });
   };
@@ -96,26 +78,6 @@
   };
 
   const normalizeCue = (cue) => (typeof cue === 'string' ? { text: cue, step: 0 } : { step: 0, ...cue });
-
-  // A slide's figure kinds as a list: none, the one key, or the keys in the order given.
-  const figureKeys = (figure) => {
-    if (figure === null || figure === undefined) return [];
-    return Array.isArray(figure) ? figure : [figure];
-  };
-
-  const validateTags = (def, where) => {
-    const known = Object.keys(FIGURES).join(', ');
-    const kinds = figureKeys(def.figure);
-    if (Array.isArray(def.figure) && !kinds.length) throw fail(`${where}: figure is an empty list; leave figure out for a slide without a figure tag`);
-    kinds.forEach((key) => {
-      if (typeof key !== 'string' || !Object.hasOwn(FIGURES, key)) throw fail(`${where}: figure must be one of ${known}, or a list of them (got ${JSON.stringify(key)})`);
-    });
-    const twice = kinds.find((key, i) => kinds.indexOf(key) !== i);
-    if (twice) throw fail(`${where}: figure lists "${twice}" twice`);
-    if (def.numbers === null || def.numbers === undefined) return;
-    if (typeof def.numbers !== 'string' || !Object.hasOwn(NUMBERS, def.numbers)) throw fail(`${where}: numbers must be one of ${Object.keys(NUMBERS).join(', ')}`);
-    if (!kinds.some((key) => FIGURES[key].ours)) throw fail(`${where}: numbers goes with a schematic or illustrative figure (a data figure already says its numbers are reported)`);
-  };
 
   const validate = (def) => {
     const where = `slide "${def.id}"`;
@@ -138,16 +100,13 @@
       if (c.named !== undefined && typeof c.named !== 'boolean') throw fail(`${where}: cite of "${c.src}": named must be true or false`);
       if (c.named && c.where) throw fail(`${where}: cite of "${c.src}" is named on screen, so the footer does not print it: leave "where" out`);
     });
-    validateTags(def, where);
     if (def.setup && typeof def.setup !== 'function') throw fail(`${where}: setup must be a function`);
   };
 
   const register = (input) => {
     const def = Object.freeze({
-      layout: 'default', cite: undefined, html: '', kicker: null, figure: null, numbers: null, ambient: false,
+      layout: 'default', cite: undefined, html: '', kicker: null, ambient: false,
       ...input,
-      // A list of figure kinds is copied, so the caller's array is not the registry's.
-      ...(Array.isArray(input.figure) ? { figure: Object.freeze([...input.figure]) } : {}),
       cues: Object.freeze((input.cues ?? []).map(normalizeCue)),
     });
     validate(def);
@@ -155,7 +114,7 @@
   };
 
   // A storyboard stands in for a slide that is not built yet (SPEC.md, section 8). Its id,
-  // kicker, title, cues, cite and tags are the real ones, so the engine and the lint check
+  // kicker, title, cues and cite are the real ones, so the engine and the lint check
   // them from the first day. `board` has one entry per step, the entrance first:
   //   label  the step's name (capture manifest, selftest messages)
   //   says   the words this step brings to the screen, one string per line; tools/words.mjs
@@ -209,48 +168,14 @@
     });
   };
 
-  const figureTagClass = (kind) => `dk-figure-tag${kind.ours ? '' : ' is-reported'}`;
-  // The footer tags and what they mean, in the order the sources slide lists them. `field`
-  // and `value` say how a slide asks for the tag (figure: 'schematic', numbers: 'reported').
-  const figureTags = Object.freeze(TAG_ORDER.map(([field, value]) => {
-    const kind = TAG_KINDS[field][value];
-    return Object.freeze({ field, value, tag: kind.tag, means: kind.means, short: kind.short, className: figureTagClass(kind) });
-  }));
-  const tagFor = (field, value) => figureTags.find((t) => t.field === field && t.value === value);
-  // A kind that a slide may ask for has a place in that order, or the sources slide could
-  // not say what it means.
-  Object.entries(TAG_KINDS).forEach(([field, kinds]) => Object.keys(kinds).forEach((value) => {
-    if (!tagFor(field, value)) throw fail(`tag ${field}: '${value}' has no place in TAG_ORDER (core/deck.js)`);
-    if (!kinds[value].means || !kinds[value].short) throw fail(`tag ${field}: '${value}' needs both a meaning and its short form (core/deck.js)`);
-  }));
-  // The tags a slide's footer carries, in the order it shows them: its figure kinds as
-  // given, then the numbers tag. Each is one of Deck.figureTags.
-  const tagsOf = (def) => [
-    ...figureKeys(def.figure).map((value) => tagFor('figure', value)),
-    ...(def.numbers ? [tagFor('numbers', def.numbers)] : []),
-  ];
-  // The tags that at least one of these slides carries, in the order of Deck.figureTags:
-  // what the sources slide has to explain.
-  const tagsInUse = (defs) => {
-    const carried = new Set(defs.flatMap(tagsOf));
-    return figureTags.filter((t) => carried.has(t));
-  };
-  // The rows of a legend for these slides: each tag in use as its footer shows it, then what
-  // it means. `form` is 'means' (the sources slide) or 'short' (the first legend of the talk).
-  const LEGEND_FORMS = Object.freeze(['means', 'short']);
-  const tagLegend = (defs, form = 'means') => {
-    if (!LEGEND_FORMS.includes(form)) throw fail(`Deck.tagLegend: form must be one of ${LEGEND_FORMS.join(', ')} (got ${JSON.stringify(form)})`);
-    return tagsInUse(defs)
-      .map((t) => `<li><span class="${t.className}">${t.tag}</span><span class="dk-tags__means">${t[form]}</span></li>`)
-      .join('');
-  };
-
-  // A footer names the source and the place in it; the full reference (arXiv id, journal)
-  // is on the generated sources slide, so a footer stays one line in any font. A cite marked
-  // `named` is a source that the slide itself names on screen (namedAs gives the forms that
-  // count; core/lint.js checks that one of them is there): the footer does not print it a
-  // second time, and the sources slide lists it like any other.
-  const citeText = (cite) => cite.filter((c) => !c.named).map((c) => [sources[c.src].short, c.where].filter(Boolean).join(', ')).join(' · ');
+  // A footer names the work of others that the slide rests on, and the place in it; the full
+  // reference (arXiv id, journal) is on the generated sources slide, so a footer stays one
+  // line in any font. A source marked `own` (shared/sources.js: the project's paper, its
+  // extended draft, the earlier talk) is ours: the footer does not print it, and the sources
+  // slide lists it like any other. A cite marked `named` is a source that the slide itself
+  // names on screen (namedAs gives the forms that count; core/lint.js checks that one of
+  // them is there): the footer does not print it a second time either.
+  const citeText = (cite) => cite.filter((c) => !c.named && !sources[c.src].own).map((c) => [sources[c.src].short, c.where].filter(Boolean).join(', ')).join(' · ');
   const namedAs = (src) => [sources[src].short, sources[src].short.replace('&', 'and')];
 
   const kickerText = (def) => {
@@ -266,7 +191,7 @@
     return node;
   };
 
-  // Builds one slide: head (kicker + title), stage (the part's html), cues, footer (tags + cite).
+  // Builds one slide: head (kicker + title), stage (the part's html), cues, footer (cite).
   const buildSlide = (def) => {
     const section = element('section', 'dk-slide');
     section.dataset.slide = def.id;
@@ -274,7 +199,6 @@
     section.dataset.layout = def.layout;
     const stage = element('div', 'dk-stage', def.html);
     const foot = element('footer', 'dk-foot');
-    tagsOf(def).forEach((t) => foot.append(element('span', t.className, t.tag)));
     const footCite = citeText(def.cite);
     if (footCite) foot.append(element('span', 'dk-cite', footCite));
     if (def.layout === 'bare') {
@@ -378,7 +302,7 @@
   });
 
   Object.assign(D, {
-    STAGE, LIMITS, flags, util, color, figureTags, tagsOf, tagsInUse, tagLegend,
+    STAGE, LIMITS, flags, util, color,
     configure, addSources, addFacts, fact, register, storyboard, mount, fail, citeText, namedAs, plain,
   });
   // Live read-only views of the registries (Object.assign would copy a snapshot).

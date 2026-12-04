@@ -15,7 +15,6 @@
     title: 'Shared building blocks: use these so the parts look like one deck',
     cues: ['kit.trace (a kit.term the monitor reads), kit.flag, kit.meter', 'kit.grid, kit.lens, kit.decay', 'kit.lattice: token columns, layer rows, the text row'],
     cite: [],
-    figure: 'illustrative',
     html: `
       <div class="ks-wrap">
         <div class="ks-col">
@@ -83,7 +82,6 @@
     title: 'Blocks of the result slides: head, fan, AUROC axis, ceiling line, practice',
     cues: ['kit.resultTop, kit.fan with fanDraw and fanMove', 'kit.aurocAxis, kit.ceilingLine, kit.resultPractice'],
     cite: [],
-    figure: 'illustrative',
     html: `
       <div style="display:grid;row-gap:var(--sp-6)">
         ${kit.resultTop(3)}

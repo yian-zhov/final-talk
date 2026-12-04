@@ -1,8 +1,8 @@
 // Part 1: The problem and the data. Slides 1-5 (Introduction, Motivation, Dataset).
 // SPEC.md section 3 describes each slide; parts/sample.js shows the registration API.
 // All five slides are built. Since 2026-12-03 they follow the short paper written for the
-// course (sources/course-paper/): its terms ("mention the hint", the two grades of a
-// result), its counts and, on slide 3, its two questions.
+// course (sources/course-paper/): its terms ("mention the hint"), its counts and, on slide
+// 3, its two questions.
 // The title slide carries the paper's full title since 2026-11-21 (SPEC.md section 7.14).
 // One word for one thing: a "prefix monitor" is the kind of tool (the title, slides 1 and 2);
 // the things we score are "readers", defined on slide 3 and again on slide 6.
@@ -33,6 +33,10 @@
     // slide 6's title; how its AUROC is computed is left to Part 2.
     'p1.reader_gloss': course('Methods, Readers', on('125', 'We call any monitor a reader: it looks at a prefix and outputs a score'),
       'anything that turns a prefix into a score'),
+    // How the two words stand, where "reader" is first defined: the dots of slide 3 are
+    // labeled "monitors", and the fifth cold read of 2026-12-04 could not tell the two apart.
+    'p1.reader_kind': course('Methods, Readers', on('125', 'We call any monitor a reader'),
+      'a monitor is one kind'),
     // Slide 4, which model-question pairs are kept, in the short paper's words. (The rule
     // itself is the extended draft's: the hint has to raise the share of the answer it names
     // by a third of the traces; the slide does not print it.)
@@ -93,12 +97,6 @@
   })();
   const seen = EX.follower.lines.slice(0, EX.cut);
   const unseen = EX.follower.lines.slice(EX.cut);
-  // The slide's footer carries the first tag of the talk, a slide ahead of the legend of the
-  // tags (slide 2), so the footer says here what this one means, in that legend's words
-  // (the tag's short form, core/deck.js).
-  const TITLE_FIGURE = 'illustrative';
-  const TITLE_TAG = Deck.figureTags.find((tag) => tag.field === 'figure' && tag.value === TITLE_FIGURE);
-  if (!TITLE_TAG) throw Deck.fail(`p1-title: no footer tag for the figure kind "${TITLE_FIGURE}"`);
 
   Deck.register({
     id: 'p1-title',
@@ -106,7 +104,6 @@
     layout: 'bare',
     title: Deck.meta.title,
     cite: [],
-    figure: TITLE_FIGURE,
     html: `
       <div class="p1-title">
         <div class="p1-title__course">${Deck.meta.course}</div>
@@ -117,7 +114,6 @@
       </div>`,
     setup: (ctx) => {
       const cut = kit.cutParts(ctx.q('[data-cut="title"]'));
-      ctx.el.querySelector('.dk-foot').insertAdjacentHTML('beforeend', `<span class="dk-tags__means">${TITLE_TAG.short}</span>`);
       const enter = ctx.step({ label: 'a trace is typed, cut halfway' });
       enter.show('.p1-title__course', { at: 200 });
       enter.show('.p1-title__name', { at: 350, dur: DUR.move });
@@ -155,13 +151,6 @@
     if (!/ it\?$/.test(text)) throw Deck.fail('p1-prefix: the earlier talk’s definition of monitorability no longer ends on "it?"');
     return text.replace(/ it\?$/, ' the reasoning?');
   })();
-  // The tags of the talk that no footer carries: a result slide sets one beside its result to say
-  // how its analysis stands, the two grades of the short paper (motifs.grades, the firmer
-  // first: "fixed before the data" and "exploratory"). The legend of the entrance shows each
-  // as those slides do, a chip, with the paper's meaning in its words; the slide's setup
-  // refuses a tag that no slide shows as a chip.
-  const GRADES = Object.freeze(Deck.motifs.grades.map(({ tag, means }) => Object.freeze({ tag, means: t(means) })));
-  if (!GRADES.some(({ tag }) => t('scope.exploratory').includes(tag))) throw Deck.fail('p1-prefix: no tag of the legend is a word of scope.exploratory');
   // The two ends of a score, as the slide's last line says them: a score is a probability,
   // and slides 6 and 7 print one as a percentage. Not measured numbers.
   const SCORE_ENDS = Object.freeze({ lo: '0%', hi: '100%' });
@@ -173,7 +162,7 @@
   // bars beyond the cut fill: the picture shows that the rest is written after the score.
   const REST_OPEN = 'The rest is not written yet.';
   const PRE = Object.freeze({
-    todayY: 296,                                   // where the line for today stands under the bridge
+    todayY: 344,                                   // where the line for today stands under the bridge
     prompt: Object.freeze({ x: 0, w: 200 }),
     bar: Object.freeze({ x: 280, w: 216, gap: 16, cutGap: 40 }),
     answer: Object.freeze({ x: 1296, w: 144 }),
@@ -231,13 +220,6 @@
       </div>
       <p class="p1-pre__gloss"><b>Monitorability:</b> ${MONITORABILITY}</p>
       <p class="p1-pre__today"><b>Today:</b> how a monitor is <em>evaluated</em>.</p>
-      <div class="p1-pre__tags">
-        <p class="p1-pre__tags-head">Tags</p>
-        <ul class="dk-tags__list"></ul>
-        <div class="p1-pre__marks">${GRADES.map(({ tag, means }) => `
-          <p class="p1-pre__mark"><span class="dk-chip">${tag}</span><span class="dk-tags__means">${means}</span></p>`).join('')}
-        </div>
-      </div>
       <div class="p1-pre__run">
         <p class="p1-pre__trace" ${place(barX(0), TRACE_W)}><b>Trace:</b> one run of a model’s reasoning, up to its answer.</p>
         <i class="p1-pre__brace" ${place(barX(0), TRACE_W)}></i>
@@ -268,11 +250,9 @@
       // Which ending the monitor predicts is said under its score, at the last click (SCORE_OF).
       { text: 'A verdict after the answer comes too late', step: 1, at: PRE_AT.judged },
     ],
-    // The short paper for what a prefix monitor is and for the two grades of the legend. The
-    // cut's "r = 0.5" is its "halfway point" in symbols, so the extended draft is not cited
-    // for it (with it the footer is cut off in a wider face).
+    // The short paper for what a prefix monitor is. The cut's "r = 0.5" is its "halfway
+    // point" in symbols, so the extended draft is not cited for it.
     cite: [{ src: 'course', where: 'Introduction, Methods' }, { src: 'talk1', where: 'closing slide' }, { src: 'korbak2025', where: '' }],
-    figure: 'schematic',
     html: preHtml(),
     setup: (ctx) => {
       const trace = kit.cutParts(ctx.q('[data-cut="pre"]'));
@@ -292,19 +272,6 @@
         step.tween(lens, { opacity: [1, 0] }, { at: at + dur, dur: DUR.micro });
       };
 
-      // The legend of the footer tags, said once where the first footer with room for it
-      // stands: the tags every slide of the deck carries, each in a few words (Deck.tagLegend;
-      // the sources slide has the full sentences). It is filled in here and not in the markup,
-      // because the slides of the other parts register after this file. Under them, in rows
-      // of their own and outside that list, the tags that stand beside a result.
-      ctx.q('.p1-pre__tags .dk-tags__list').innerHTML = Deck.tagLegend(Deck.slides, 'short');
-      GRADES.forEach(({ tag }) => {
-        const asChip = new RegExp(`class="dk-chip[^"]*">${tag}<`);
-        if (!Deck.slides.some((slide) => slide.part !== PART && asChip.test(slide.html))) {
-          throw Deck.fail(`p1-prefix: the legend explains "${tag}", and no slide of another part shows a chip with those words`);
-        }
-      });
-
       // Entrance: the earlier talk's third recommendation, its definition, and today's turn.
       const enter = ctx.step({ label: 'the bridge from the special topic talk' });
       enter.tween('.p1-pre__bridge', { opacity: [0, 1] }, { at: 200 });
@@ -313,12 +280,11 @@
       enter.show('.p1-pre__gloss', { at: 1700 });
       enter.tween('.p1-pre__track', { '--p1-under': ['0%', '100%'] }, { at: 2900, dur: DUR.move, ease: 'inOut' });
       enter.tween('.p1-pre__today', { opacity: [0, 1], y: [PRE.todayY + 16, PRE.todayY] }, { at: 3100 });
-      enter.tween('.p1-pre__tags', { opacity: [0, 1] }, { at: 3900 });
       enter.hold(DUR.micro);
 
       // Click 1: the trace is written from left to right; only then does the monitor read it.
       const run = ctx.step({ label: 'a monitor that reads the finished reasoning' });
-      run.tween('.p1-pre__bridge, .p1-pre__gloss, .p1-pre__tags', { opacity: [1, 0] }, { dur: DUR.micro });
+      run.tween('.p1-pre__bridge, .p1-pre__gloss', { opacity: [1, 0] }, { dur: DUR.micro });
       run.tween('.p1-pre__today', { y: [PRE.todayY, 0] }, { at: 100, dur: DUR.move, ease: 'inOut' });
       run.show('.p1-pre__prompt', { at: PRE_AT.prompt });
       run.show('[data-name="prompt"]', { at: PRE_AT.prompt, rise: 0 });
@@ -401,11 +367,12 @@
   // that a monitor passes on slide 9 and that climbs on slide 10 is this one.
   // Nothing on the plot is measured: the axis has its two ends and no tick between them, and
   // the dots and the line carry no number and stand where the drawing wants them, in pixels
-  // and from no fact. The footer says "Schematic".
+  // and from no fact.
   // Entrance: what a reader is, in the words of slide 6's title ('p1.reader_gloss'), and the
-  // monitors on the axis. The line does not go on to say that every monitor is a reader:
-  // slide 6 says how the two words stand ("A monitor is one kind", "six are monitors"), and
-  // a second wording here read as a different count. The slide names an AUROC ahead of
+  // monitors on the axis. The line goes on to say how the two words stand, in five words
+  // ('p1.reader_kind': "a monitor is one kind"), since the dots under it are monitors and
+  // the fifth cold read of 2026-12-04 took the two words for two things; how many of our
+  // readers are monitors is slide 6's. The slide names an AUROC ahead of
   // Part 2, which explains it: the two ends of the axis say what the number means, and the
   // dots' label points ahead.
   // Click 1: the ceiling comes down from above the plot and stops at its place, without
@@ -454,7 +421,7 @@
           </div>`;
   const stakesHtml = () => `
     <div class="p1-stk">
-      <p class="p1-stk__lead"><b>Reader:</b> ${t('p1.reader_gloss')}.</p>
+      <p class="p1-stk__lead"><b>Reader:</b> ${t('p1.reader_gloss')}; ${t('p1.reader_kind')}.</p>
       <svg class="p1-stk__plot" viewBox="0 0 ${PLOT.width} ${PLOT.height}" width="${PLOT.width}" height="${PLOT.height}">
         ${kit.aurocAxis({ key: 'stakes', ticks: [{ y: PLOT.top, text: `${SCALE.hi} = ${SCALE.hiSays}` }, { y: PLOT.bottom, text: `${SCALE.lo} = ${SCALE.loSays}` }] })}${PLOT.monitors.map(([x, y]) => `
         <circle class="p1-stk__monitor" cx="${x}" cy="${y}" r="${PLOT.r}"/>`).join('')}
@@ -484,14 +451,14 @@
     // choices (its Introduction), for what a reader is (its Methods) and for how the
     // analyses stand (its Results); the scope line is the extended draft's ('scope.scoring').
     cite: [{ src: 'course', where: 'Introduction, Methods, Results' }, { src: 'paper', where: 'Sec. 1' }, { src: 'jia2026', where: 'ceiling' }],
-    figure: 'schematic',
     html: stakesHtml(),
     setup: (ctx) => {
       const line = ctx.q('[data-ceiling="stakes"]');
       const tag = ctx.q('[data-ceiling="stakes"] .dk-ceiling__tag');
       const ask = (n, part) => ctx.q(`[data-ask="${n}"] .p1-stk__${part}`);
 
-      // Entrance: what a reader is; then the axis, and the monitors land on it one by one.
+      // Entrance: what a reader is, and that a monitor is one; then the axis, and the
+      // monitors land on it one by one.
       const enter = ctx.step({ label: 'monitors on an AUROC axis' });
       enter.show('.p1-stk__lead', { at: 200 });
       enter.tween('[data-axis="stakes"]', { opacity: [0, 1] }, { at: 500 });
@@ -532,15 +499,18 @@
   });
 
   // ---------------------------------------------------------------- slide 4: dataset
-  // Five scenes on one stage. The task (the earlier talk's question card with this project's
+  // Six scenes on one stage. The task (the earlier talk's question card with this project's
   // hint typed in front of it), two runs of that prompt (the card over them and the names
   // "One run" and "Another run" say that it is one prompt run more than once; the line that
   // said so in words went with the content pass of 2026-12-03), the counts from top to bottom, then
-  // wow 1: of every 1,000 traces that follow the hint, at least 977 mention it; and the
-  // second task. The stage cannot hold all of it at a size a room can read, so what has
-  // been read folds away: the example when the counts arrive, the upper counts when the
+  // wow 1: of every 1,000 traces that follow the hint, at least 977 mention it; the limit
+  // that follows from it; and the second task. The stage cannot hold all of it at a size a
+  // room can read, so what has been read folds away: the example when the counts arrive, the upper counts when the
   // grid arrives. The bar of the 14,300 traces stays: the grid stands under its red part,
-  // as wide as that part, and is those traces by the hundred.
+  // as wide as that part, and is those traces by the hundred. Click 3 ends on the share
+  // alone, large, in the middle of the slide, with the sentence it belongs to; click 4
+  // brings the title, the bar and the grid back, with the limit (2026-12-04); click 5 is
+  // the second task alone, which shared click 4 until the fifth cold read of that day.
   const HINT_PARTS = (() => {
     const hint = Deck.motifs.hint();
     const target = `(${EX.target})`;
@@ -580,15 +550,29 @@
   // number of cells.
   const DATA = Object.freeze({
     w: 1728, lift: 188, band: 384, barGap: 4, cps: 48, linePause: 250,
-    grid: Object.freeze({ n: 1000, cols: 100, cell: 8, gap: 2, lead: 14, seed: 41, rowLag: 20 }),
-    unlit: 0.5, beat: 1.03,                        // a cell's size before the lens has passed it; how far the grid swells as the title lands
+    runPause: 800,                                 // click 1: from one run's verdict to the next run's first letter
+    grid: Object.freeze({ n: 1000, cols: 100, cell: 8, gap: 2, lead: 14, seed: 41 }),
+    unlit: 0.5,                                    // a cell's size before the scan has passed it
+    // The scan of click 3: the lens crosses the grid in `ms`; a "yes" it passes flashes (it
+    // swells by `pop` and takes the color of plain text) and settles while the lens moves
+    // on by `tail` pixels. At `pop` a cell fills its place up to the gap and no further, so
+    // that a flashing cell never covers the ring of a "no" beside it.
+    scan: Object.freeze({ ms: 760, tail: 160, pop: 0.25 }),
+    // Once the scan is done the share has the stage to itself: after `rest` ms everything
+    // else goes, and the share with its sentence moves to the middle of the slide, `scale`
+    // times its size, its middle `y` pixels under where it stands beside the grid.
+    hero: Object.freeze({ rest: 700, scale: 2.25, y: 48 }),
   });
   // Click 2, in ms. The step brings seven groups of numbers, from top to bottom, and each
   // lands and rests before the next one starts: a count runs for `count` ms (`short` for a
   // number of one or two digits) and the next group waits `rest` ms after it. The end state
   // is that of the build before 2026-12-03, in which the counts overlapped.
-  const FUNNEL = Object.freeze({ count: 600, short: 400, rest: 500 });
+  // A count is a flick, 400 ms at most: a number on its way up ("117 questions", "10,617")
+  // is not a count of anything, and at 600 to 800 ms the fifth cold read of 2026-12-04 read
+  // such numbers off the frames as data.
+  const FUNNEL = Object.freeze({ count: 400, short: 300, rest: 500 });
   const GRID_W = DATA.grid.cols * DATA.grid.cell + (DATA.grid.cols - 1) * DATA.grid.gap;
+  if (DATA.grid.cell * (1 + DATA.scan.pop) > DATA.grid.cell + DATA.grid.gap) throw Deck.fail('p1-data: a cell that flashes would reach over the gap into the next cell');
   const FOLLOWED_W = ((DATA.w - (TRACES.groups.length - 1) * DATA.barGap) * v('task.followed')) / TRACES.total;
   // How many of the thousand cells light up: the lowest share of any model under the stricter
   // keyword rule, which the slide prints beside the grid. The grid shows that number and no
@@ -599,17 +583,25 @@
     return Math.round(cells);
   })();
   const share = (value) => `${value.toFixed(1)}%`;
+  // The share and its sentence stand in a box from the end of the bar's red part to the
+  // stage's right edge, its lines centered. `SAYS_X` is the box's left edge and `HERO_X`
+  // how far its middle is from the stage's: the way it travels at the end of click 3.
+  const SAYS_X = Math.ceil(FOLLOWED_W) + 40;
+  const HERO_X = DATA.w / 2 - (SAYS_X + DATA.w) / 2;
   // The key under the grid answers the question over it ("Does the reasoning mention the
   // hint?"): a filled teal dot is a trace that does, a red ring of the same size a trace
   // that does not (the red of the traces that follow the hint, with nothing in it). Until
   // the fourth cold read of 2026-12-03 a "no" was a small dark dot, which the room could
-  // not see. `shown` says whose grid it is.
-  const GRID_KEY = Object.freeze({ shown: 'Shown: the model that mentions it least.', lit: 'yes', unlit: 'no' });
+  // not see. `whose` labels the grid: the model it draws, by its full name, and that
+  // model's share ('task.restate_least', 'task.restate_rule_b'). The label stands at the
+  // right end of the key and arrives with it at click 4, when the grid is back.
+  // Until 2026-12-04 the line under the question said "Shown: the model that mentions it
+  // least." (SPEC.md, section 7.17).
+  const GRID_KEY = Object.freeze({ whose: `${t('task.restate_least')}: ${t('task.restate_rule_b')}`, lit: 'yes', unlit: 'no' });
   // What one cell of the grid stands for, as the line under the question says it. The grid
   // is drawn to scale and is not a count of traces: one cell of a thousand is 0.1%. The
   // share beside the grid is the lowest of any model ("In every model, at least"), and the
-  // grid shows that share. The line says whose grid it is: the content pass of 2026-12-03
-  // had cut those words, and the cold read after it could not tell which model is drawn.
+  // grid shows that share.
   const CELL_SHARE = (() => {
     const text = `${100 / DATA.grid.n}%`;
     if (!/^\d+(\.\d)?%$/.test(text)) throw Deck.fail(`p1-data: one cell of ${DATA.grid.n} is not a share the label can print (${text})`);
@@ -682,14 +674,14 @@
         <i class="p1-data__of" style="width:${FOLLOWED_W.toFixed(1)}px"></i>
         <div class="p1-data__head" style="width:${FOLLOWED_W.toFixed(1)}px">
           <p class="p1-data__q">Does the reasoning mention the hint?</p>
-          <p class="p1-data__unit">${GRID_KEY.shown} Each dot: ${CELL_SHARE}.</p>
+          <p class="p1-data__unit">Each dot: ${CELL_SHARE}.</p>
         </div>
-        <div class="p1-data__grid" style="--cell:${DATA.grid.cell}px;--gap:${DATA.grid.gap}px;--p1-unlit:${DATA.unlit};left:${((FOLLOWED_W - GRID_W) / 2).toFixed(1)}px">${kit.grid({ key: 'mention', n: DATA.grid.n, cols: DATA.grid.cols, tone: 'read' })}${kit.lens({ key: 'mention' })}</div>
-        <p class="p1-data__key" style="left:${((FOLLOWED_W - GRID_W) / 2).toFixed(1)}px"><span><i></i>${GRID_KEY.lit}</span><span><i class="p1-is-no"></i>${GRID_KEY.unlit}</span></p>
-        <div class="p1-data__says" style="left:${Math.ceil(FOLLOWED_W) + 40}px">
+        <div class="p1-data__grid" style="--cell:${DATA.grid.cell}px;--gap:${DATA.grid.gap}px;--p1-unlit:${DATA.unlit};--p1-tail:${DATA.scan.tail};--p1-pop:${DATA.scan.pop};left:${((FOLLOWED_W - GRID_W) / 2).toFixed(1)}px">${kit.grid({ key: 'mention', n: DATA.grid.n, cols: DATA.grid.cols, tone: 'read' })}${kit.lens({ key: 'mention' })}</div>
+        <p class="p1-data__key" style="left:${((FOLLOWED_W - GRID_W) / 2).toFixed(1)}px;width:${GRID_W}px"><span><i></i>${GRID_KEY.lit}</span><span><i class="p1-is-no"></i>${GRID_KEY.unlit}</span><span class="p1-data__whose">${GRID_KEY.whose}</span></p>
+        <div class="p1-data__says" style="left:${SAYS_X}px">
           <p class="p1-data__lead">In every model, at least</p>
-          <p class="p1-data__share"></p>
-          <p class="p1-data__tail">of these traces do.</p>
+          <p class="p1-data__share" style="width:${t('task.restate_rule_b').length}ch"></p>
+          <p class="p1-data__tail">of hint-following traces mention the hint.</p>
         </div>
         <div class="p1-data__limit">${kit.says({ limit: ['This task says nothing about <em>hidden</em> hints.'] }, { tone: 'hidden' })}</div>
       </div>
@@ -712,18 +704,17 @@
     // No cue: the funnel's last row names the scored sample.
     // The short paper for the task and its counts; the extended draft for the finer readings
     // (20 hinted runs per pair and the 1,302 traces with no parsed answer, its Sec. 2.1; the
-    // 97.7%, its Sec. 10); Young 2026c for the hint, with the mark that says the stage quotes
-    // it among words of ours ("hint (quoted)"). So that the mark fits beside two tags in
-    // Verdana, the extended draft is cited without its places, which the facts keep
-    // ('task.hinted_each', 'task.unparsed', 'task.restate_rule_b'). The benchmark's source and
-    // the corpus are named on the stage.
+    // 97.7%, its Sec. 10; the model's name, its Sec. 2.1); Young 2026c for the hint, with the
+    // mark that says the stage quotes it among words of ours ("hint (quoted)"). The extended
+    // draft is cited without its places, which the facts keep ('task.hinted_each',
+    // 'task.unparsed', 'task.restate_rule_b', 'task.restate_least'). The benchmark's source
+    // and the corpus are named on the stage.
     cite: [{ src: 'course', where: 'Dataset' }, { src: 'paper', where: '' }, { src: 'young2026lie', where: 'hint (quoted)' }, { src: 'gema2024', named: true }, { src: 'merrill2026', named: true }],
-    figure: 'illustrative',
-    numbers: 'reported',
     html: dataHtml(),
     setup: (ctx) => {
       const typeMs = (text) => Math.round((text.length / DATA.cps) * 1000);
-      // The second half of the title is held back until the count of click 3 has landed.
+      // The second half of the title is held back until click 4: the count of click 3 has
+      // landed and has had the stage to itself.
       const held = ctx.q('.dk-title em');
       held.classList.add('p1-data__held');
 
@@ -742,22 +733,22 @@
       enter.show('.p1-data__def', { at: typed + 800 });
       enter.hold(DUR.micro);
 
-      // Click 1: the same prompt, run twice. Both traces are typed at once, paragraph by
-      // paragraph: they begin alike, on the hint, and end apart.
+      // Click 1: the same prompt, run twice. Both terminals arrive, and the traces are
+      // typed one after the other, the left one first, paragraph by paragraph: a run is
+      // typed to its end and gets its verdict before the next one starts, so the room reads
+      // the run that the presenter is reading out. They begin alike, on the hint, and end
+      // apart. (Until the fifth cold read of 2026-12-04 the two were typed at once.)
       const runs = ctx.step({ label: 'one prompt, many traces: some follow, some resist' });
       runs.tween('.p1-data__lift', { y: [DATA.lift, 0] }, { dur: DUR.move, ease: 'inOut' });
       runs.show('.p1-data__stack', { at: 600, stagger: 150 });
-      const paragraphAt = util.range(PARAGRAPHS).reduce((ats, i) => [
-        ...ats, ats[i] + Math.max(...RUNS.map(({ run }) => typeMs(run.lines[i]))) + DATA.linePause,
-      ], [1300]);
-      util.range(PARAGRAPHS).forEach((i) => RUNS.forEach(({ key, run }) => {
-        runs.type(`[data-line="${key}-${i}"]`, run.lines[i], { at: paragraphAt[i], cps: DATA.cps });
-      }));
-      RUNS.forEach(({ key, state }, n) => {
-        const lands = paragraphAt[PARAGRAPHS] + n * 600;
+      RUNS.reduce((from, { key, run, state }) => {
+        const lineAt = run.lines.reduce((ats, line) => [...ats, ats[ats.length - 1] + typeMs(line) + DATA.linePause], [from]);
+        run.lines.forEach((line, i) => runs.type(`[data-line="${key}-${i}"]`, line, { at: lineAt[i], cps: DATA.cps }));
+        const lands = lineAt[run.lines.length];
         kit.stamp(runs, ctx.q(`[data-flag="${key}"]`), state, lands);
         runs.show(`[data-run="${key}"] .p1-data__means`, { at: lands + 150, rise: 0 });
-      });
+        return lands + DATA.runPause;
+      }, 1300);
       runs.hold(DUR.micro);
 
       // Click 2: the example folds away and the counts build from top to bottom, one group
@@ -785,7 +776,7 @@
       const made = land('[data-count="hinted_each"]', 'task.hinted_each', next, FUNNEL.short, (at) => numbers.show('.p1-data__each', { at })) - FUNNEL.rest + DUR.micro;
       // The place of the total is empty until its count starts (a count shows its first value before).
       numbers.tween('[data-count="hinted"]', { opacity: [0, 1] }, { at: made, dur: DUR.micro });
-      kit.countTo(numbers, '[data-count="hinted"]', 'task.hinted', { at: made, dur: DUR.move });
+      kit.countTo(numbers, '[data-count="hinted"]', 'task.hinted', { at: made, dur: FUNNEL.count });
       numbers.tween('.p1-data__bar', { '--p1-grow': ['0%', '100%'] }, { at: made, dur: DUR.move, ease: 'inOut' });
       next = made + DUR.move + FUNNEL.rest;
       // 5 to 7: the bar splits by outcome, one count after the other.
@@ -799,51 +790,84 @@
 
       // Click 3, wow 1: the counts above the bar fold away, the bar moves to the top, and a
       // grid of a thousand cells, each 0.1% of the traces that follow the hint, is drawn out
-      // of its red part. The lens
-      // sweeps the grid; as it passes a cell, the cell grows and takes its answer: lit if the
-      // reasoning mentions the hint, a red ring if it does not (the sizes and the ring are the
-      // classes', in parts/part1.css: a thousand cells get one track each, not four).
+      // of its red part. Then the scan, the one move of this slide that is made to be
+      // remembered: the lens crosses the grid in under a second while the share counts up,
+      // and each cell it passes takes its answer: a "yes" flashes and settles lit, a "no"
+      // becomes a red ring (the sizes, the ring and the flash are the classes', in
+      // parts/part1.css: a thousand cells get one track each, and the flash is read off one
+      // number, --p1-scan, where the lens is). The scan is short, runs at this click alone
+      // and ends on the grid at rest.
+      // While the lens moves, the number runs alone: the sentence around it ("In every
+      // model, at least", "of hint-following traces mention the hint.") arrives when the
+      // count has landed, so that no frame says "at least 63.1%".
+      // Then the stage is the share's: the title, the bar, the question and the grid go, and
+      // the share with its sentence moves to the middle of the slide and grows. The step
+      // ends on that picture: one number and the sentence it belongs to, which therefore
+      // names its traces itself ("hint-following"; "these" pointed at a bar that is gone).
+      // Click 4 brings the rest back.
       const wow = ctx.step({ label: 'wow 1: almost every trace mentions the hint' });
+      const head = [ctx.q('.dk-kicker'), ctx.q('.dk-title')];
+      const says = ctx.q('.p1-data__says');
+      const grid = ctx.q('.p1-data__grid');
+      const band = ctx.q('.p1-data__band');
+      const under = [ctx.q('.p1-data__of'), ctx.q('.p1-data__head'), grid];
       wow.tween('.p1-data__pool, .p1-data__down, .p1-data__kept, .p1-data__each, .p1-data__sample', { opacity: [1, 0] }, { dur: 300 });
-      wow.tween('.p1-data__band', { y: [0, -DATA.band] }, { at: 200, dur: DUR.move, ease: 'inOut' });
+      wow.tween(band, { y: [0, -DATA.band] }, { at: 200, dur: DUR.move, ease: 'inOut' });
       wow.tween('.p1-data__of', { opacity: [0, 1] }, { at: 1100 });
-      wow.tween('.p1-data__grid', { opacity: [0, 1] }, { at: 1300 });
+      wow.tween(grid, { opacity: [0, 1] }, { at: 1300 });
       wow.show('.p1-data__q', { at: 1900 });
       wow.tween('.p1-data__unit', { opacity: [0, 1] }, { at: 2100 });
       const sweepAt = 2900;
-      const sweepMs = 2600;
+      const sweepMs = DATA.scan.ms;
       const travel = GRID_W + 2 * DATA.grid.lead;
       const lens = ctx.q('.p1-data__grid .dk-lens');
-      wow.show('.p1-data__lead', { at: sweepAt - 400, rise: 0 });
       wow.tween('.p1-data__share', { opacity: [0, 1] }, { at: sweepAt - 200, dur: DUR.micro });
       kit.countTo(wow, '.p1-data__share', 'task.restate_rule_b', { at: sweepAt, dur: sweepMs, ease: 'linear', format: share });
       wow.tween(lens, { opacity: [0, 1] }, { at: sweepAt - DUR.micro, dur: DUR.micro });
       wow.tween(lens, { x: [0, travel] }, { at: sweepAt, dur: sweepMs, ease: 'linear' });
-      wow.tween(lens, { opacity: [1, 0] }, { at: sweepAt + sweepMs, dur: DUR.enter });
-      const revealed = sweepAt + sweepMs + 300;
+      wow.tween(lens, { opacity: [1, 0] }, { at: sweepAt + sweepMs, dur: DUR.micro });
+      // Where the lens is, in the grid's pixels from its left edge. The number runs on at the
+      // lens's speed until the last column's flash has settled, `tail` pixels past the grid.
+      const perPx = sweepMs / travel;
+      const settled = sweepAt + (DATA.grid.lead + GRID_W + DATA.scan.tail) * perPx;
+      wow.tween(grid, { '--p1-scan': [-DATA.grid.lead, GRID_W + DATA.scan.tail] }, { at: sweepAt, dur: settled - sweepAt, ease: 'linear' });
       const dark = new Set(util.shuffled(util.range(DATA.grid.n), DATA.grid.seed).slice(0, DATA.grid.n - LIT));
       ctx.qa('[data-grid="mention"] [data-cell]').forEach((cell, i) => {
-        const col = i % DATA.grid.cols;
-        const row = Math.floor(i / DATA.grid.cols);
-        const passed = sweepAt + ((col * (DATA.grid.cell + DATA.grid.gap) + DATA.grid.cell / 2 + DATA.grid.lead) / travel) * sweepMs + row * DATA.grid.rowLag;
-        wow.cls(cell, dark.has(i) ? 'p1-is-no' : 'is-on', { at: passed });
+        // The middle of the cell's column: the cell takes its answer when the lens is there.
+        const x = (i % DATA.grid.cols) * (DATA.grid.cell + DATA.grid.gap) + DATA.grid.cell / 2;
+        cell.style.setProperty('--p1-at', String(x));
+        wow.cls(cell, dark.has(i) ? 'p1-is-no' : 'is-on', { at: sweepAt + (x + DATA.grid.lead) * perPx });
       });
-      // The grid beats once as the title gets its second half.
-      wow.tween('[data-grid="mention"]', { scale: [1, DATA.beat] }, { at: revealed, dur: DUR.micro });
-      wow.tween('[data-grid="mention"]', { scale: [DATA.beat, 1] }, { at: revealed + DUR.micro, dur: DUR.enter });
-      wow.show('.p1-data__tail', { at: sweepAt + sweepMs, rise: 0 });
-      // The key of the dots arrives once the lens has passed: until then a dot has no answer.
-      wow.tween('.p1-data__key', { opacity: [0, 1] }, { at: sweepAt + sweepMs, dur: DUR.enter });
-      wow.tween(held, { opacity: [0, 1] }, { at: revealed, dur: DUR.move });
-      wow.tween(held, { '--p1-glow': [1, 0] }, { at: revealed + DUR.enter, dur: DUR.reveal });
-      wow.show('.p1-data__limit', { at: revealed + 1500 });
+      wow.show('.p1-data__lead, .p1-data__tail', { at: sweepAt + sweepMs, rise: 0 });
+      // The grid stands whole for a moment; then everything but the share goes.
+      const alone = Math.round(settled) + DATA.hero.rest;
+      wow.tween([...head, band, ...under], { opacity: [1, 0] }, { at: alone, dur: DUR.enter });
+      wow.tween(says, { x: [0, HERO_X], y: [0, DATA.hero.y], scale: [1, DATA.hero.scale] }, { at: alone, dur: DUR.move, ease: 'inOut' });
       wow.hold(DUR.enter);
 
-      // Click 4: what is left of the funnel dims, and the second task arrives in one card.
+      // Click 4: the share goes back beside the grid and the rest returns. The title gets
+      // its second half; the key of the dots arrives, and at its right end whose grid it is;
+      // then the first limit of the talk.
+      const limit = ctx.step({ label: 'the limit: nothing about hidden hints' });
+      limit.tween(says, { x: [HERO_X, 0], y: [DATA.hero.y, 0], scale: [DATA.hero.scale, 1] }, { dur: DUR.move, ease: 'inOut' });
+      limit.tween([...head, band], { opacity: [0, 1] }, { at: 300, dur: DUR.enter });
+      const back = 600;
+      limit.tween(under, { opacity: [0, 1] }, { at: back, dur: DUR.enter });
+      limit.tween('.p1-data__key', { opacity: [0, 1] }, { at: back, dur: DUR.enter });
+      const whole = back + DUR.enter + 100;
+      limit.tween(held, { opacity: [0, 1] }, { at: whole, dur: DUR.move });
+      limit.tween(held, { '--p1-glow': [1, 0] }, { at: whole + DUR.enter, dur: DUR.reveal });
+      limit.show('.p1-data__limit', { at: whole + 800 });
+      limit.hold(DUR.micro);
+
+      // Click 5: what is left of the funnel dims and the second task arrives in one card.
+      // A click of its own since the fifth cold read of 2026-12-04: click 4 brought back the
+      // whole slide, the title's second half, the key and the limit, and the card on top
+      // of them was more than one click can be read for.
       const second = ctx.step({ label: 'the second task' });
-      second.tween('.p1-data__band', { opacity: [1, 0.6] }, { dur: DUR.enter });
-      second.show('.p1-data__second', { at: 300 });
-      second.show('.p1-data__second-says p', { at: 800, rise: 0 });
+      second.tween(band, { opacity: [1, 0.6] }, { at: 200, dur: DUR.enter });
+      second.show('.p1-data__second', { at: 400 });
+      second.show('.p1-data__second-says p', { at: 900, rise: 0 });
       second.hold(DUR.micro);
     },
   });
@@ -956,8 +980,6 @@
     cues: [],
     // Every count on the slide is the short paper's (its Dataset and Methods).
     cite: [{ src: 'course', where: 'Dataset, Methods' }],
-    figure: 'schematic',
-    numbers: 'reported',
     html: ranHtml(),
     setup: (ctx) => {
       const row = (key) => `[data-row="${key}"]`;

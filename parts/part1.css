@@ -34,9 +34,12 @@
 /* The bridge: the earlier talk's third recommendation, set off by a rule as a quotation.
    It is that talk's and not one of this talk's four, so it has neither their numbered tag
    nor their violet: a gray rule, the line in the color of plain text. Under the block,
-   without the rule, what monitorability is, in this talk's words. */
+   without the rule, what monitorability is, in this talk's words. The three lines of the
+   entrance (the bridge, the definition, the line for today) hang under the title, about
+   100px below it, with the open space under them: a block in the middle of the stage left
+   a gap of 200px between the title and the quotation. */
 .p1-pre__bridge {
-  position: absolute; left: 0; top: 56px; display: grid; row-gap: var(--sp-2);
+  position: absolute; left: 0; top: 80px; display: grid; row-gap: var(--sp-2);
   padding-left: var(--sp-8); border-left: var(--stroke-2) solid var(--c-faint);
 }
 .p1-pre__from { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-dim); }
@@ -44,25 +47,12 @@
 /* "Track monitorability" is underlined from left to right (--p1-under, 0% to 100%) as the
    line for today arrives: tracking is what takes a score. */
 .p1-pre__track { background: linear-gradient(var(--c-read), var(--c-read)) no-repeat 0 100% / var(--p1-under, 0%) var(--stroke-2); }
-.p1-pre__gloss { position: absolute; left: 0; top: 200px; font: 400 var(--fs-2)/var(--lh-2) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
+.p1-pre__gloss { position: absolute; left: 0; top: 236px; font: 400 var(--fs-2)/var(--lh-2) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
 .p1-pre__gloss b { color: var(--c-text); }
 /* The line for today: under the bridge at first, the head of the stage from click 1 on. */
 .p1-pre__today { position: absolute; left: 0; top: 0; font: 400 var(--fs-2)/var(--lh-2) var(--font-sans); color: var(--c-text); white-space: nowrap; }
 .p1-pre__today b { color: var(--c-text); }
 .p1-pre__today em { font-style: normal; font-weight: 600; color: var(--c-read); }
-/* At the foot of the stage, while the bridge stands: what the tags in the footers mean, once
-   and in a few words (the list is the sources slide's, core/deck.css), and under them the
-   tags that stand beside a result. One grid for the footer tags: the head, then four
-   columns as wide as their content, so a tag and its meaning stay together. The tags
-   beside a result have a grid of their own under it (a chip, then what it means), which
-   starts where the footer tags do: the longest chip would widen the footer tags' column. */
-.p1-pre__tags { position: absolute; left: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, max-content); column-gap: var(--sp-4); row-gap: var(--sp-2); align-items: center; }
-.p1-pre__tags-head { grid-column: 1; grid-row: 1 / span 3; align-self: start; margin-right: var(--sp-4); font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c-faint); white-space: nowrap; }
-.p1-pre__tags .dk-tags__list, .p1-pre__mark { display: contents; }
-.p1-pre__tags .dk-tags__means { margin-right: var(--sp-8); white-space: nowrap; }
-.p1-pre__marks { grid-column: 2 / -1; display: grid; grid-template-columns: max-content max-content; column-gap: var(--sp-4); row-gap: var(--sp-2); align-items: center; }
-.p1-pre__mark .dk-chip { justify-self: start; line-height: var(--lh-0); white-space: nowrap; }
-
 /* The run: one trace from left to right. Everything in it is placed in stage pixels
    (parts/part1.js, PRE): the trace's definition over a brace, the row of pieces (the cut
    trace as bars, core/kit.js: the prompt, a bar per paragraph, the answer, and the cut),
@@ -146,8 +136,8 @@
 /* ---------- slide 4: the task, two runs, the counts, how often the hint is mentioned, the second task ---------- */
 .p1-data { position: absolute; inset: 0; }
 .p1-data b { font-weight: 600; }
-/* The second half of the title, from its comma on, waits for the count of click 3; it
-   lands with a glow (--p1-glow, 1 to 0). */
+/* The second half of the title, from its comma on, waits until the count of click 3 has
+   had the stage to itself; it lands at click 4 with a glow (--p1-glow, 1 to 0). */
 .p1-data__held { text-shadow: 0 0 calc(var(--p1-glow, 0) * 32px) var(--c-read); }
 
 /* The example: the prompt, then two runs of it. The prompt is the question card of the
@@ -239,27 +229,44 @@
   position: absolute; left: 0; top: 80px; height: 8px; border: var(--stroke-1) solid var(--c-alarm); border-top: 0;
   border-radius: 0 0 var(--radius-1) var(--radius-1);
 }
-/* The question and, under it, one line on what the grid shows and what a dot stands for:
-   both as wide as the red part at most. */
+/* The question and, under it, one line on what a dot stands for: both as wide as the red
+   part at most. */
 .p1-data__head { position: absolute; left: 0; top: 92px; white-space: nowrap; }
 .p1-data__q { font: 600 var(--fs-2)/var(--lh-2) var(--font-sans); color: var(--c-text); }
 .p1-data__unit { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); }
 .p1-data__grid { position: absolute; top: 176px; }
 /* A cell is small and dim until the lens has passed it. Then it is a "yes", lit at full
    size (core/kit.css, is-on), or a "no": a ring of the same size, in the red of the traces
-   that follow the hint, with nothing in it. */
+   that follow the hint, with nothing in it.
+   A "yes" flashes as the lens passes it. --p1-flash is 1 where the lens is and falls to 0
+   over --p1-tail pixels behind it: --p1-scan is where the lens is and --p1-at where the
+   cell's column is, both in the grid's pixels (parts/part1.js sets them; the first moves
+   with the step's clock, so the flash is a function of time and of nothing else). A cell
+   that flashes is larger by --p1-pop and has the color of plain text. Before the scan no
+   cell is a "yes", and after it --p1-scan stands past every column: no flash is left. */
 .p1-data__grid .dk-grid i:not(.is-on):not(.p1-is-no) { transform: scale(var(--p1-unlit)); }
+.p1-data__grid .dk-grid i.is-on {
+  --p1-flash: clamp(0, 1 - (var(--p1-scan) - var(--p1-at)) / var(--p1-tail), 1);
+  transform: scale(calc(1 + var(--p1-pop) * var(--p1-flash)));
+  background: color-mix(in srgb, var(--c-text) calc(var(--p1-flash) * 100%), var(--tone, var(--c-read)));
+}
 .p1-data__grid .dk-grid i.p1-is-no { background: transparent; box-shadow: inset 0 0 0 2px var(--c-alarm); }
-/* The key of the grid's dots, under its left edge: a "yes" and a "no" as the grid draws
-   them, at twice their size so that the key can be read. */
+/* The key of the grid's dots, under the grid and as wide: a "yes" and a "no" as the grid
+   draws them, at twice their size so that the key can be read, and at the right end the
+   grid's label, the model it draws with its share. */
 .p1-data__key { position: absolute; top: 284px; display: flex; column-gap: var(--sp-8); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
 .p1-data__key span { display: flex; align-items: center; column-gap: var(--sp-2); }
 .p1-data__key i { width: 16px; height: 16px; border-radius: 50%; background: var(--c-read); }
 .p1-data__key i.p1-is-no { background: transparent; box-shadow: inset 0 0 0 4px var(--c-alarm); }
+.p1-data__key .p1-data__whose { margin-left: auto; }
 .p1-data__grid .dk-lens { left: -14px; top: -8px; height: 114px; opacity: 0; }
-.p1-data__says { position: absolute; right: 0; top: 128px; display: grid; }
+/* The share and its sentence: three lines, centered in a box that reaches the stage's
+   right edge. At the end of click 3 the box moves to the middle of the slide and grows
+   (parts/part1.js, DATA.hero), about its own middle; click 4 takes it back. The share is
+   as wide as its last value and set to the right, so the "%" stands still as it counts. */
+.p1-data__says { position: absolute; right: 0; top: 128px; display: grid; justify-items: center; white-space: nowrap; }
 .p1-data__lead, .p1-data__tail { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-dim); }
-.p1-data__share { min-height: var(--lh-6); font: 600 var(--fs-6)/var(--lh-6) var(--font-mono); color: var(--c-read); }
+.p1-data__share { min-height: var(--lh-6); font: 600 var(--fs-6)/var(--lh-6) var(--font-mono); color: var(--c-read); text-align: right; }
 /* The first limit of the talk: a caption (core/kit.js, says) with its rule in amber. */
 .p1-data__limit { position: absolute; left: 0; right: 0; top: 328px; }
 .p1-data__limit em { font-style: normal; font-weight: 600; color: var(--c-hidden); }
