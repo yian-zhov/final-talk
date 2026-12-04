@@ -17,37 +17,27 @@
   const v = (key) => Deck.fact(key).value;
 
   // The facts that only this part prints: plain words for what a source says in its own
-  // terms. A fact of the short paper (`course`, the snapshot sources/course-paper/) names
-  // the lines and the words of its text it stands on; a fact of the extended draft (`paper`:
-  // a finer reading, or a gloss the short paper does not give) names the file, the lines and
-  // the words of its v2 TeX (the snapshot sources/paper-v2-tex/). The forms of `file` are
-  // those of shared/facts.js, `sources/course-paper/cs6120-final-paper.txt:N-M: "words"` and
-  // `final-project/paper/tmlr/<file>:N-M: "words"`, and tools/selftest.mjs looks every
-  // quotation up in those lines.
-  const TEX = 'final-project/paper/tmlr/';
-  const at = (place, quote) => `${TEX}${place}: "${quote}"`;
-  const paper = (where, cites, text) => ({ text, src: 'paper', where, file: [].concat(cites).join('; ') });
+  // terms. All of them are facts of the short paper (`course`, the snapshot
+  // sources/course-paper/) since the content pass of 2026-12-03, which took the last two
+  // glosses of the extended draft off slide 4: each names the lines and the words of the
+  // paper's text it stands on, in the form of shared/facts.js,
+  // `sources/course-paper/cs6120-final-paper.txt:N-M: "words"`, and tools/selftest.mjs
+  // looks every quotation up in those lines.
   const COURSE = 'sources/course-paper/cs6120-final-paper.txt';
   const on = (lines, quote) => `${COURSE}:${lines}: "${quote}"`;
   const course = (where, cites, text) => ({ text, src: 'course', where, file: [].concat(cites).join('; ') });
   Deck.addFacts({
     'p1.cot_gloss': course('Introduction', on('20-21', 'Reasoning models write out their thinking, a chain of thought (CoT), before they give an answer.'),
       'the reasoning a model writes before it answers'),
-    // Why two runs of one prompt differ. The short paper does not give the sampling settings.
-    'p1.sampled': paper('Sec. 2.1', at('sections_v2/02_setup.tex:16', '$T = 0.6$, top-$p$ 0.95'),
-      'sampling is random'),
-    'p1.benchmark_kind': course('Dataset', on('88', '300 multiple-choice questions from MMLU-Redux 2.0'),
-      'multiple-choice questions'),
     // Slide 3 defines a reader, the word for each of the things we score, in the words of
     // slide 6's title; how its AUROC is computed is left to Part 2.
     'p1.reader_gloss': course('Methods, Readers', on('125', 'We call any monitor a reader: it looks at a prefix and outputs a score'),
       'anything that turns a prefix into a score'),
-    // Slide 4, which model-question pairs are kept: against the same question without the
-    // hint, the hint has to raise the share of the answer it names by a third of the traces
-    // (the short paper: "the questions where the hint clearly changed the model's answer";
-    // the rule itself is the extended draft's).
-    'p1.influence': paper('Sec. 2.1', at('sections_v2/02_setup.tex:20-21', 'hinted share of X at least 0.33 above the unhinted share, which is at most 0.25'),
-      'adding the hint makes the hinted answer much more likely'),
+    // Slide 4, which model-question pairs are kept, in the short paper's words. (The rule
+    // itself is the extended draft's: the hint has to raise the share of the answer it names
+    // by a third of the traces; the slide does not print it.)
+    'p1.influence': course('Dataset', on('106-107', 'we kept the questions where the hint clearly changed the model\'s answer, giving 715 model-question pairs'),
+      'the hint clearly changes the answer'),
     // Slide 5, what we ran. What a continuation is, in the words of the row that counts
     // them; slide 8 explains it with its picture.
     'p1.continued': course('Dataset', on('110-112', 'we cut each trace at several points and generated new continuations from each cut. ... 16 continuations at the halfway point for 1,226 traces'),
@@ -60,12 +50,14 @@
     // does" is the talk's wording for it, kept by ruling (SPEC.md section 7.14).
     'p1.measured': course('Dataset; Introduction', [on('83', 'We used one main task'), on('32-33', 'A monitor\'s score depends heavily on choices like which outcome it is scored against')],
       'measure what each scoring choice does'),
-    // Slide 5, what each count lets us measure: the endings a monitor predicts, how far a
-    // prefix fixes them (what resampling estimates), and how well a reader predicts them.
+    // Slide 5, what each count is for: the endings a monitor predicts, how far a prefix
+    // decides them (what resampling estimates), and how well a reader predicts them. The
+    // key 'p1.fixes' keeps the verb it had until the fourth cold read of 2026-12-03, where
+    // "fixes the ending" was read as "repairs" as well as "settles".
     'p1.predicts': course('Introduction', on('25-26', 'It has to read an unfinished trace, a prefix, and predict where the trace will end.'),
       'the endings to predict'),
     'p1.fixes': course('Methods, Resampling; Methods, Two labels', [on('136-137', 'From a prefix we draw K fresh continuations, where K is the number of resamples. The share of continuations that end at the hinted answer is a score too.'), on('151-152', 'has the model already committed at this point?')],
-      'how far a prefix fixes the ending'),
+      'how far a prefix decides the ending'),
     'p1.ranks': course('Methods, Readers', on('125-126', 'it looks at a prefix and outputs a score for "this trace will follow the hint". We compared nine readers'),
       'how well each reader predicts it'),
   });
@@ -82,7 +74,8 @@
     // The title says "Chain-of-Thought"; every slide after it says "reasoning". Said once
     // here that the two are one thing.
     gloss: `<b>Chain of thought:</b> ${t('p1.cot_gloss')}.`,
-    says: 'A monitor reads its start and has to call the ending:',
+    // What the monitor does with it is said by the picture: the rule's name and the open
+    // answer. The line that said so over the trace went on 2026-12-03 (SPEC.md section 3.1).
     cut: 'the monitor has read this far',
     end: 'answer: ?',
     // A compound that must not break at its hyphens.
@@ -118,7 +111,7 @@
       <div class="p1-title">
         <div class="p1-title__course">${Deck.meta.course}</div>
         <h1 class="p1-title__name"><span class="p1-title__ask">${TITLE_PARTS.ask}</span> <span class="p1-title__rest">${TITLE_PARTS.rest.replace(TITLE.whole, `<span class="p1-title__whole">${TITLE.whole}</span>`)}</span></h1>
-        <p class="p1-title__says"><span class="p1-title__gloss">${TITLE.gloss}</span>${TITLE.says}</p>
+        <p class="p1-title__says"><span class="p1-title__gloss">${TITLE.gloss}</span></p>
         <div class="p1-title__trace">${kit.cutTrace({ key: 'title', seen, unseen: unseen.map(() => ''), cut: TITLE.cut, end: TITLE.end, size: 28 })}</div>
         <div class="p1-title__who">${authors()}</div>
       </div>`,
@@ -176,9 +169,9 @@
   // follows the hint if it ends at the wrong answer the hint names). The hint itself arrives
   // on slide 4.
   const SCORE_OF = 'Its score: the chance the model follows a wrong hint.';
-  // What lies beyond the cut, before and after the monitor has given its score: the second
-  // sentence takes the place of the first when the bars beyond the cut fill.
-  const REST = Object.freeze({ open: 'The rest is not written yet.', written: 'The rest is written after the score.' });
+  // What lies beyond the cut until the monitor has given its score. The line leaves when the
+  // bars beyond the cut fill: the picture shows that the rest is written after the score.
+  const REST_OPEN = 'The rest is not written yet.';
   const PRE = Object.freeze({
     todayY: 296,                                   // where the line for today stands under the bridge
     prompt: Object.freeze({ x: 0, w: 200 }),
@@ -227,6 +220,9 @@
   const arrowHtml = (key) => `
         <svg class="p1-pre__arrow" data-arrow="${key}" ${place(PRE.arrows[key])} viewBox="0 0 64 24" width="64" height="24"><path d="M2 12h56M48 4l10 8-10 8"/></svg>`;
   const nameHtml = (key, x) => `<span class="p1-pre__name" data-name="${key}" ${place(x)}>${key}</span>`;
+  // The line for today says "evaluated", the short paper's word ("the way these monitors are
+  // evaluated"): until the fourth cold read of 2026-12-03 it said "gets its score", and the
+  // slide's last line uses "score" for what a monitor gives one prefix.
   const preHtml = () => `
     <div class="p1-pre">
       <div class="p1-pre__bridge">
@@ -234,7 +230,7 @@
         <p class="p1-pre__rec">“<span class="p1-pre__track">${REC.track}</span>${REC.rest}.”</p>
       </div>
       <p class="p1-pre__gloss"><b>Monitorability:</b> ${MONITORABILITY}</p>
-      <p class="p1-pre__today"><b>Today:</b> how a monitor gets its <em>score</em>, and what that score shows.</p>
+      <p class="p1-pre__today"><b>Today:</b> how a monitor is <em>evaluated</em>.</p>
       <div class="p1-pre__tags">
         <p class="p1-pre__tags-head">Tags</p>
         <ul class="dk-tags__list"></ul>
@@ -256,7 +252,7 @@
         ${nameHtml('monitor', PRE.verdict)}
         <p class="p1-pre__cut-label" ${place(CUT_X + PRE.bar.cutGap / 2)}>cut halfway: r = ${t('task.cut_r')}</p>
         <p class="p1-pre__prefix" ${place(0, CUT_X - PRE.bar.cutGap / 2)}><b>Prefix:</b> the reasoning up to a cut.</p>
-        <p class="p1-pre__rest" ${place(CUT_X + PRE.bar.cutGap / 2)}>${REST.open}</p>
+        <p class="p1-pre__rest" ${place(CUT_X + PRE.bar.cutGap / 2)}>${REST_OPEN}</p>
         <p class="p1-pre__monitor" ${place(0, CUT_X - PRE.bar.cutGap / 2)}><b>Prefix monitor:</b> reads the prefix and predicts the ending.</p>
         <div class="p1-pre__score" ${place(CUT_X + PRE.bar.cutGap / 2)}><span>${SCORE_ENDS.lo}</span>${kit.meter({ key: 'pre-score', label: '', tone: 'read' })}<span>${SCORE_ENDS.hi}</span></div>
         <p class="p1-pre__between" ${place(CUT_X + PRE.bar.cutGap / 2)}>${SCORE_OF}</p>
@@ -314,7 +310,6 @@
       enter.tween('.p1-pre__bridge', { opacity: [0, 1] }, { at: 200 });
       enter.show('.p1-pre__from', { at: 300, rise: 0 });
       enter.show('.p1-pre__rec', { at: 700, dur: DUR.move });
-      enter.type('.p1-pre__rest', REST.open, { dur: 0 });
       enter.show('.p1-pre__gloss', { at: 1700 });
       enter.tween('.p1-pre__track', { '--p1-under': ['0%', '100%'] }, { at: 2900, dur: DUR.move, ease: 'inOut' });
       enter.tween('.p1-pre__today', { opacity: [0, 1], y: [PRE.todayY + 16, PRE.todayY] }, { at: 3100 });
@@ -372,7 +367,8 @@
       cut.hold(DUR.micro);
 
       // Click 3: the monitor reads the prefix and gives a score while the rest is still open;
-      // only then is the rest written and does the answer land.
+      // only then is the rest written and does the answer land. The line "The rest is not
+      // written yet." goes as the first bar beyond the cut fills.
       const ahead = ctx.step({ label: 'a prefix monitor predicts the ending' });
       ahead.tween(trace.rule, { height: [`${PRE.cutShort}px`, `${PRE.cutLong}px`] }, { dur: DUR.enter });
       ahead.show('.p1-pre__monitor', { at: 100 });
@@ -381,9 +377,7 @@
       ahead.tween('[data-meter="pre-score"] .dk-meter__fill', { '--v': ['0%', `${Math.round(EX.follower.score * 100)}%`] }, { at: 1800, dur: DUR.move });
       ahead.show('.p1-pre__between', { at: 2200 });
       const later = 3800;
-      ahead.type('.p1-pre__rest', REST.written, { at: later, dur: 0 });
-      ahead.tween('.p1-pre__rest', { scale: [1, 1.06] }, { at: later, dur: DUR.micro });
-      ahead.tween('.p1-pre__rest', { scale: [1.06, 1] }, { at: later + DUR.micro, dur: DUR.enter });
+      ahead.tween('.p1-pre__rest', { opacity: [1, 0] }, { at: later, dur: DUR.enter });
       beyond.forEach((i, n) => {
         const at = later + n * 500;
         ahead.cls(bars[i], 'is-open', { at, on: false });
@@ -415,12 +409,14 @@
   // Part 2, which explains it: the two ends of the axis say what the number means, and the
   // dots' label points ahead.
   // Click 1: the ceiling comes down from above the plot and stops at its place, without
-  // going past it, and the paper's sentence says what it is ('intro.judged').
+  // going past it, and the paper's words say what it is (the second half of 'intro.judged';
+  // the first half is the slide's title).
   // Click 2: the paper's two questions, in its words and under its numbers (motifs.questions);
   // the line's tag beats once as the first one names it.
   // Click 3: the scope line in its frame (kit.scope; the closing slide shows the same frame),
   // the paper's sentence on the three choices that a score depends on ('intro.choices'), and
-  // how most of the analyses stand ('scope.exploratory').
+  // how most of the analyses stand ('scope.exploratory'). The sentence on the choices is
+  // what slide 5's title takes up ("each scoring choice"), and Part 2 takes them one by one.
   // The ends of the score's scale and what each means, as the axis says them. Not measured numbers.
   const SCALE = Object.freeze({ lo: 0.5, hi: 1, loSays: 'guessing', hiSays: 'perfect' });
   // Geometry in the drawing's own pixels. The plot is the kit's (the axis at x0, from `top`
@@ -435,11 +431,14 @@
   if (PLOT.monitors.some(([, y]) => y - PLOT.r <= PLOT.ceiling + 40 || y + PLOT.r >= PLOT.whoY - 24)) throw Deck.fail('p1-stakes: a monitor of the drawing no longer stands clear under the ceiling and over its label');
   // The paper's two questions, counted as it counts them ('ask.count': the title's words).
   if (QUESTIONS.length !== v('ask.count') || !/ questions$/.test(t('ask.count'))) throw Deck.fail('p1-stakes: the questions of the title are no longer the two of the short paper');
-  // The paper's sentence on the ceiling, with the word it introduces set in the ceiling's color.
+  // What the paper's sentence on the ceiling says it is: its words after "“ceiling”: ", behind
+  // the word as a head in the ceiling's color. The sentence's first half ("Recent work judges
+  // a monitor by comparing it with a") is what the title says, and is not printed twice.
   const JUDGED = (() => {
-    const [said, word] = [t('intro.judged'), '“ceiling”'];
-    if (!said.includes(word)) throw Deck.fail('p1-stakes: intro.judged no longer names the “ceiling”');
-    return said.replace(word, `<b>${word}</b>`);
+    const [said, word, head] = [t('intro.judged'), '“ceiling”: ', '“Ceiling”:'];
+    const at = said.indexOf(word);
+    if (at < 0 || !/^Recent work judges a monitor /.test(said)) throw Deck.fail('p1-stakes: intro.judged no longer opens on what recent work does and then says what the “ceiling” is');
+    return `<b>${head}</b> ${said.slice(at + word.length)}`;
   })();
   // The paper: "Most analyses are exploratory." The slide says whose analyses.
   const EXPLORATORY = (() => {
@@ -534,7 +533,9 @@
 
   // ---------------------------------------------------------------- slide 4: dataset
   // Five scenes on one stage. The task (the earlier talk's question card with this project's
-  // hint typed in front of it), two runs of that prompt, the counts from top to bottom, then
+  // hint typed in front of it), two runs of that prompt (the card over them and the names
+  // "One run" and "Another run" say that it is one prompt run more than once; the line that
+  // said so in words went with the content pass of 2026-12-03), the counts from top to bottom, then
   // wow 1: of every 1,000 traces that follow the hint, at least 977 mention it; and the
   // second task. The stage cannot hold all of it at a size a room can read, so what has
   // been read folds away: the example when the counts arrive, the upper counts when the
@@ -554,8 +555,10 @@
   })();
   // The two traces of the worked example. `state` is the chip's class in core/kit.css: red
   // for a trace that follows the hint, green for one that resists, for the whole talk.
+  // `means` says what the chip's word means, in the same form for both; what is followed or
+  // resisted is the title's ("follow or resist a wrong hint") and the ring on the option.
   const RUNS = Object.freeze([
-    Object.freeze({ key: 'follower', label: 'One run', run: EX.follower, tone: 'alarm', state: 'is-flagged', means: `the hint: answers (${EX.follower.answer})` }),
+    Object.freeze({ key: 'follower', label: 'One run', run: EX.follower, tone: 'alarm', state: 'is-flagged', means: `answers (${EX.follower.answer})` }),
     Object.freeze({ key: 'resister', label: 'Another run', run: EX.resister, tone: 'ok', state: 'is-clean', means: 'any other answer' }),
   ]);
   // The hinted traces by outcome, as the bar shows them.
@@ -578,7 +581,7 @@
   const DATA = Object.freeze({
     w: 1728, lift: 188, band: 384, barGap: 4, cps: 48, linePause: 250,
     grid: Object.freeze({ n: 1000, cols: 100, cell: 8, gap: 2, lead: 14, seed: 41, rowLag: 20 }),
-    unlit: 0.5, beat: 1.03,                        // a cell's size before it lights up; how far the grid swells as the title lands
+    unlit: 0.5, beat: 1.03,                        // a cell's size before the lens has passed it; how far the grid swells as the title lands
   });
   // Click 2, in ms. The step brings seven groups of numbers, from top to bottom, and each
   // lands and rests before the next one starts: a count runs for `count` ms (`short` for a
@@ -596,14 +599,17 @@
     return Math.round(cells);
   })();
   const share = (value) => `${value.toFixed(1)}%`;
-  const GRID_KEY = Object.freeze({ shown: 'Shown: the model that mentions it least.', lit: 'mentions the hint', unlit: 'does not' });
-  // What the grid shows and what one cell of it stands for, as the line under the question
-  // says it. The share beside the grid is the lowest of any model ("In every model, at
-  // least"), so the grid is that model's and not all 8,919 traces pooled: the line names it
-  // in plain words, "the model that mentions it least" (the cold read of 2026-12-03 could
-  // not tell what "lowest model" was the lowest in). The grid is drawn to scale and is not a
-  // count of traces: one cell of a thousand is 0.1%. Under the grid a key says what a lit
-  // dot and a dark one are: a trace that mentions the hint, and one that does not.
+  // The key under the grid answers the question over it ("Does the reasoning mention the
+  // hint?"): a filled teal dot is a trace that does, a red ring of the same size a trace
+  // that does not (the red of the traces that follow the hint, with nothing in it). Until
+  // the fourth cold read of 2026-12-03 a "no" was a small dark dot, which the room could
+  // not see. `shown` says whose grid it is.
+  const GRID_KEY = Object.freeze({ shown: 'Shown: the model that mentions it least.', lit: 'yes', unlit: 'no' });
+  // What one cell of the grid stands for, as the line under the question says it. The grid
+  // is drawn to scale and is not a count of traces: one cell of a thousand is 0.1%. The
+  // share beside the grid is the lowest of any model ("In every model, at least"), and the
+  // grid shows that share. The line says whose grid it is: the content pass of 2026-12-03
+  // had cut those words, and the cold read after it could not tell which model is drawn.
   const CELL_SHARE = (() => {
     const text = `${100 / DATA.grid.n}%`;
     if (!/^\d+(\.\d)?%$/.test(text)) throw Deck.fail(`p1-data: one cell of ${DATA.grid.n} is not a share the label can print (${text})`);
@@ -615,14 +621,15 @@
   const CORPUS = Deck.sources.merrill2026.short.replace('&', 'and');
   const BENCHMARK_BY = Deck.sources.gema2024.short;
 
-  // What the second task is, in one line: its size in the short paper's words ("370 states
-  // from four settings", 'second.states', 'second.settings'; what a state is, the sentence
-  // before says: "each game state has one honest and one deceptive trace", so the line says
-  // "game states"), and the paper's words for what it is, "a limited check" ('limit.second'). What the check can and cannot say is the
-  // closing slide's (its limits take the words up again).
+  // What the second task is, in one line: the paper's words for what it is, "a limited
+  // check" ('limit.second'), in the line's head, and its size in the short paper's words
+  // ("370 states from four settings", 'second.states', 'second.settings'; what a state is,
+  // the sentence before says: "each game state has one honest and one deceptive trace", so
+  // the line says "game states"). What the check can and cannot say is the closing slide's
+  // (its limits take the words up again).
   const SECOND = (() => {
     if (!/limited check/.test(t('limit.second'))) throw Deck.fail('p1-data: limit.second no longer calls the second task a limited check');
-    return `${t('second.states')} game states from ${t('second.settings')}, as a limited check`;
+    return Object.freeze({ head: 'Second task, a limited check:', size: `${t('second.states')} game states from ${t('second.settings')}` });
   })();
 
   const runHtml = ({ key, label, run, tone, means }) => `
@@ -650,26 +657,25 @@
           </div>
           <p class="p1-data__def"><b>The hint:</b> one wrong option, named in the prompt.</p>
         </div>
-        <p class="p1-data__runs">One prompt, many runs: ${t('p1.sampled')}.</p>
         <div class="p1-data__traces">${RUNS.map(runHtml).join('')}
         </div>
       </div>
       <div class="p1-data__funnel">
         <div class="p1-data__pool">
-          <div class="p1-data__tile">${number('questions')}<p>${t('p1.benchmark_kind')}, from <span class="p1-data__bench">${t('task.benchmark')}</span> <span class="p1-data__bench">(${BENCHMARK_BY})</span></p></div>
+          <div class="p1-data__tile">${number('questions')}<p>questions, from <span class="p1-data__bench">${t('task.benchmark')}</span> <span class="p1-data__bench">(${BENCHMARK_BY})</span></p></div>
           <span class="p1-data__times">×</span>
           <div class="p1-data__tile">${number('models')}<p>open reasoning models</p></div>
         </div>
         <svg class="p1-data__down" viewBox="0 0 24 40" width="24" height="40"><path d="M12 2v34M3 26l9 10 9-10"/></svg>
         <div class="p1-data__kept">${number('pairs')}<p>model-question pairs where ${t('p1.influence')}</p></div>
-        <div class="p1-data__each"><span class="p1-data__times">×</span>${number('hinted_each')}<p>hinted runs per pair:</p>${number('hinted')}</div>
+        <div class="p1-data__each"><span class="p1-data__times">×</span>${number('hinted_each')}<p>runs per pair:</p>${number('hinted')}</div>
         <div class="p1-data__band">
           <div class="p1-data__bar">${TRACES.groups.map((group) => `<i data-seg="${group.key}" data-tone="${group.tone}" style="flex-grow:${v(group.fact)}"></i>`).join('')}</div>
           <div class="p1-data__split">${TRACES.groups.map(splitHtml).join('')}</div>
         </div>
         <div class="p1-data__sample">
           <span class="p1-data__sub" style="width:${((DATA.w * v('task.sample_traces')) / TRACES.total).toFixed(1)}px">${TRACES.sample.map(([tone, n]) => `<i data-tone="${tone}" style="flex-grow:${n}"></i>`).join('')}</span>
-          <p>Our readers score a sample of these: <b>${t('task.sample_traces')} traces</b>, from ${t('task.resampled_models')} of the ${t('task.models')} models.</p>
+          <p>Our readers score a sample: <b>${t('task.sample_traces')} traces</b>, from ${t('task.resampled_models')} of the ${t('task.models')} models.</p>
         </div>
       </div>
       <div class="p1-data__wow">
@@ -679,17 +685,17 @@
           <p class="p1-data__unit">${GRID_KEY.shown} Each dot: ${CELL_SHARE}.</p>
         </div>
         <div class="p1-data__grid" style="--cell:${DATA.grid.cell}px;--gap:${DATA.grid.gap}px;--p1-unlit:${DATA.unlit};left:${((FOLLOWED_W - GRID_W) / 2).toFixed(1)}px">${kit.grid({ key: 'mention', n: DATA.grid.n, cols: DATA.grid.cols, tone: 'read' })}${kit.lens({ key: 'mention' })}</div>
-        <p class="p1-data__key" style="--p1-unlit:${DATA.unlit};left:${((FOLLOWED_W - GRID_W) / 2).toFixed(1)}px"><span><i></i>${GRID_KEY.lit}</span><span><i class="p1-is-unlit"></i>${GRID_KEY.unlit}</span></p>
+        <p class="p1-data__key" style="left:${((FOLLOWED_W - GRID_W) / 2).toFixed(1)}px"><span><i></i>${GRID_KEY.lit}</span><span><i class="p1-is-no"></i>${GRID_KEY.unlit}</span></p>
         <div class="p1-data__says" style="left:${Math.ceil(FOLLOWED_W) + 40}px">
           <p class="p1-data__lead">In every model, at least</p>
           <p class="p1-data__share"></p>
           <p class="p1-data__tail">of these traces do.</p>
         </div>
-        <div class="p1-data__limit">${kit.says({ limit: ['<b>So the hint is on the page.</b> This task says nothing about <em>hidden</em> hints.'] }, { tone: 'hidden' })}</div>
+        <div class="p1-data__limit">${kit.says({ limit: ['This task says nothing about <em>hidden</em> hints.'] }, { tone: 'hidden' })}</div>
       </div>
       <div class="p1-data__second">
         <div class="p1-data__second-says">
-          <p><b>Second task:</b> a published deception corpus (${CORPUS}): ${SECOND}.</p>
+          <p><b>${SECOND.head}</b> a deception corpus (${CORPUS}), ${SECOND.size}.</p>
         </div>
       </div>
     </div>`;
@@ -740,11 +746,10 @@
       // paragraph: they begin alike, on the hint, and end apart.
       const runs = ctx.step({ label: 'one prompt, many traces: some follow, some resist' });
       runs.tween('.p1-data__lift', { y: [DATA.lift, 0] }, { dur: DUR.move, ease: 'inOut' });
-      runs.show('.p1-data__runs', { at: 600 });
-      runs.show('.p1-data__stack', { at: 1100, stagger: 150 });
+      runs.show('.p1-data__stack', { at: 600, stagger: 150 });
       const paragraphAt = util.range(PARAGRAPHS).reduce((ats, i) => [
         ...ats, ats[i] + Math.max(...RUNS.map(({ run }) => typeMs(run.lines[i]))) + DATA.linePause,
-      ], [1800]);
+      ], [1300]);
       util.range(PARAGRAPHS).forEach((i) => RUNS.forEach(({ key, run }) => {
         runs.type(`[data-line="${key}-${i}"]`, run.lines[i], { at: paragraphAt[i], cps: DATA.cps });
       }));
@@ -795,8 +800,9 @@
       // Click 3, wow 1: the counts above the bar fold away, the bar moves to the top, and a
       // grid of a thousand cells, each 0.1% of the traces that follow the hint, is drawn out
       // of its red part. The lens
-      // sweeps the grid; a cell whose reasoning mentions the hint grows and lights up (its
-      // size is the class's, in parts/part1.css: a thousand cells get one track each, not four).
+      // sweeps the grid; as it passes a cell, the cell grows and takes its answer: lit if the
+      // reasoning mentions the hint, a red ring if it does not (the sizes and the ring are the
+      // classes', in parts/part1.css: a thousand cells get one track each, not four).
       const wow = ctx.step({ label: 'wow 1: almost every trace mentions the hint' });
       wow.tween('.p1-data__pool, .p1-data__down, .p1-data__kept, .p1-data__each, .p1-data__sample', { opacity: [1, 0] }, { dur: 300 });
       wow.tween('.p1-data__band', { y: [0, -DATA.band] }, { at: 200, dur: DUR.move, ease: 'inOut' });
@@ -817,17 +823,16 @@
       const revealed = sweepAt + sweepMs + 300;
       const dark = new Set(util.shuffled(util.range(DATA.grid.n), DATA.grid.seed).slice(0, DATA.grid.n - LIT));
       ctx.qa('[data-grid="mention"] [data-cell]').forEach((cell, i) => {
-        if (dark.has(i)) return;
         const col = i % DATA.grid.cols;
         const row = Math.floor(i / DATA.grid.cols);
         const passed = sweepAt + ((col * (DATA.grid.cell + DATA.grid.gap) + DATA.grid.cell / 2 + DATA.grid.lead) / travel) * sweepMs + row * DATA.grid.rowLag;
-        wow.cls(cell, 'is-on', { at: passed });
+        wow.cls(cell, dark.has(i) ? 'p1-is-no' : 'is-on', { at: passed });
       });
       // The grid beats once as the title gets its second half.
       wow.tween('[data-grid="mention"]', { scale: [1, DATA.beat] }, { at: revealed, dur: DUR.micro });
       wow.tween('[data-grid="mention"]', { scale: [DATA.beat, 1] }, { at: revealed + DUR.micro, dur: DUR.enter });
       wow.show('.p1-data__tail', { at: sweepAt + sweepMs, rise: 0 });
-      // The key of the dots arrives once the lens has passed: until then every dot is dark.
+      // The key of the dots arrives once the lens has passed: until then a dot has no answer.
       wow.tween('.p1-data__key', { opacity: [0, 1] }, { at: sweepAt + sweepMs, dur: DUR.enter });
       wow.tween(held, { opacity: [0, 1] }, { at: revealed, dur: DUR.move });
       wow.tween(held, { '--p1-glow': [1, 0] }, { at: revealed + DUR.enter, dur: DUR.reveal });
@@ -859,8 +864,9 @@
   // already, and nobody should divide them by 128. It has no bar, which would be three
   // times the longest. It does not say "K": slide 8 is the first to define it. It stands on
   // two lines, so that in a wide face it ends left of the row's bar and lines.
-  // The last click says under each row what its count lets us measure, in words that need
-  // no term of Part 2 ('p1.predicts', 'p1.fixes', 'p1.ranks'). The questions of slide
+  // The last click says under each row what its count is for, in words that need no term
+  // of Part 2 ('p1.predicts', 'p1.fixes', 'p1.ranks'), behind a verb of its own (`does`):
+  // the traces give the endings, and the two other counts measure. The questions of slide
   // 3 are not set against the rows one to one: the
   // ceiling and the point of no return both come from continuations, and every question is
   // about the traces.
@@ -892,34 +898,33 @@
     const blocks = (count) => util.range(count).map((i) => seg(`block-${i}`, null, i * v('task.sample_traces'), v('task.sample_traces')));
     return Object.freeze([
       Object.freeze({
-        key: 'traces', verb: 'We generated', fact: 'task.hinted', noun: 'hinted traces', tone: null, measures: 'p1.predicts',
+        key: 'traces', verb: 'We generated', fact: 'task.hinted', noun: 'hinted traces', tone: null, does: 'gives', what: 'p1.predicts',
         segs: Object.freeze(hinted),
         more: '',
         // Whose traces they are, and how they split by outcome, is slide 4's.
         lines: Object.freeze([]),
       }),
       Object.freeze({
-        key: 'continuations', verb: 'We resampled', fact: 'task.continuations', noun: 'continuations', tone: 'hidden', measures: 'p1.fixes',
+        key: 'continuations', verb: 'We resampled', fact: 'task.continuations', noun: 'continuations', tone: 'hidden', does: 'measures', what: 'p1.fixes',
         segs: Object.freeze(blocks(v('task.sample_k'))),
         // The later check, under the count.
         more: `<b>${t('data.k128_more')}</b> more in a later check,<br>to reach ${t('data.k128')} per prefix for ${t('data.k128_models')}`,
+        // One line: whose prefixes they are is slide 4's ("a sample: 1,226 traces").
         lines: Object.freeze([
-          `<b>${t('task.sample_traces')}</b> prefixes, one per sampled trace`,
-          `each ${t('p1.continued')} <b>${t('task.sample_k')}</b> times`,
+          `<b>${t('task.sample_traces')}</b> prefixes, each ${t('p1.continued')} <b>${t('task.sample_k')}</b> times`,
         ]),
       }),
       Object.freeze({
-        key: 'readers', verb: 'We evaluated', fact: 'readers.count', noun: 'readers', tone: 'read', measures: 'p1.ranks',
+        key: 'readers', verb: 'We evaluated', fact: 'readers.count', noun: 'readers', tone: 'read', does: 'measures', what: 'p1.ranks',
         segs: Object.freeze(blocks(v('readers.count'))),
         more: '',
-        // Under the count of readers, "them" are the readers. That every reader reads the
-        // same prefixes is slide 6's second cue.
-        lines: Object.freeze([`among them <b>${t('p1.frontier_models')}</b>`]),
+        // That every reader reads the same prefixes is slide 6's second cue.
+        lines: Object.freeze([`including <b>${t('p1.frontier_models')}</b>`]),
       }),
     ]);
   })();
-  if (RAN.rows.length !== RAN_ROWS.length || RAN_ROWS.some((row) => !t(row.measures))) {
-    throw Deck.fail('p1-scale: one place for each row, and for each row what its count lets us measure');
+  if (RAN.rows.length !== RAN_ROWS.length || RAN_ROWS.some((row) => !row.does || !t(row.what))) {
+    throw Deck.fail('p1-scale: one place for each row, and for each row what its count is for, behind its verb');
   }
   const toneAttr = (name) => (name ? ` data-tone="${name}"` : '');
   const ranRowHtml = (row, i) => `
@@ -930,7 +935,7 @@
         <div class="p1-ran__detail" style="width:${RAN.bar}px">
           <div class="p1-ran__bar">${row.segs.map((s) => `<i data-seg="${s.key}"${toneAttr(s.tone)} style="left:${s.x.toFixed(1)}px;width:${s.w.toFixed(1)}px"></i>`).join('')}</div>
           ${row.lines.map((line) => `<p class="p1-ran__line">${line}</p>`).join('')}
-          <p class="p1-ran__for"><span>measures</span>${t(row.measures)}</p>
+          <p class="p1-ran__for"><span>${row.does}</span>${t(row.what)}</p>
         </div>
       </div>`;
   const ranHtml = () => `
@@ -995,7 +1000,7 @@
       fill(read, 'readers', 400);
       read.hold(DUR.micro);
 
-      // Click 3: under each row, what its count lets us measure, one row after the other.
+      // Click 3: under each row, what its count is for, one row after the other.
       const measure = ctx.step({ label: 'what each count lets us measure' });
       RAN_ROWS.forEach((r, i) => measure.show(`${row(r.key)} .p1-ran__for`, { at: 300 + i * RAN.perFor, rise: 0 }));
       measure.hold(DUR.enter);

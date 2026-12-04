@@ -16,7 +16,8 @@
 .p1-title__rest { display: block; margin-top: var(--sp-4); font-size: var(--fs-4); line-height: var(--lh-4); text-wrap: balance; }
 .p1-title__whole { white-space: nowrap; }
 /* The cut trace (core/kit.js, cutTrace; its look is in core/kit.css): over it the line that
-   says what it is. Its text starts where the title does, so a line stands flush in its outline. */
+   says what a chain of thought is. Its text starts where the title does, so a line stands
+   flush in its outline. */
 .p1-title__says { margin-top: var(--sp-12); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); }
 /* The title's "Chain-of-Thought", said once in the words every later slide uses, on a line of its own. */
 .p1-title__gloss { display: block; }
@@ -122,8 +123,8 @@
 .p1-stk__plot .p1-stk__who { fill: var(--c-read); text-anchor: middle; }
 /* The line's tag beats once, from its left end, when the first question names the ceiling. */
 .p1-stk__plot .dk-ceiling__tag { transform-box: fill-box; transform-origin: 0 50%; }
-/* Left of the plot: the paper's sentence on the ceiling, its word in the line's color, and
-   under it the two questions, each behind its number in a ring of Part 3's violet. */
+/* Left of the plot: what the ceiling is, in the paper's words, behind the word in the line's
+   color, and under it the two questions, each behind its number in a ring of Part 3's violet. */
 .p1-stk__story { position: absolute; left: 0; top: 72px; width: 760px; display: grid; row-gap: var(--sp-8); }
 .p1-stk__judged { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); }
 .p1-stk__judged b { color: var(--c-hidden); }
@@ -180,7 +181,7 @@
 .p1-data__options b { font: 600 var(--fs-0)/var(--lh-1) var(--font-mono); color: var(--c-faint); }
 .p1-data__options .p1-is-hinted, .p1-data__options .p1-is-hinted b { color: var(--c-alarm); }
 .p1-data__ring { position: absolute; inset: 0 calc(-1 * var(--sp-3)); border: var(--stroke-1) solid var(--c-alarm); border-radius: 999px; }
-.p1-data__def, .p1-data__runs { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); }
+.p1-data__def { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); }
 .p1-data__def b { color: var(--c-alarm); }
 /* Two runs side by side, each as wide as its longest paragraph (--p1-chars), with two
    more outlines behind it: there are many runs. Under each, how it ended. */
@@ -244,13 +245,17 @@
 .p1-data__q { font: 600 var(--fs-2)/var(--lh-2) var(--font-sans); color: var(--c-text); }
 .p1-data__unit { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); }
 .p1-data__grid { position: absolute; top: 176px; }
-.p1-data__grid .dk-grid i:not(.is-on) { transform: scale(var(--p1-unlit)); }
-/* The key of the grid's dots, under its left edge: a lit dot and a dark one as the grid
-   draws them (the dark one is small), at twice their size so that the key can be read. */
+/* A cell is small and dim until the lens has passed it. Then it is a "yes", lit at full
+   size (core/kit.css, is-on), or a "no": a ring of the same size, in the red of the traces
+   that follow the hint, with nothing in it. */
+.p1-data__grid .dk-grid i:not(.is-on):not(.p1-is-no) { transform: scale(var(--p1-unlit)); }
+.p1-data__grid .dk-grid i.p1-is-no { background: transparent; box-shadow: inset 0 0 0 2px var(--c-alarm); }
+/* The key of the grid's dots, under its left edge: a "yes" and a "no" as the grid draws
+   them, at twice their size so that the key can be read. */
 .p1-data__key { position: absolute; top: 284px; display: flex; column-gap: var(--sp-8); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
 .p1-data__key span { display: flex; align-items: center; column-gap: var(--sp-2); }
 .p1-data__key i { width: 16px; height: 16px; border-radius: 50%; background: var(--c-read); }
-.p1-data__key i.p1-is-unlit { background: var(--c-line); transform: scale(var(--p1-unlit)); }
+.p1-data__key i.p1-is-no { background: transparent; box-shadow: inset 0 0 0 4px var(--c-alarm); }
 .p1-data__grid .dk-lens { left: -14px; top: -8px; height: 114px; opacity: 0; }
 .p1-data__says { position: absolute; right: 0; top: 128px; display: grid; }
 .p1-data__lead, .p1-data__tail { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-dim); }

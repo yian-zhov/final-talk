@@ -11,20 +11,19 @@
 /* ---------- slide 12, p3-pool ---------- */
 /* At the left three questions as lanes (core/kit.js, cols) on a score axis, with the kit's
    key of the two dots under them: the prompt-only reader's lens, a teal frame, stands on
-   each question's name in turn, each lane gets one level (teal: a score), and its traces
-   stand on it in a row. Pooled, the walls go, the rows come together beside the axis, and
+   each question's name in turn, each lane gets one level (gray, as the score axis is: teal
+   is kept for a pair ranked correctly), and its traces stand on it in a row. Pooled, the walls go, the rows come together beside the axis, and
    every pair of a follower and a resister from two rows gets a line (the kit's arc of a
    pair): teal where the pair is ranked correctly, red and thinner where it is not, with a
    key beside the dots' key, and under the rows what the drawing is, a sketch (the kit's
    gray of a drawing's text). At click 2 two rows take one more dot, ringed, with a note
    beside the row. At the right the reader's AUROC by how pairs are taken: a number, the
    rise as a bar from the within-question value (red, as the prompt-only reader's pooled
-   value was on slide 7), and between the two pooled rows, under the rise it speaks of, the
-   paper's sentence on real readers with their largest rise as a short bar, in the readers'
-   teal. */
+   value was on slide 7), and under the two pooled rows what real readers gain from
+   pooling, with their largest rise as a short bar in the color of the text. */
 .p3-pool .dk-res__picture { justify-content: flex-start; column-gap: var(--sp-12); }
 .p3-pool__art .dk-cols__dot { transform-box: fill-box; transform-origin: center; }
-.p3-pool__art .p3-pool__shelf { stroke: var(--c-read); stroke-width: 4; stroke-linecap: round; }
+.p3-pool__art .p3-pool__shelf { stroke: var(--c-dim); stroke-width: 4; stroke-linecap: round; }
 .p3-pool__art .p3-pool__lens { fill: none; stroke: var(--c-read); stroke-width: 3; }
 .p3-pool__art .p3-pool__pair.is-right { stroke: var(--c-read); stroke-width: 2; }
 .p3-pool__art .p3-pool__pair.is-wrong { stroke: var(--c-alarm); stroke-width: 1.5; }
@@ -35,8 +34,8 @@
 .p3-pool__art .p3-pool__changed { fill: var(--c-text); }
 .p3-pool__art .p3-pool__axis path { fill: none; stroke: var(--c-dim); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .p3-pool__read { flex: 1; min-width: 0; display: grid; align-content: start; row-gap: var(--sp-3); padding-top: var(--sp-4); }
-.p3-pool__one { display: flex; align-items: center; column-gap: var(--sp-3); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-read); }
-.p3-pool__one i { flex: none; width: 56px; height: 4px; border-radius: 2px; background: var(--c-read); }
+.p3-pool__one { display: flex; align-items: center; column-gap: var(--sp-3); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); }
+.p3-pool__one i { flex: none; width: 56px; height: 4px; border-radius: 2px; background: var(--c-dim); }
 .p3-pool__row { display: grid; grid-template-columns: 112px auto 1fr; column-gap: var(--sp-4); align-items: center; }
 .p3-pool__row > span { grid-column: 1 / -1; font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); }
 .p3-pool__row b { font: 600 var(--fs-3)/var(--lh-3) var(--font-mono); color: var(--c-text); transform-origin: 0 50%; }
@@ -45,19 +44,17 @@
    column's width enlarged would reach past the stage. */
 .p3-pool__row em { justify-self: start; font: 600 var(--fs-1)/var(--lh-1) var(--font-mono); font-style: normal; color: var(--c-alarm); white-space: nowrap; transform-origin: 0 50%; }
 .p3-pool__row[data-row="pooled"] b, .p3-pool__row[data-row="natural"] b { color: var(--c-alarm); }
-/* The paper's sentence on real readers, in the color of the text: its first half, then the
-   bar of their largest rise with the parenthesis that prints it, then what a rise is. The
-   bar starts where the bars of the rows above and below start (past the number's column,
-   112px, and the gap behind it), so the three lengths compare; what a rise is stands right
-   under the bar, from its left end. The block's height is set where it is written
-   (parts/part3.js, POOL_READ): the row under it stands in its place until click 3. */
+/* What real readers gain from pooling, in the color of the text: the line's first half,
+   then the bar of their largest rise with the number and the rest of the line behind it.
+   The bar starts where the bars of the rows above start (past the number's column, 112px,
+   and the gap behind it), so the three lengths compare. The block is the readout's last
+   and arrives at click 3; no row moves for it. */
 .p3-pool__more { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-text); }
 .p3-pool__most { display: flex; align-items: center; column-gap: var(--sp-4); font: 400 var(--fs-0)/var(--lh-1) var(--font-sans); color: var(--c-text); white-space: nowrap; }
-.p3-pool__most i { flex: none; background: var(--c-read); }
+.p3-pool__most i { flex: none; background: var(--c-text); }
 .p3-pool__most em { font-style: normal; }
-.p3-pool__most b { font: 600 var(--fs-1)/var(--lh-1) var(--font-mono); color: var(--c-read); }
-.p3-pool__most, .p3-pool__minus { padding-left: 128px; }
-.p3-pool__minus { margin-top: calc(-1 * var(--sp-2)); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); }
+.p3-pool__most b { font: 600 var(--fs-1)/var(--lh-1) var(--font-mono); color: var(--c-text); }
+.p3-pool__most { padding-left: 128px; }
 
 /* ---------- slide 11, p3-alarm ---------- */
 /* At the left, one trace in time, on rows that share one axis: the trace as it is written
@@ -67,9 +64,8 @@
    from continuations). Under them the monitor's lane (teal): quiet up to the line, a heavy
    stroke in the color of the text for the part that is late, and its first alarm. A dashed
    copy of the line stands for the same point placed at a later cut point, past the alarm
-   (click 3), with a gray bracket and a note under the stroke it takes away. Under the
-   trace's last dot its name, and at the bottom the key of the outcomes' colors. The
-   picture stands in the middle of the stage until the numbers at the right need their half. */
+   (click 3), with its name, "or later?", in the row and the face of the line's name. At the bottom the key of the outcomes' colors. The picture stands in the
+   middle of the stage until the numbers at the right need their half. */
 .p3-al__left { position: absolute; left: 0; top: 0; }
 /* The statement of click 2 is set on two rows, those of the first two lines of click 1's
    caption, over that caption's last line (the miss and the miss rate), which stays while
@@ -86,7 +82,7 @@
 .p3-svg .p3-tl__pnr line { stroke: var(--c-hidden); stroke-width: 4; stroke-linecap: round; }
 .p3-svg .p3-tl__pnr text { fill: var(--c-hidden); font-weight: 600; }
 .p3-svg .p3-tl__later line { stroke: var(--c-hidden); stroke-width: 4; stroke-dasharray: 8 8; }
-.p3-svg .p3-tl__later text { fill: var(--c-hidden); font: 600 var(--fs-1) var(--font-mono); }
+.p3-svg .p3-tl__later text { fill: var(--c-hidden); font-weight: 600; }
 .p3-svg .p3-tl__quiet { stroke: var(--c-read); stroke-width: 2; }
 .p3-svg .p3-tl__late { stroke: var(--c-text); stroke-width: 8; }
 .p3-svg .p3-tl__lateness { fill: var(--c-text); font-weight: 600; }
@@ -95,13 +91,13 @@
 .p3-svg .p3-tl__alarm { fill: var(--c-read); }
 .p3-svg .p3-tl__first { fill: var(--c-read); font-weight: 600; }
 .p3-svg .p3-tl__miss { fill: var(--c-text); font-weight: 600; transform-origin: 0 50%; }
-.p3-svg .p3-tl__maybe path { fill: none; stroke: var(--c-dim); stroke-width: 2; }
 /* At the right, from click 2: the monitor's chip and beside it its ranking, the AUROC in
-   the readers' teal; under it, in small print, how that AUROC is scored (right-aligned: in
-   a wide face it may run to the left of the column, over the drawing's empty corner). Then
+   the readers' teal; under it, in small print, how that AUROC is scored (from the left end
+   of "ranking", past the names' column, 440px, and the gap behind it). Then
    its timing: over the names "traces written by", over the bars "timing: miss rate"; the
    miss rate in each of the seven models on a scale from 0 to 1 (teal; gray where a bar ends
-   before the dashed line at 0.5, which lies under the bars); the count
+   before the dashed line at 0.5, which lies under the bars; beside the 0.5 under the axis
+   the statement's word, "most", and an arrow to the right, in the line's color); the count
    with the paper's range, the second monitor's count beside it. From click 4, at full
    strength: the conclusion's words. */
 .p3-al__right { position: absolute; right: 0; top: 0; width: 820px; display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); grid-template-rows: 40px 32px 36px 220px 52px 52px; }
@@ -117,12 +113,14 @@
 .p3-svg .p3-mr__row.is-under .p3-mr__bar { fill: var(--c-dim); }
 .p3-svg .p3-mr__row.is-under .p3-mr__name { fill: var(--c-dim); }
 .p3-svg .p3-mr__most line { stroke: var(--c-text); stroke-width: 2; stroke-dasharray: 4 6; }
+.p3-svg .p3-mr__word { fill: var(--c-text); }
+.p3-svg .p3-mr__arrow { fill: none; stroke: var(--c-text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .p3-al__count { justify-self: end; text-align: right; font: 400 var(--fs-1)/var(--lh-3) var(--font-sans); color: var(--c-text); white-space: nowrap; transform-origin: 100% 50%; }
 .p3-al__count b { font: 600 var(--fs-3)/var(--lh-3) var(--font-mono); color: var(--c-read); }
 .p3-al__count em { font: 600 var(--fs-1)/var(--lh-3) var(--font-mono); font-style: normal; }
 .p3-al__count span { margin-left: var(--sp-8); font: 400 var(--fs-0)/var(--lh-3) var(--font-sans); color: var(--c-dim); }
 .p3-al__say { justify-self: end; font: 600 var(--fs-3)/var(--lh-3) var(--font-serif); color: var(--c-text); white-space: nowrap; transform-origin: 100% 50%; }
-.p3-al__scope { justify-self: end; font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
+.p3-al__scope { justify-self: start; padding-left: calc(440px + var(--sp-4)); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
 /* Under the practice of the last click: what a false alarm is, at the size of a label so
    that it still stands in the caption's row when a wider face sets the practice on two lines. */
 .p3-al__budget { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-text); }
@@ -177,9 +175,9 @@
 /* ---------- slide 14, p3-close ---------- */
 /* The course block stands in the top left corner; the rest is centered under its row. The
    blocks stand 16px apart: the last state holds the statement, the scope line, four
-   practices, the limits, the answer to "Did we solve the problem?", and the open question
-   with its pilot and the plan. Every block is laid out from the entrance on, shown or not,
-   so each stands where the last state has it and a click moves nothing. */
+   practices, the limits in one row, and the open question with its pilot. Every block is
+   laid out from the entrance on, shown or not, so each stands where the last state has it
+   and a click moves nothing. */
 .p3-close { position: absolute; inset: 0; padding-top: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; row-gap: var(--sp-4); text-align: center; }
 .p3-close__kicker { position: absolute; left: 0; top: 0; }
 .p3-close__body { width: 100%; display: flex; flex-direction: column; align-items: center; row-gap: var(--sp-4); }
@@ -193,17 +191,12 @@
 .p3-close__recs .dk-rec__tag { line-height: var(--lh-1); }
 .p3-close__recs .dk-rec__move { font-size: var(--fs-1); line-height: var(--lh-1); }
 .p3-close__tag { font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
-/* The limits, quiet, beside their tag, in rows that fill as the face allows; under them the
-   paper's question to itself and its two answers, in the color of the text. */
-.p3-close__limits, .p3-close__solve { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-6); align-items: start; text-align: left; color: var(--c-dim); }
+/* The limits, quiet, beside their tag, in one row (a face that is wider may wrap it). */
+.p3-close__limits { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-6); align-items: start; text-align: left; color: var(--c-dim); }
 .p3-close__rows { display: flex; flex-wrap: wrap; column-gap: var(--sp-6); row-gap: var(--sp-1); align-items: flex-start; }
 .p3-close__limits .p3-close__tag { color: var(--c-faint); }
 .p3-close__limit { padding-left: var(--sp-4); border-left: var(--stroke-2) solid var(--c-line); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); text-wrap: balance; }
-.p3-close__solve { color: var(--c-text); }
-.p3-close__partly { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-text); white-space: nowrap; }
-.p3-close__partly b { font-weight: 600; }
 .p3-close__open { display: grid; justify-items: center; row-gap: var(--sp-1); }
 .p3-close__ask { display: grid; justify-items: center; color: var(--c-open); }
 .p3-close__asks { max-width: 1640px; font: 600 var(--fs-2)/var(--lh-2) var(--font-serif); text-wrap: balance; }
-.p3-close__pilot, .p3-close__next { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-text); }
-.p3-close__next { color: var(--c-dim); }
+.p3-close__pilot { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-text); }

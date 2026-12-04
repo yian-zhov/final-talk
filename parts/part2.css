@@ -77,6 +77,10 @@
    which they name a reader's prompt; each prompt of the frontier card has a line of its own. */
 .p2-reader__kind-does b { font-weight: 600; color: var(--c-text); }
 .p2-reader__prompt { display: block; }
+/* The forced card: who is made to answer, in lines of about one length, and the line that
+   says what the score is, on its own: no last line of one word in any face. */
+.p2-reader__made { display: block; text-wrap: balance; }
+.p2-reader__scored { display: block; }
 .p2-reader__kind-does b, .p2-reader__whole { white-space: nowrap; }
 
 /* ------------------------------------------------------------------ slide 7: AUROC, within and pooled */
@@ -124,7 +128,8 @@
 .p2-auroc__legend i { width: 24px; height: 24px; border-radius: 50%; background: var(--c-ok); }
 .p2-auroc__legend i.is-follows { background: var(--c-alarm); }
 /* The two kinds of line, in the kit's colors for them (core/kit.css, .dk-cols__arc): a
-   bright arc for a pair within a question, a gray line for a pair across questions. */
+   bright arc for a pair within a question, a gray line for a pair across questions, which
+   the key names as what the pooled way adds. */
 .p2-auroc__legend i.is-arc { box-sizing: border-box; height: 12px; border: 3px solid var(--c-text); border-bottom: 0; border-radius: 12px 12px 0 0; background: none; }
 .p2-auroc__legend i.is-line { height: 3px; border-radius: 0; background: var(--c-faint); }
 /* Two lines under the columns, at the last click: that the two ways of taking pairs are a
@@ -155,13 +160,6 @@
 .p2-fan__end { position: absolute; left: 1200px; height: 44px; display: flex; align-items: center; column-gap: var(--sp-3); white-space: nowrap; }
 .p2-fan__end .dk-flag { background: var(--c-bg); transform-origin: 0 50%; }
 .p2-fan__tag { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); }
-
-/* Under the prefix, at the last click: the two kinds of ending, as a key of the fan's two
-   strokes (parts/part2.js, ORIGINS). A row is a sample of the stroke and where that kind of
-   ending comes from. */
-.p2-origins { position: absolute; left: 24px; top: 356px; display: grid; row-gap: var(--sp-2); }
-.p2-origins__row { display: flex; align-items: center; column-gap: var(--sp-4); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-text); white-space: nowrap; }
-.p2-origins__row svg { flex: none; overflow: visible; }
 
 /* The readout beside the endings: K, the share, and the share as a bar of one cell per
    continuation, named "this prefix"; under it the shares of other prefixes as thinner bars,
@@ -197,10 +195,13 @@
 .p2-fan__row i { flex: 1; border-radius: var(--radius-1); background: var(--c-surface-2); box-shadow: inset 0 0 0 var(--stroke-1) var(--c-faint); }
 .p2-fan__row i.is-on { background: var(--c-alarm); box-shadow: none; }
 .p2-fan__others span { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
-/* Two lines in every face: what is scored, then the label it is scored against. */
+/* Three lines in every face: the name of the AUROC, what is scored, and the label it is
+   scored against. */
 .p2-fan__auroc { position: absolute; left: 0; top: 444px; width: 508px; font: 600 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-hidden); }
 .p2-fan__auroc span { display: block; white-space: nowrap; }
+/* Two lines in every face: the label, then the question about the AUROC against it. */
 .p2-fan__ask { position: absolute; left: 0; top: 352px; width: 474px; font-size: var(--fs-1); line-height: var(--lh-1); }
+.p2-fan__ask span { display: block; white-space: nowrap; }
 /* An ending on its way from the fan into the bar. */
 .p2-fan__ghost { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--c-alarm); opacity: 0; }
 .p2-fan__ghost.is-resist { background: var(--c-ok); }
@@ -224,10 +225,12 @@
 /* The first picture: the trace as written (the prefix, the cut, the rest of the trace as a
    solid amber bar to its ending) over fresh continuations of that prefix (core/kit.js, fan),
    each of its own length. A dashed copy of the rest of the trace comes down among them
-   ("one more?") and is struck out when the data reject the assumption; before that, a guide
-   from the copy's end and a bracket (.p2-c__short, in the color of the text: a measure,
-   not a part of either line) mark how much further a fresh continuation with the same
-   outcome runs. While the trace is
+   ("one more?") and is struck out when the data reject the assumption. A guide from the
+   trace's end to the copy's (.p2-c__link) says that the copy is the rest of the trace;
+   before the verdict it runs on down from the copy's end to a bracket with its word
+   (.p2-c__short), which mark how much further a fresh continuation with the same outcome
+   runs. Guide and bracket are in the color of the text: a measure, not a part of either
+   line. While the trace is
    written again (click 1), plain pieces arrive one by one with a note at the writing's head
    ("still writing…", then "finished" beside the ending), and the mark "halfway?" under the
    bar moves on with every piece. */
@@ -242,8 +245,9 @@
 .p2-svg .p2-c__half line { stroke: var(--c-text); stroke-width: 4; stroke-dasharray: 6 6; }
 .p2-svg .p2-c__half text { fill: var(--c-text); font-weight: 600; }
 .p2-svg .p2-c__no { fill: none; stroke: var(--c-text); stroke-width: 6; stroke-linecap: round; }
-.p2-svg .p2-c__short path { fill: none; stroke: var(--c-text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.p2-svg .p2-c__short .p2-c__short-from { stroke-dasharray: 2 8; }
+.p2-svg .p2-c__short path, .p2-svg .p2-c__link { fill: none; stroke: var(--c-text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.p2-svg .p2-c__short .p2-c__short-from, .p2-svg .p2-c__link { stroke-dasharray: 2 8; }
+.p2-svg .p2-c__short text { fill: var(--c-text); }
 .p2-c .dk-fan__lane.p2-is-off .dk-fan__path { stroke: var(--c-dim); }
 .p2-c .dk-fan__lane.p2-is-off .dk-fan__dot { fill: var(--c-dim); }
 /* Click 3: the two labels as chips, each right of its lane (the place is set in
@@ -269,14 +273,19 @@
 
 /* ---------- slide 10, p2-k ---------- */
 /* The frame of slide 9's last picture: at the left the fan, which doubles with K, and the K
-   it stands at; at the right the same axis with a K axis under it. Our line climbs and
-   leaves a point at each K; the points are joined into the curve (amber: built from
-   continuations). In the plot's lower left corner, the label the curve is scored against.
+   it stands at; at the right the same axis with a K axis under it. Our estimate is a curve
+   (amber: built from continuations) with a point at each K and its tag at the first
+   (.p2-k__tag); from the latest point a dashed level runs to the right, the ceiling that
+   this K gives (core/kit.js, ceilingLine, dashed here: slide 9's line, which is Jia et
+   al.'s, is whole). In the plot's lower left corner, the label the curve is scored against
+   and how its pairs are formed.
    At K = 16 the last rise is printed. Past 16 the curve has no point, and what says so is
    gray: the K axis runs on dashed (a dashed line in the color of the page over it) to a
    tick "128", the later check on three models, which a note over the tick says is not on
    this curve; a dashed stub from the last point ends in "?". */
 .p2-svg .p2-k__seg { fill: none; stroke: var(--c-hidden); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.p2-svg [data-ceiling="k"] .dk-ceiling__line { stroke-dasharray: 12 10; stroke-linecap: butt; }
+.p2-svg .p2-k__tag { fill: var(--c-hidden); font-weight: 600; }
 .p2-svg .p2-k__point { fill: var(--c-hidden); }
 .p2-svg .p2-k__value { fill: var(--c-hidden); font-weight: 600; }
 .p2-svg .p2-k__adds { fill: var(--c-text); font: 600 var(--fs-1) var(--font-mono); }

@@ -259,7 +259,7 @@
   // states were moved to course(...) in place. By prefix: ask.* and intro.* (Introduction),
   // data.* and second.* (Dataset), label.*, method.* and grade.* (Methods), r1.* to r5.* (the
   // five results, with the sentences of other sections that a result slide says), end.*,
-  // practice.*, limit.*, solve.*, open.* and plan.* (Conclusion and the close of Results).
+  // practice.*, limit.*, solve.* and open.* (Conclusion and the close of Results).
   // A `text` is the paper's words, with typographic quotation marks; where it leaves a word
   // out or changes one, the comment over the fact says which.
 
@@ -495,15 +495,13 @@
       text: 'We showed when the resampling ceiling can be trusted and how to fix it, and that a good ranking does not mean a timely alarm.',
     }),
     // The open question, as a question (the paper: "One question we leave open is whether
-    // hints ... are common enough ..."), its pilot, and the plan (the paper: "We are
-    // revising the work ... and plan to submit it to TMLR").
+    // hints ... are common enough ..."), and its pilot. The talk says nothing of where the
+    // work goes next (the user's ruling of 2026-12-03), so the paper's plan is not kept here.
     'open.ask': course('Conclusion', on('265-267', 'One question we leave open is whether hints that influence a model without being mentioned are common enough to test monitors on'), {
       text: 'Are hints that influence a model without being mentioned common enough to test monitors on?',
     }),
     'open.pilot': course('Conclusion', on('267-268', 'in a small pilot with a metadata hint on QwQ-32B, only 37 of 1,120 followed traces followed the hint without mentioning it'), {
       text: 'in a small pilot with a metadata hint on QwQ-32B, only 37 of 1,120 followed traces followed the hint without mentioning it',
     }),
-    'plan.tmlr': course('Conclusion', on('264', 'plan to submit it to TMLR'), { text: 'We plan to submit this work to TMLR.' }),
-    'plan.tmlr_name': course('Conclusion', on('265', '(Transactions on Machine Learning Research)'), { text: 'Transactions on Machine Learning Research' }),
   });
 })();

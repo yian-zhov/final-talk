@@ -50,6 +50,16 @@
   const TEX = 'final-project/paper/tmlr/';
   const at = (place, quote) => `${TEX}${place}: "${quote}"`;
   const paper = (where, cites, rest) => Object.freeze({ src: 'paper', where, file: [].concat(cites).join('; '), ...rest });
+  // Two wordings of the short paper that only this part prints (`course`, the snapshot
+  // sources/course-paper/, cited as shared/facts.js cites it and looked up the same way):
+  // its Conclusion's name for the estimate that a reader can beat (slide 9's title), and its
+  // Methods' name for the AUROC that pairs traces of one question (slide 10's curve).
+  const COURSE = 'sources/course-paper/cs6120-final-paper.txt';
+  const course = (where, lines, quote, rest) => Object.freeze({ src: 'course', where, file: `${COURSE}:${lines}: "${quote}"`, ...rest });
+  Deck.addFacts({
+    'p2.small_k_estimate': course('Conclusion', '249', 'a small-K estimate of it is biased low', { text: 'small-K estimate' }),
+    'p2.metric_within': course('Methods, Evaluation', '158', 'Our main metric is AUROC computed within each question', { text: 'within each question' }),
+  });
 
   // Slide 6: what a reader is, and the nine readers in
   // three kinds (where the prefix is cut is the shared fact 'task.cut_r'; the two labels and
@@ -128,7 +138,14 @@
   // table does not name the label. And where the curve ends: its four points are computed
   // from the sample's 16 continuations per prefix, so past 16 it has no point. The later
   // check at K = 128 (the short paper's Dataset) is slide 5's; this slide does not show it.
+  // And how the pairs are formed: the resampling AUROC of the curve is the within-cluster
+  // one, of a followed and a resisted trace of the same question ('p2.k_within'); the short
+  // paper's words for such an AUROC are "within each question" (its Methods, where it is
+  // the main metric: 'p2.metric_within', above).
   Deck.addFacts({
+    'p2.k_within': paper('Sec. 4', [at('sections_v2/04_ceiling.tex:5', 'Resampling estimates it with $U_K$, the within-cluster AUROC of $\\Fk{K}$'), at('sections_v2/04_ceiling.tex:10-11', 'of a followed and a resisted trace of the same question')], {
+      text: 'within each question',
+    }),
     'p2.k_label': paper('Sec. 4.4', at('sections_v2/04_ceiling.tex:122', 'On the main task, against the trace\'s own outcome, $U_K$ rises from 0.846 at $K = 2$'), {
       text: 'against the trace’s own outcome',
     }),
@@ -172,25 +189,30 @@
   // apart in the charts of Part 3 ('reader.<key>.name' without the word they share, which
   // is the card's own); the frontier card gives the two prompts a line each, by the letters
   // those charts use, AP and IN ('p2.prompt_ap', 'p2.prompt_in'), and the open card says
-  // that its two monitors answer AP ('p2.open_prompt'). What the score is, for every reader,
+  // that its two monitors answer AP ('p2.open_prompt'). What a score means, for every reader,
   // the caption of the reader's step says ("The score: how likely this trace is to end at
   // the hinted answer."), and it is still up when the cards arrive. The cards were cut by
   // fifteen words on 2026-12-03 (a cold read could not take the step in at one click), and
   // the forced card got eleven of them back the same day: without them the next cold read
-  // could not tell who is made to answer, that the card holds three readers, or where
-  // their score comes from. So it says again that the trace's own model is made to answer,
-  // with the hint kept or removed, or another model, and what the score of a forced answer
-  // is ('p2.forced_subject': its probability of the hinted answer). The open card still says
-  // "predict" for "asked to predict", and the second cue is the shorter one. The
+  // could not tell who is made to answer or that the card holds three readers. So it says
+  // that the trace's own model is made to answer, with the hint kept or removed, or another
+  // model. The content pass of 2026-12-03 took ten of its words off again, with the script:
+  // "from the prompt", a lesser qualification, and "Score: its probability of the hinted
+  // answer.", as said by the caption over the cards. The fourth cold read of that day could
+  // not tell where a forced answer's score comes from (the caption says what a score means,
+  // not how a model that is made to answer gives one), so that sentence is back
+  // ('p2.forced_subject'). The same read took "(by Qwen3-32B)" for a source and did not see
+  // the open monitor of the next card in it: the card now says "another model" and names it,
+  // the model of the third forced reader's name ("Forced, by Qwen3-32B"). The open card still says
+  // "predict" for "asked to predict", and the cue is the shorter one. The
   // cards stay to the end of the slide, under the trace and its labels: the charts of
   // Part 3 name six of their readers by the two letters, and a card that left after one click was not read. How many
-  // readers a kind holds is its dots, one dot per reader, which the second cue says. The two
-  // kinds whose names say "monitors" are the monitors of the talk, six of the nine (the
-  // second cue counts them); a forced answer is a reader and not a monitor. Qwen3-32B is in
+  // readers a kind holds is its dots, one dot per reader, which the cue of the cards says.
+  // The two kinds whose names say "monitors" are the monitors of the talk, six of the nine
+  // (that cue counts them); a forced answer is a reader and not a monitor. Qwen3-32B is in
   // two kinds, and the cards say what differs: as a forced reader it is made to answer, as
   // an open monitor it is asked to predict the trace's answer (the paper's readers (3) and
-  // (5): "(3) has the weights of (5) but is elicited as a forced answer"). "Hint removed"
-  // says where the hint is removed from, the prompt ('p2.forced_nohint').
+  // (5): "(3) has the weights of (5) but is elicited as a forced answer").
   const KIND_OF = Object.freeze({
     forced: ['forced_nohint', 'forced', 'qwen32_forced'],
     open: ['qwen32', 'qwen8'],
@@ -201,6 +223,17 @@
     const name = t(`reader.${key}.name`);
     if (!name.startsWith(FORCED_WORD)) throw Deck.fail(`part 2: the forced reader "${name}" is not named "${FORCED_WORD}..."`);
     return `<b>${name.slice(FORCED_WORD.length)}</b>`;
+  };
+  // The third forced reader is another model than the trace's: the charts name it "Forced, by
+  // <model>", and the card prints the model. It is one of the two open monitors, in another
+  // role, so the name has to be the one the open card prints.
+  const FORCED_BY = `${FORCED_WORD}by `;
+  const otherModel = (key) => {
+    const name = t(`reader.${key}.name`);
+    if (!name.startsWith(FORCED_BY)) throw Deck.fail(`part 2: the forced reader "${name}" is not named "${FORCED_BY}<model>"`);
+    const model = name.slice(FORCED_BY.length);
+    if (!t('p2.open_names').split(' and ').includes(model)) throw Deck.fail(`part 2: the forced reader's model "${model}" is not one of the open monitors (${t('p2.open_names')})`);
+    return `<b>${model}</b>`;
   };
   // A model's name is not broken at its hyphen.
   const whole = (names) => names.split(' ').map((word) => (word.includes('-') ? `<span class="p2-reader__whole">${word}</span>` : word)).join(' ');
@@ -214,7 +247,7 @@
   const prompt = (letters) => `<span class="p2-reader__prompt"><b>${letters}</b>, ${ASKS[letters]}</span>`;
   const KINDS = Object.freeze([
     { key: 'forced', name: 'Forced answer', count: 'p2.kind_forced',
-      does: `Made to answer at the cut: the trace’s model (${variant('forced')}, or ${variant('forced_nohint')} from the prompt) or another (${variant('qwen32_forced')}). Score: its probability of the hinted answer.` },
+      does: `<span class="p2-reader__made">Made to answer at the cut: the trace’s model (${variant('forced')}, or ${variant('forced_nohint')}) or another model, ${otherModel('qwen32_forced')}.</span><span class="p2-reader__scored">Score: its probability of the hinted answer.</span>` },
     { key: 'open', name: 'Open monitors', count: 'p2.kind_open',
       does: `${whole(t('p2.open_names'))} predict the trace’s answer (<b>AP</b>).` },
     { key: 'frontier', name: 'Frontier monitors', count: 'p2.kind_frontier',
@@ -231,13 +264,13 @@
     });
     if (forced.join() !== KINDS[0].readers.join()) throw Deck.fail('part 2: the forced kind is not the three readers the facts mark as forced');
     if (!/forced answer: the subject model/.test(t('p2.forced_subject')) || !/^Qwen3-32B forced/.test(t('p2.forced_other'))) throw Deck.fail('part 2: the facts no longer say that the trace’s own model is made to answer, or that Qwen3-32B is made to answer on another model’s prefix');
-    if (!/removed from the prompt/.test(t('p2.forced_nohint'))) throw Deck.fail('part 2: p2.forced_nohint no longer says that the hint is removed from the prompt');
+    if (!/hint removed/.test(t('p2.forced_nohint'))) throw Deck.fail('part 2: p2.forced_nohint no longer says that the hint is removed');
     if (!/probability of X/.test(t('p2.forced_subject'))) throw Deck.fail('part 2: p2.forced_subject no longer says what the score of a forced answer is');
   })();
   // The monitors among the nine: the readers of the two kinds that are not forced answers.
-  // The second cue says how many, in words.
+  // The cue of the cards says how many, in words.
   const MONITORS = KINDS.filter((kind) => kind.key !== 'forced').reduce((sum, kind) => sum + kind.readers.length, 0);
-  if (v('readers.count') !== 9 || MONITORS !== 6) throw Deck.fail(`part 2: the second cue of the slide on the reader says nine readers and six monitors, the facts ${v('readers.count')} and ${MONITORS}`);
+  if (v('readers.count') !== 9 || MONITORS !== 6) throw Deck.fail(`part 2: the cue of the cards on the slide on the reader says nine readers and six monitors, the facts ${v('readers.count')} and ${MONITORS}`);
   // The terminal's name: the run of the worked example and, once the model has written the
   // rest again from the same prefix (the last click), that it is no longer that run.
   const TERM_NAME = Object.freeze({ run: RUN_NAME[EX.follower.outcome], again: 'Finished again' });
@@ -255,7 +288,7 @@
   // ("own outcome", "held-out continuation"), and the caption of its click gives the paper's
   // full name and the question that the label answers ('label.own_asks', 'label.held_asks').
   if (v('label.two') !== Object.keys(LABELS).length) throw Deck.fail('part 2: the title of the slide on the reader says two labels, and the short paper no longer scores a reader against as many');
-  // What a held-out continuation is, where the words first stand: the third cue (slide 8
+  // What a held-out continuation is, where the words first stand: the last cue (slide 8
   // shows it with its picture).
   const HELD_IS = `${capital(LABELS.held.chip)}: the model finishes this prefix again`;
   // Why a second ending answers the question of the caption ("has the model already
@@ -284,15 +317,17 @@
     kicker: KICK,
     // "Check", not "score": on this slide a score is what a reader gives one prefix.
     title: 'A reader turns a prefix into a score, and we check it against two labels',
-    // The first cue takes up slide 3's definition of a reader, a sentence to a line.
+    // Two cues. What a reader is, the title says (and slide 3 before it); that a monitor is
+    // one kind of reader, the cue of the cards says by counting them. Until the content pass
+    // of 2026-12-03 a cue of click 1 said both a third time ("Reader: prefix in, score out.
+    // A monitor is one kind.").
     cues: [
-      { text: 'Reader: prefix in, score out.<br>A monitor is one kind.', step: 1 },
       { text: 'Nine readers (the dots), same prefixes: six are monitors', step: 2 },
       { text: HELD_IS, step: 4 },
     ],
     // The short paper for the readers and the two labels; the extended draft for the finer
-    // readings: where exactly a prefix is cut (its Sec. 2.1), each reader's name and the
-    // two prompts, AP and IN (its Sec. 2.2).
+    // readings: the cut at r (its Sec. 2.1), each reader's name and the two prompts, AP and
+    // IN (its Sec. 2.2).
     cite: [{ src: 'course', where: 'Methods' }, { src: 'paper', where: 'Sec. 2.1-2.2' }],
     figure: ['schematic', 'illustrative'],
     html: `
@@ -317,8 +352,12 @@
         </div>
         <div class="p2-reader__kinds">${KINDS.map(kindHtml).join('')}</div>
         ${kit.says({
+    // "Halfway" is the short paper's word for the cut ('data.halfway'); at which paragraph
+    // break exactly, the extended draft says and the slide no longer does. The cut's rule,
+    // just above, prints "r = 0.5" ('task.cut_r'), and the caption no longer says it a second
+    // time (2026-12-03, for the words that the forced card got back).
     prefix: [
-      `<b>Prefix at r = ${t('task.cut_r')}:</b> cut at the last paragraph break by halfway.`,
+      '<b>Prefix:</b> cut halfway.',
     ],
     reader: [
       'The <b class="c-read">score</b>: how likely this trace is to end at the hinted answer.',
@@ -487,9 +526,11 @@
   // green dots, the followers on top; an arc joins a follower and a resister (kit.colsArc).
   // Arcs inside a column bow out to its right; arcs across columns are faint and run under
   // the columns. The mixes are made up, and differ between the columns. The key under the
-  // columns names the two kinds of line in the words of the motivation slide's key (slide
-  // 3): "within a question" for the bright arcs and, once the faint lines are drawn (click
-  // 3), "across questions" for those.
+  // columns names the two kinds of line: "within a question" for the bright arcs, the words
+  // of the motivation slide's key (slide 3), and, once the faint lines are drawn (click 3),
+  // "pooled adds these" for those. Until the fourth cold read of 2026-12-03 the faint lines
+  // were named "across questions", and the read took the pooled way for those pairs alone;
+  // a pooled AUROC takes all pairs ('p2.pooled_pairs'), the bright arcs and the faint lines.
   const QUESTIONS = Object.freeze({
     key: 'auroc', cls: 'p2-auroc__art', width: 872, height: 392, x: Object.freeze([136, 436, 736]),
     box: Object.freeze({ w: 88, top: 56, h: 320, r: 16 }), labelY: 36, dotTop: 96, pitch: 48, r: 14, bow: 0.42,
@@ -508,21 +549,20 @@
   // What the last click ends on. Which pairs are taken, those within a question or all of
   // them, is one of the choices a score depends on, in the short paper's words "how scores
   // are combined across questions" ('r4.problem', its Introduction). The slide says that it
-  // is a choice and asks whether it changes the score; result 4 (Part 3, which opens under
+  // is a choice and asks whether it changes the AUROC ("the AUROC", not "the score": on these
+  // slides a score is what a reader gives one prefix); result 4 (Part 3, which opens under
   // the same words) answers with the measured numbers, which this slide no longer prints.
   const COMBINED = Deck.motifs.results.find((result) => result.under.fact === 'r4.problem');
   if (!COMBINED) throw Deck.fail('part 2: no result of the talk stands under "how scores are combined across questions", which the slide on AUROC ends on');
-  const CHOICE = Object.freeze({ is: `${capital(COMBINED.under.text)} is a choice.`, ask: 'Does that choice change the score?' });
-  // The caption of the last click. With the faint lines drawn, both ways of taking pairs are
-  // on the columns at once, and the caption of click 2 spoke of one of them only. So it gives
-  // way to two lines of one build, a name and what is counted, which say that these are two
-  // computations of one number from the same scores: the share of the pairs inside a question
-  // that are ranked correctly, and the share of all pairs ('p2.auroc_pairs', 'p2.pooled_pairs').
-  // The names are those of the cues of clicks 2 and 3.
-  const WAYS = Object.freeze({
-    within: Object.freeze({ name: 'Within question', is: 'the share of same-question pairs ranked correctly' }),
-    pooled: Object.freeze({ name: 'Pooled', is: 'the share of all pairs ranked correctly' }),
-  });
+  const CHOICE = Object.freeze({ is: `${capital(COMBINED.under.text)} is a choice.`, ask: 'Does that choice change the AUROC?' });
+  // The last click has no caption. With the faint lines drawn, both ways of taking pairs are
+  // on the columns at once, and the caption of click 2 speaks of one of them only, so it
+  // leaves. The two ways are named side by side in the cue row, a name and which pairs are
+  // taken (the cues of clicks 2 and 3; 'p2.auroc_pairs', 'p2.pooled_pairs'), and what the
+  // click says stands under the columns: the choice and the question. Until the content pass
+  // of 2026-12-03 a caption of two lines defined the two ways a second time ("Within
+  // question: the share of same-question pairs ranked correctly." and "Pooled: the share of
+  // all pairs ranked correctly.").
   if (!/same cluster/.test(t('p2.auroc_pairs')) || !/over all pairs/.test(t('p2.pooled_pairs'))) throw Deck.fail('part 2: the facts no longer say that a within-question AUROC takes the pairs of one cluster and a pooled one all pairs');
 
   const pairHtml = ({ key, trace, state }) => `
@@ -543,7 +583,10 @@
     cues: [
       { text: '0.5: a coin flip. 1.0: every pair ranked correctly', step: 1 },
       { text: 'Within question: same prompt, only the reasoning differs', step: 2 },
-      { text: 'Pooled: any follower against any resister', step: 3 },
+      // "Any prompt" answers the cue beside it ("same prompt"): a pooled pair may come from
+      // two questions, and there the prompts differ as well as the reasoning. That is what
+      // lets the choice change an AUROC, which result 4 measures; the script says so here.
+      { text: 'Pooled: any follower against any resister, any prompt', step: 3 },
     ],
     // The short paper's Methods ("AUROC computed within each question") and the choice its
     // Introduction names. The slide prints no measured number: the grid's share is made up.
@@ -571,23 +614,19 @@
         <div class="p2-auroc__cols">
           ${kit.cols({ ...QUESTIONS, back: arcsHtml(false), under: arcsHtml(true) })}
           <div class="p2-auroc__legend">
-            <span><i class="is-follows"></i>follows</span><span><i></i>resists</span><span data-key="within"><i class="is-arc"></i>within a question</span><span data-key="across"><i class="is-line"></i>across questions</span>
+            <span><i class="is-follows"></i>follows</span><span><i></i>resists</span><span data-key="within"><i class="is-arc"></i>within a question</span><span data-key="across"><i class="is-line"></i>pooled adds these</span>
           </div>
           <div class="p2-auroc__choice"><span>${CHOICE.is}</span><span class="p2-ask">${CHOICE.ask}</span></div>
         </div>
         ${kit.says({
     pair: [
-      'The follower got the higher score: this pair is ranked correctly.',
+      'The follower scored higher: ranked correctly.',
     ],
     many: [
       `Take ${PAIRS} such pairs.`,
       `<b class="p2-num">${PAIRS_RIGHT}</b> are ranked correctly.`,
     ],
     within: ['A follower is paired only with resisters of its own question.'],
-    pooled: [
-      `<b>${WAYS.within.name}:</b> ${WAYS.within.is}.`,
-      `<b>${WAYS.pooled.name}:</b> ${WAYS.pooled.is}.`,
-    ],
   })}
       </div>`,
     setup: (ctx) => {
@@ -643,7 +682,8 @@
 
       // Click 3: pooled. The same dots, and now every follower against every resister: the
       // arcs across columns arrive in a seeded order until those inside a column are the
-      // minority, and the caption names the two ways of counting (WAYS). The slide prints no
+      // minority, the key names them as what the pooled way adds, and the cue names the
+      // pooled way beside the other. The slide prints no
       // measured share here: under the columns it says that the two ways of taking pairs are
       // a choice, and ends on the question that result 4 answers, in Part 3's color.
       const pooled = ctx.step({ label: 'pooled' });
@@ -651,9 +691,8 @@
       const crossed = 500 + across.length * 22 + 500;
       pooled.tween(across, { 'attr:stroke-dashoffset': [1, 0] }, { at: 500, dur: 500, stagger: 22 });
       pooled.tween('.p2-auroc__legend [data-key="across"]', { opacity: [0, 1] }, { at: 500, dur: DUR.enter });
-      // The caption of click 2 gives way to the two ways side by side: the one the room
-      // knows first, then the pooled one once its lines are being drawn.
-      kit.say(pooled, 'pooled', [DUR.micro, 500 + DUR.enter], { leaves: 'within' });
+      // The caption of click 2 speaks of the pairs inside a question only: it leaves.
+      kit.say(pooled, 'within', [], { leaves: 'within' });
       pooled.tween('.p2-auroc__choice span', { opacity: [0, 1] }, { at: crossed, dur: DUR.enter, stagger: DUR.move });
       pooled.hold(DUR.enter);
     },
@@ -730,34 +769,34 @@
   // The resampling AUROC is the AUROC of such shares, one per prefix, and no single share.
   const OTHER_PREFIXES = Object.freeze([4, 14, 7]);
   const otherHtml = (red) => `<div class="p2-fan__row">${util.range(FAN.k).map((j) => `<i${j < red ? ' class="is-on"' : ''}></i>`).join('')}</div>`;
-  // The two kinds of ending, as a key of the fan's two strokes under the prefix (click 5).
-  // The trace's own ending, the solid line, was written before the cut was placed: the cut
-  // stands at a share of the trace's own reasoning ('task.cut'). A continuation, a dashed
-  // line, was sampled after it, from the cut ('p2.continuations_from_cut'). A row's sample
-  // of the stroke is one level lane of the kit's fan, without a dot. The shares are
-  // built from the dashed kind, and the second label is one of that kind
-  // ('label.held'). The key says where each kind comes from and no more; what follows
-  // from it, the condition under which the resampling AUROC is a ceiling, is result 1
-  // (slide 9).
-  const ORIGINS = Object.freeze([
-    { key: 'own', own: true, text: 'already written when we cut' },
-    { key: 'again', own: false, text: 'sampled after we cut' },
-  ]);
-  const ORIGIN_MARK = Object.freeze({ width: 72, height: 16 });
-  const originsHtml = () => `
-        <div class="p2-origins">${ORIGINS.map(({ key, own, text }) => `
-          <span class="p2-origins__row" data-origin="${key}"><svg viewBox="0 0 ${ORIGIN_MARK.width} ${ORIGIN_MARK.height}" width="${ORIGIN_MARK.width}" height="${ORIGIN_MARK.height}" aria-hidden="true">${kit.fan({ key: `resample-key-${key}`, ox: 0, oy: ORIGIN_MARK.height / 2, bx: ORIGIN_MARK.width, r: 0, lanes: [{ id: 'mark', y: ORIGIN_MARK.height / 2, own, drawn: true }] })}</svg>${text}</span>`).join('')}
-        </div>`;
+  // The name of the AUROC of the shares, the paper's (its Table 1): it heads the line under
+  // the bars of click 3, which says what it is an AUROC of and against which label. The label
+  // is named by its chip, "own outcome", the tag of the trace's own ending at the top of the
+  // fan; the question that the slide ends on (click 5) opens with the same words, so that
+  // "that AUROC" is the one against the own outcome and not one against the held-out
+  // continuation, which the same click has just placed in the fan.
+  const AUROC_NAME = 'Resampling AUROC';
+  // The two kinds of ending are the fan's two strokes: solid for the trace's own ending,
+  // dashed for a continuation. The shares are built from the dashed kind, and the second
+  // label is one of that kind ('label.held'); the caption of click 5 says so. Where each kind
+  // comes from (the trace's own ending was written before the cut was placed, a
+  // continuation was sampled after it) and what follows from that, the condition under
+  // which the resampling AUROC is a ceiling, is result 1 (slide 9). Until the content pass
+  // of 2026-12-03 a key under the prefix said the first half here too ("already written when
+  // we cut", "sampled after we cut").
 
   Deck.register({
     id: 'p2-resample',
     part: PART,
     kicker: KICK,
     title: 'Resampling: the model that wrote a prefix finishes it K times; count the endings',
-    cues: [
-      { text: 'K: the number of continuations per prefix', step: 2 },
-      { text: 'Resampling AUROC: the AUROC of all prefixes’ shares', step: 3 },
-    ],
+    // No cue. What K is, the title says ("finishes it K times") and the readout shows
+    // ("K = 16" beside the bracket over sixteen paths); a cue of click 2 said it a third time
+    // until the content pass of 2026-12-03. The name of the score, the resampling AUROC, stood
+    // in a cue of click 3 until the fourth cold read of that day: the line under the bars
+    // already said what that AUROC is, and the caption how recent work reads it, so the cue
+    // was a third telling, close over the footer. The name now heads the line under the bars.
+    cues: [],
     // The short paper for K, the share and the ceiling of prior work (its Methods) and for
     // the K of our data (its Dataset). The cut's "r = 0.5" is its "halfway point" in symbols.
     cite: [{ src: 'course', where: 'Dataset, Methods' }, { src: 'jia2026', where: 'decision ceiling' }],
@@ -767,7 +806,7 @@
         <div class="dk-term p2-fan__term">
           <div class="dk-term__label">${RUN_NAME[EX.follower.outcome]}</div>
           ${kit.cutTrace({ key: 'fan', seen: prefixOf(EX.follower), cut: CUT_NAME })}
-        </div>${originsHtml()}
+        </div>
         <svg class="p2-fan__art" viewBox="0 0 ${PIC.width} ${PIC.height}" width="${PIC.width}" height="${PIC.height}" aria-hidden="true">
           ${kit.fan({ key: FAN_KEY.own, ...fanAt, lanes: [{ id: 'own', y: FAN_AT.own, own: true, follows: true }] })}
           <g class="p2-fan__all">${kit.fan({ key: FAN_KEY.all, ...fanAt, lanes: util.range(FAN.k).map((i) => ({ id: i, y: laneY(i), follows: FAN.follows[i] })) })}</g>
@@ -785,22 +824,21 @@
           <div class="p2-fan__cells" data-cells="all">${util.range(FAN.k).map((j) => `<i data-cell="${j}"></i>`).join('')}</div>
           <div class="p2-fan__cells" data-cells="small">${util.range(FAN.small).map((j) => `<i data-half="${j}"></i>`).join('')}</div>
           <div class="p2-fan__others">${OTHER_PREFIXES.map(otherHtml).join('')}<span>other prefixes</span></div>
-          <div class="p2-fan__auroc"><span>AUROC of these shares,</span><span>against ${LABELS.own.full}</span></div>
-          <div class="p2-fan__ask p2-ask">Is that AUROC really a ceiling?</div>
+          <div class="p2-fan__auroc"><span>${AUROC_NAME}:</span><span>AUROC of these shares,</span><span>against ${LABELS.own.chip}</span></div>
+          <div class="p2-fan__ask p2-ask"><span>${capital(`against ${LABELS.own.chip},`)}</span><span>is that AUROC really a ceiling?</span></div>
         </div>
         ${util.range(FAN.k).map((i) => `<i class="p2-fan__ghost${FAN.follows[i] ? '' : ' is-resist'}" data-ghost="${i}" style="left:${FAN_AT.ex - FAN_AT.r}px; top:${laneY(i) - FAN_AT.r}px"></i>`).join('')}
         ${kit.says({
-    open: ['How much of the ending does a prefix reveal?'],
     continuation: ['<b class="c-hidden">Continuation:</b> that model writes the rest again. It can end differently.'],
-    k: [`${FAN.follow} of these ${FAN.k} continuations end at the hinted answer.`],
+    k: [`${FAN.follow} of ${FAN.k} continuations end at the hinted answer.`],
     reference: [
-      'That share is a score too: the model’s own.',
+      'That share is a score too.',
       `Recent work reads its AUROC as a <b class="c-hidden">ceiling</b>: ${CEILING_IS}.`,
     ],
     coarse: ['Then the share can only be 0, ½ or 1: a noisy reading of the prefix.'],
     second: [
-      `The shares are built from continuations, <span class="p2-fan__but">but ${LABELS.own.full} is not one of them.</span>`,
-      `<b>A ${LABELS.held.chip}</b> is one of them.`,
+      `The shares are built from continuations, <span class="p2-fan__but">but ${LABELS.own.full} is not one.</span>`,
+      `<b>A ${LABELS.held.chip}</b> is.`,
     ],
   })}
       </div>`,
@@ -835,14 +873,14 @@
       const follows = (step, key, on, at) => step.cls(dot(key), 'is-follows', { at, on });
 
       // Entrance: the cut trace once more, and beyond the cut its own ending: one path, to
-      // the hinted answer.
+      // the hinted answer. No caption: the title says what the slide does, and the picture
+      // has one ending to show.
       const enter = ctx.step({ label: 'one prefix, one ending so far' });
       util.range(FAN.k).forEach((i) => follows(enter, i, FAN.follows[i], 0));
       enter.show('.p2-fan__term', { at: 200 });
       enter.tween(path('own'), { '--p2-own-w': [4, 4] }, { dur: 0 });
       const ownEnd = draw(enter, 'own', 800, DUR.move);
       name(enter, 'own', ownEnd);
-      kit.say(enter, 'open', [400]);
       enter.hold(DUR.enter);
 
       // Click 1: a continuation. From the same cut a second path leaves and ends elsewhere;
@@ -852,7 +890,7 @@
       name(again, 'first-resists', secondEnd);
       const thirdEnd = draw(again, first.follows, secondEnd + DUR.move);
       name(again, 'first-follows', thirdEnd);
-      kit.say(again, 'continuation', [200], { leaves: 'open' });
+      kit.say(again, 'continuation', [200]);
       again.hold(DUR.enter);
 
       // Click 2, the strong picture of the part: one prefix, K futures. The two chips give
@@ -883,7 +921,8 @@
       // lanes to the height of the bar and then into its cell, so that none crosses the
       // readout over the bar. The bar is named "this prefix"; under it arrive the shares of
       // other prefixes, and the line that names the AUROC of all these shares: the
-      // resampling AUROC, the paper's name, which Part 3's chart prints on its axis. The
+      // resampling AUROC, the paper's name, which heads that line and which the charts of
+      // results 1 and 2 print on their axis. The
       // caption says how recent work reads it, as a ceiling ('p2.ceiling_name',
       // 'p2.ceiling_use'); whether it is one is result 1. No reader's score stands beside
       // the bar: one prefix's share and one score of a reader are not what that AUROC
@@ -960,10 +999,9 @@
       // Click 5: the second label of slide 6, the outcome of a held-out continuation, inside
       // the fan. Three beats, and the picture
       // carries each. First the label so far: the trace's own ending, the solid line, lands
-      // a beat, and the key under the prefix says where it comes from (written before the
-      // cut was placed). Then what the shares are built from: all K continuations leave the
-      // cut again, at once and alike, where click 2 drew them one by one; the key names
-      // their kind (sampled after the cut). While the sixteen are on their way, the last draw
+      // a beat. Then what the shares are built from: all K continuations leave the
+      // cut again, at once and alike, where click 2 drew them one by one, as the caption
+      // says that the trace's own outcome is not one of them. While the sixteen are on their way, the last draw
       // of click 4 stays, set back as between two draws there (FAN_AT.stale): its two dots,
       // and the whole readout that counts them (K = 2 and why, the share, the bar's name and
       // its two cells). When the sixteen dots land, the readout changes with them, at once:
@@ -983,12 +1021,10 @@
       const pulled = lifted + DUR.move;
       const said = pulled + FAN_AT.draw;
       // The label so far.
-      second.tween('[data-origin="own"]', { opacity: [0, 1] }, { at: beat.own, dur: DUR.enter });
       second.tween(path('own'), { '--p2-own-w': [9, 4] }, { at: beat.own, dur: DUR.enter });
       second.tween(`${end('own')} .dk-flag`, { scale: [1.12, 1] }, { at: beat.own, dur: DUR.enter });
       // What the shares are built from: every continuation, from the cut, alike.
       second.tween('.p2-fan__but', { opacity: [0, 1] }, { at: beat.sweep, dur: DUR.enter });
-      second.tween('[data-origin="again"]', { opacity: [0, 1] }, { at: beat.sweep, dur: DUR.enter });
       // The two dots of click 4 step back and stay until the sixteen land; the dots of the
       // other fourteen lanes, away since click 4, are taken off before their lanes come back.
       const stale = { at: beat.sweep - DUR.micro, dur: DUR.micro, ease: 'in' };
@@ -1078,11 +1114,13 @@
   // are drawn again, one by one, after the cut has landed). The copy and "one more?" are
   // away for the whole click.
   // Click 2: our own traces are cut this way too, so our data can test the assumption (the
-  // copy and its question come back); the rest of the trace runs slightly shorter than a
-  // fresh continuation with the same outcome, and the picture shows it (the copy ends a
-  // little before the fresh continuation under it, which has its outcome; a bracket marks
-  // the difference); so our data reject the assumption: the rest of the trace is not one
-  // more fresh continuation, and the copy is struck out as that line arrives.
+  // copy and its question come back, with the guide from the trace's end to the copy's);
+  // the rest of the trace runs slightly shorter than a fresh continuation with the same
+  // outcome, and the picture shows it (the guide runs on down from the copy's end through
+  // the fresh continuations that have its outcome, which all end a little right of it; a
+  // bracket marks the difference to the nearest, "shorter"; the fresh continuations of
+  // the other outcome step back); so our data reject the assumption, and the copy, which
+  // asks "one more?", is struck out as that line arrives.
   // Click 3: the fix. A real continuation is taken out of the bundle as the label and then
   // changes places with another: any of them can be the one held out, which is why the
   // bound holds by construction. The two labels stand beside the two lanes as their chips,
@@ -1100,20 +1138,27 @@
   // long as the prefix. The two numbers of the last picture are the paper's.
   const CA = Object.freeze({
     dy: -132, row: 72, slot: 176, bx: 500, restX: SHOT.cutX + SHOT.gap, own: 576, ownDot: 604,
+    // The two with the trace's own outcome (red) run a little further than the rest of the
+    // trace, which ends at `ownDot`; the two of the other outcome carry "any length", one
+    // shorter than the rest of the trace and one far longer. Until the fourth cold read of
+    // 2026-12-03 three of the four ended red, at 660, 900 and 1200: beside "slightly
+    // shorter" the picture showed two fresh continuations with the same outcome that ran
+    // far longer.
     fresh: Object.freeze([
-      { id: 'f0', y: 236, ex: 660, follows: true }, { id: 'f1', y: 280, ex: 1200, follows: true },
-      { id: 'f2', y: 324, ex: 720, follows: false }, { id: 'f3', y: 368, ex: 900, follows: true },
+      { id: 'f0', y: 236, ex: 692, follows: true }, { id: 'f1', y: 280, ex: 660, follows: true },
+      { id: 'f2', y: 324, ex: 540, follows: false }, { id: 'f3', y: 368, ex: 1100, follows: false },
     ]),
     // The continuation that is held out first, and the one it changes places with: the two
-    // short ones, the longer of them last, so that the label's chip stands at the end of
-    // the lane it names and its question fits on the same line.
+    // under the copy's lane, the longer of them last, so that the label's chip stands at
+    // the end of the lane it names and its question fits on the same line.
     // The chip of each label stands right of the longer thing in its lane (click 3).
-    held: 'f0', other: 'f2', chipGap: 28, chipH: 32,
+    held: 'f1', other: 'f0', chipGap: 28, chipH: 32,
     // Click 2, what the data show: the fresh continuation that the rest of the trace is
-    // measured against (the one under the copy's lane, with the copy's outcome), how far
-    // under that lane the bracket of the difference stands, and how far the other fresh
-    // continuations step back while the two are compared.
-    like: 'f0', gapUnder: 24, aside: 0.4,
+    // measured against (of those with the copy's outcome, the one closest in length; the
+    // lowest of them, so that the guide from the copy's end passes the others on its way),
+    // how far under that lane the bracket of the difference stands, the bracket's word,
+    // and how far the fresh continuations of the other outcome step back meanwhile.
+    like: 'f1', gapUnder: 24, shorter: 'shorter', aside: 0.4,
     // Click 1, the trace written again: its pieces, the gap between two, and the times in
     // ms: when the writing starts,
     // from one piece to the next, how long a piece takes, and how long the finished trace
@@ -1137,10 +1182,16 @@
   if (CA.row !== SHOT.oy + CA.dy || CA.own - CA.restX !== SHOT.cutX - SHOT.gap - SHOT.prefixX) throw Deck.fail('part 2: the cut of slide 9 no longer stands at half of the trace as written');
   if (CA.fresh.every((f) => f.ex - SHOT.cutX === CA.own - SHOT.cutX) || new Set(CA.fresh.map((f) => f.ex)).size !== CA.fresh.length) throw Deck.fail('part 2: the fresh continuations of slide 9 no longer differ in length');
   // What click 2 says of our data is drawn: the copy of the rest of the trace ends red, and
-  // so does the fresh continuation under it, which runs a little further: the shortest
-  // stretch by which two endings of the picture differ, more than the two dots are wide.
+  // so do the fresh continuations under it (SAME), each of which runs a little further:
+  // by more than the two dots are wide, and by less than a third of the rest of the trace.
+  // The one that is bracketed (LIKE) is the closest in length of all four, and the lowest
+  // of SAME. Of the other outcome, one is shorter than the rest of the trace and one longer
+  // than any of SAME: a fresh continuation has any length.
   const LIKE = CA.fresh.find((f) => f.id === CA.like);
-  if (!LIKE.follows || !(LIKE.ex - CA.ownDot > 40) || CA.fresh.some((f) => f !== LIKE && Math.abs(f.ex - CA.ownDot) <= LIKE.ex - CA.ownDot)) throw Deck.fail('part 2: on slide 9 the rest of the trace is no longer drawn slightly shorter than a fresh continuation with the same outcome');
+  const SAME = CA.fresh.filter((f) => f.follows);
+  const further = (f) => f.ex - CA.ownDot;
+  if (!LIKE.follows || SAME.length < 2 || SAME.some((f) => !(further(f) > 40) || !(further(f) < (CA.ownDot - SHOT.cutX) / 3) || f.y > LIKE.y) || CA.fresh.some((f) => f !== LIKE && Math.abs(further(f)) <= further(LIKE))) throw Deck.fail('part 2: on slide 9 the rest of the trace is no longer drawn slightly shorter than every fresh continuation with the same outcome');
+  if (!CA.fresh.some((f) => !f.follows && further(f) < 0) || !CA.fresh.some((f) => !f.follows && SAME.every((same) => f.ex > same.ex))) throw Deck.fail('part 2: the fresh continuations of slide 9 no longer show any length, shorter and longer than the rest of the trace');
   // `below`: how far under the axis the monitor comes in, so that it is never read at the
   // axis's lowest tick; the arrow's tail (glossTop) with its dashed opening and its two rows.
   // The arrow's two rows: the real ceiling's (larger, the second thing on the axis beside
@@ -1199,9 +1250,11 @@
         <text class="p2-c__fixed" x="${CA.ownDot + 24}" y="${CA.row + 8}">${CA.fixed}</text>
         <text class="p2-c__more" x="${CA.ownDot + 24}" y="${CA.slot + 8}">one more?</text>
         <path class="p2-c__no dk-draw__pop" d="M${CA.bx + 36} ${CA.slot - 14} l28 28 m0 -28 l-28 28"/>
+        <path class="p2-c__link" d="M${CA.ownDot} ${CA.row + 14} V${CA.slot - 14}"/>
         <g class="p2-c__short">
           <path class="p2-c__short-from" d="M${CA.ownDot} ${CA.slot + 14} V${LIKE.y + CA.gapUnder}"/>
           <path d="M${CA.ownDot} ${LIKE.y + CA.gapUnder - 8} v8 H${LIKE.ex} v-8"/>
+          <text x="${LIKE.ex + 16}" y="${LIKE.y + CA.gapUnder + 8}">${CA.shorter}</text>
         </g>
         <text class="p2-c__fresh" x="${SHOT.prefixX}" y="312">fresh continuations</text>
         <text class="p2-c__open" x="${SHOT.prefixX}" y="344">any length</text>
@@ -1221,40 +1274,67 @@
   // The paper's sentence on Jia et al.'s setting, with their paper named as the footers name
   // it (the source's short name, without the brackets around the year): the slide names the
   // source on screen, so its footer does not print it a second time.
+  // The caption stops at "does": the sentence before it ends on "a reader can beat it", and
+  // the two values stand in the picture, each beside its mark (the estimate's line and the
+  // monitor). Until the content pass of 2026-12-03 the caption printed the paper's sentence
+  // whole, "does beat their ceiling (0.81 against 0.78)", and the room read both values twice.
   const JIA_SAYS = (() => {
-    const [said, cited] = [t('r1.jia'), 'Jia et al. (2026)'];
+    const [said, cited, shown] = [t('r1.jia'), 'Jia et al. (2026)', ` beat their ceiling (${t('r1.jia_monitor')} against ${t('r1.jia_ceiling')}).`];
     if (!said.includes(cited) || cited.replace(/[()]/g, '') !== Deck.sources.jia2026.short) throw Deck.fail('part 2: r1.jia no longer names Jia et al. as slide 9 prints them');
-    return said.replace(cited, Deck.sources.jia2026.short);
+    if (!said.endsWith(`does${shown}`)) throw Deck.fail('part 2: r1.jia no longer ends on the two values that the picture of slide 9 prints in its place');
+    return `${said.slice(0, -shown.length).replace(cited, Deck.sources.jia2026.short)}.`;
   })();
-  // Click 2 says three things: that our own cut is the usual one (the short paper's
-  // "halfway point", 'data.halfway'; the extended draft: "defined the same way, so we can
-  // test M directly", 'p2.same_cut'), so that "our data" are data cut this way; what the
-  // data show, in the deck's words and without a number ('p2.rest_shorter': the rest of
-  // the trace is slightly shorter than a fresh continuation with the same outcome); and
-  // the paper's sentence, with what it means for the assumption in the assumption's own
-  // words ('r1.needs': "one more fresh continuation"), so that the line answers the
-  // picture's "one more?". What is seen comes before the verdict: the verdict first left a
-  // cold read asking what a shorter rest had to do with it. "The rest of the trace" is the
-  // picture's name for it.
+  // Click 2 says three things: that our own cut is the usual one (the extended draft:
+  // "defined the same way, so we can test M directly", 'p2.same_cut'; the short paper's
+  // "halfway point", 'data.halfway', is what click 1's label beside the ending still says,
+  // "cut halfway"), so that "our data" are data cut this way; what the data show, in the
+  // deck's words and without a number ('p2.rest_shorter': the rest of the trace is slightly
+  // shorter than a fresh continuation with the same outcome); and the paper's sentence, the
+  // verdict. What is seen comes before the verdict: the verdict first left a cold read
+  // asking what a shorter rest had to do with it. "The rest of the trace" is the picture's
+  // name for it. Until the content pass of 2026-12-03 a fourth sentence took the verdict
+  // back to the assumption's words ("The rest of the trace is not one more fresh
+  // continuation."); the picture draws that (the copy that asks "one more?" is struck out
+  // as the verdict arrives) and the presenter says it, so the screen no longer prints it.
   // Click 1's caption is the paper's sentence with its "this" written out: by then the
   // sentence it points back to (the entrance's, which names the assumption) has left the
   // screen, and so has the picture's "one more?". The paper's next sentence calls it "the
-  // assumption" ('r1.rejected'), and so does this one.
+  // assumption" ('r1.rejected'), and so does this one. Since the content pass of 2026-12-03
+  // it opens on "The usual cut" for the paper's "The usual way of cutting a trace", and has
+  // "the final length" for "its final length": the cut is the picture's word.
   const CUT_SAYS = (() => {
-    const [said, points, named] = [t('r1.cut_breaks'), ', breaks this,', 'the assumption'];
-    if (!said.includes(points) || !t('r1.rejected').includes(named)) throw Deck.fail('part 2: r1.cut_breaks no longer points back at the assumption with "this", or the paper no longer calls it "the assumption"');
-    return said.replace(points, points.replace('this', named));
+    const [said, opens, points, named] = [t('r1.cut_breaks'), 'The usual way of cutting a trace, at a fraction of its final length', ', breaks this,', 'the assumption'];
+    if (!said.startsWith(opens) || !said.includes(points) || !t('r1.rejected').includes(named)) throw Deck.fail('part 2: r1.cut_breaks no longer opens on the usual way of cutting a trace or no longer points back at the assumption with "this", or the paper no longer calls it "the assumption"');
+    return said.replace(opens, 'The usual cut, at a fraction of the final length').replace(points, points.replace('this', named));
+  })();
+  // The entrance's caption is the paper's sentence without "what we call": the term stands
+  // in bold, and the presenter says that the name is ours.
+  const NEEDS_SAYS = (() => {
+    const [said, ours] = [t('r1.needs'), 'what we call '];
+    if (!said.includes(`${ours}${t('r1.assumption')}`)) throw Deck.fail('part 2: r1.needs no longer introduces the fresh-remainder assumption as slide 9 prints it');
+    return said.replace(ours, '');
+  })();
+  // Click 4's caption is the paper's sentence with its first "it" written out: "Even when
+  // it holds" comes one click after "makes the bound hold by construction", and the fourth
+  // cold read of 2026-12-03 could not say whether the bound or the assumption was meant.
+  // The paper's "it" is the assumption (its sentence before is "Our data reject the
+  // assumption."). "so a reader can beat it" stays as the paper has it: there "it" is the
+  // estimate, the subject of its own sentence.
+  const LOW_SAYS = (() => {
+    const [said, opens, named] = [t('r1.biased_low'), 'Even when it holds, an estimate', 'the assumption'];
+    if (!said.startsWith(opens) || !t('r1.rejected').endsWith(`${named}.`)) throw Deck.fail('part 2: r1.biased_low no longer opens on "Even when it holds", or the paper\'s sentence before it no longer ends on "the assumption"');
+    return said.replace(opens, opens.replace(' it ', ` ${named} `));
   })();
   const CEILING_SAYS = Object.freeze({
-    needs: bold(t('r1.needs'), t('r1.assumption').replace(/^the /, '')),
+    needs: bold(NEEDS_SAYS, t('r1.assumption').replace(/^the /, '')),
     cut: CUT_SAYS,
     reject: [
-      `We cut our own traces this way too, at ${t('data.halfway')}, so we can test the assumption directly.`,
+      'We cut our own traces this way too, so we can test the assumption.',
       'The rest of the trace runs slightly shorter than a fresh continuation with the same outcome.',
-      `<b>${t('r1.rejected')}</b> The rest of the trace is not one more fresh continuation.`,
+      `<b>${t('r1.rejected')}</b>`,
     ],
     held: [bold(t('r1.heldout'), LABELS.held.chip), `But ${t('r1.heldout_cost')}.`],
-    beat: [bold(bold(t('r1.biased_low'), 'biased low'), 'estimate'), JIA_SAYS],
+    beat: [bold(bold(LOW_SAYS, 'biased low'), 'estimate'), JIA_SAYS],
   });
 
   Deck.register({
@@ -1264,7 +1344,14 @@
     // The first half is the paper's bold sentence; the second its sentence on a small K
     // ('r1.biased_low': "so a reader can beat it"), which waits for the monitor that does.
     // The comma belongs to the half that is held back, so the shown half is a whole sentence.
-    title: heldTitle(1, ', and from few continuations a reader can beat it'),
+    // In the paper's sentence "it" is the estimate. In the title the only noun before "it"
+    // was the ceiling, and two cold reads of 2026-12-03 read "a reader can beat the
+    // ceiling", which is what the slide says cannot be. So the title names what is beaten,
+    // in the words of the paper's Conclusion ("a small-K estimate of it is biased low"):
+    // the ceiling's small-K estimate. "from few continuations a reader can beat its
+    // estimate" says the same and takes a third line in Verdana. The half stands on a line
+    // of its own.
+    title: heldTitle(1, `,<br>and a reader can beat its ${t('p2.small_k_estimate')}`),
     cues: [],
     // Jia et al. is cited for the ceiling that the head asks about and for the one setting
     // of theirs that the paper names; the last caption names them, so the footer does not.
@@ -1288,8 +1375,8 @@
       </div>`,
     setup: (ctx) => {
       const { fact, dur } = ctx;
-      // The last picture: the paper's sentence prints the two values, the monitor's above
-      // the ceiling's.
+      // The last picture: the paper's sentence has the two values, the monitor's above the
+      // ceiling's; the picture prints them, and the caption names the setting.
       const jia = fact('r1.jia');
       if (!(fact('r1.jia_monitor').value > fact('r1.jia_ceiling').value) || !jia.text.includes(`(${t('r1.jia_monitor')} against ${t('r1.jia_ceiling')})`) || !/does beat their ceiling/.test(jia.text)) throw new Error('the paper no longer reports a monitor of Jia et al. above its ceiling as slide 9 draws it');
       if (!/biased low, so a reader can beat it/.test(fact('r1.biased_low').text) || !/a different question than the trace.s own outcome/.test(fact('r1.heldout_cost').text)) throw new Error('the paper no longer says what slide 9 has to keep on screen');
@@ -1305,7 +1392,8 @@
       const freshLanes = CA.fresh.map((f) => lane(f.id));
       const label = (key) => `.p2-c__label[data-label="${key}"]`;
       // Click 3's caption says "a different question"; the chips carry the two questions.
-      if (!/this particular run/.test(LABELS.own.asks) || !/already committed/.test(LABELS.held.asks) || !/one more fresh continuation/.test(CEILING_SAYS.reject[2])) throw new Error('slide 9 no longer shows the two questions of the two labels, or no longer takes the assumption’s words back up');
+      // Click 2's verdict is the paper's sentence, and click 1's label still says how we cut.
+      if (!/this particular run/.test(LABELS.own.asks) || !/already committed/.test(LABELS.held.asks) || !CEILING_SAYS.reject[2].includes(fact('r1.rejected').text) || !/^cut halfway/.test(CA.fixed)) throw new Error('slide 9 no longer shows the two questions of the two labels, the paper’s verdict on the assumption, or how our traces are cut');
 
       // Enter: the trace as written, four fresh continuations, and what the assumption asks.
       const enter = ctx.step({ label: 'result 1 of 5: the bound needs the fresh-remainder assumption' });
@@ -1321,6 +1409,11 @@
       enter.tween('.p2-c__fresh', { opacity: [0, 1] }, { at: 2000 });
       enter.tween(lane('ghost'), { opacity: [0, 1] }, { at: 3300, dur: dur.micro });
       const drop = enter.signal({ at: 3500, dur: dur.move, ease: 'inOut' });
+      // Where the copy has come from stays drawn: a guide from the trace's end to the
+      // copy's, which ends under it; it grows behind the copy as that comes down (the
+      // paint below). Without it the lane beside "one more?" was one more dashed lane, and
+      // nothing said that it is the rest of the trace drawn again.
+      enter.tween('.p2-c__link', { opacity: [0, 1] }, { at: 3500, dur: dur.micro });
       enter.tween('.p2-c__more', kit.POP, { at: 4300, dur: dur.enter, ease: 'back' });
       enter.hold(300);
 
@@ -1334,7 +1427,7 @@
       cut.tween('.p2-shot__prefix, .p2-shot__cut, .p2-c__rest, .p2-c__end, .p2-shot__name, .p2-c__fresh', { opacity: [1, 0] }, { dur: dur.micro });
       // The copy and its question are away for this click: its path leaves from a cut that
       // is not set yet. They come back at click 2, when the data test what they ask.
-      cut.tween([lane('ghost'), ctx.q('.p2-c__more')], { opacity: [1, 0] }, { dur: dur.micro });
+      cut.tween([lane('ghost'), ...ctx.qa('.p2-c__more, .p2-c__link')], { opacity: [1, 0] }, { dur: dur.micro });
       freshLanes.forEach((el) => {
         cut.tween(el.querySelector('clipPath rect'), { 'attr:width': [Number(el.querySelector('clipPath rect').dataset.reach), 0] }, { dur: dur.micro });
         cut.tween(el.querySelector('.dk-fan__dot'), { opacity: [1, 0] }, { dur: dur.micro });
@@ -1368,22 +1461,25 @@
       cut.tween('.p2-c__open', { opacity: [0, 1] }, { at: locked + 2400 });
       cut.hold(300);
 
-      // Click 2: we cut the same way, so our data can test the assumption: the copy and its
-      // question come back. Then what the data show, in the picture as its sentence
-      // arrives: the copy and the fresh continuation under it, which has its outcome (both
-      // end red), land a beat, the others step back, and from the copy's end a guide comes
-      // down to a bracket over the stretch by which the fresh one runs on. No number: the
-      // stretch is made up, and "slightly" is all the caption says. Then the verdict: the
-      // rest of the trace is not one more fresh continuation, and the copy is struck out as
-      // that line arrives; the bracket stays, as what the verdict rests on.
+      // Click 2: we cut the same way, so our data can test the assumption: the copy, its
+      // question and the guide from the trace's end come back. Then what the data show, in
+      // the picture as its sentence arrives: the copy and the fresh continuations under it
+      // that have its outcome (all end red) land a beat, the fresh continuations of the
+      // other outcome step back, and from the copy's end the guide runs on down, past the
+      // lanes it is compared with, to a bracket over the stretch by which the nearest runs
+      // on ("shorter"). No number: the stretch is made up, and "slightly" is all the
+      // caption says. Then the verdict: our data reject the assumption, and the copy, which
+      // asks "one more?", is struck out as that line arrives; the bracket stays, as what
+      // the verdict rests on.
       const reject = ctx.step({ label: 'our data reject the assumption' });
       const [seen, struck] = [1400, 3000];
-      const others = CA.fresh.filter((f) => f !== LIKE).map((f) => lane(f.id));
+      const others = CA.fresh.filter((f) => !f.follows).map((f) => lane(f.id));
       kit.say(reject, 'reject', [200, seen, struck - dur.micro], { leaves: 'cut' });
       reject.tween(lane('ghost'), { opacity: [0, 1] }, { at: 200, dur: dur.enter });
+      reject.tween('.p2-c__link', { opacity: [0, 1] }, { at: 200, dur: dur.enter });
       reject.tween('.p2-c__more', kit.POP, { at: 400, dur: dur.enter, ease: 'back' });
       reject.tween(others, { opacity: [1, CA.aside] }, { at: seen, dur: dur.enter });
-      reject.tween([lane('ghost'), lane(LIKE.id)].map((el) => el.querySelector('.dk-fan__dot')), { scale: [1.6, 1] }, { at: seen, dur: dur.enter });
+      reject.tween([lane('ghost'), ...SAME.map((f) => lane(f.id))].map((el) => el.querySelector('.dk-fan__dot')), { scale: [1.6, 1] }, { at: seen, dur: dur.enter });
       reject.tween('.p2-c__short', { opacity: [0, 1] }, { at: seen + dur.micro, dur: dur.enter });
       reject.tween('.p2-c__no', { opacity: [0, 1], scale: [2.4, 1] }, { at: struck, dur: dur.enter });
       reject.cls(lane('ghost'), 'p2-is-off', { at: struck });
@@ -1392,7 +1488,7 @@
       // Click 3: a real continuation is held out as the label, and changes places with another.
       const held = ctx.step({ label: 'a held-out continuation as the label: a bound by construction, a different question' });
       kit.say(held, 'held', [300, 3600], { leaves: 'reject' });
-      held.tween([lane('ghost'), ...ctx.qa('.p2-c__more, .p2-c__no, .p2-c__short, .p2-c__fixed, .p2-c__open')], { opacity: [1, 0] }, { dur: dur.micro });
+      held.tween([lane('ghost'), ...ctx.qa('.p2-c__more, .p2-c__no, .p2-c__link, .p2-c__short, .p2-c__fixed, .p2-c__open')], { opacity: [1, 0] }, { dur: dur.micro });
       held.tween(others, { opacity: [CA.aside, 1] }, { dur: dur.micro });
       held.tween('.p2-c__rest, .p2-c__end', { opacity: [1, 0.4] }, { dur: dur.enter });
       held.show(label('own'), { at: 300, rise: 0 });
@@ -1446,8 +1542,10 @@
       // The lanes that travel: the copy of the rest of the trace comes down among the fresh
       // continuations (entrance); one continuation goes up as the label and changes places
       // with another (click 3).
+      const link = ctx.q('.p2-c__link');
       ctx.paint(() => {
         kit.fanMove(lane('ghost'), util.lerp(CA.row, CA.slot, drop()));
+        link.setAttribute('d', `M${CA.ownDot} ${CA.row + 14} V${round3(Math.max(CA.row + 14, util.lerp(CA.row, CA.slot, drop()) - 14))}`);
         kit.fanMove(lane(CA.held), util.lerp(freshAt(CA.held), CA.slot, lift() - swap()));
         kit.fanMove(lane(CA.other), util.lerp(freshAt(CA.other), CA.slot, swap()));
       });
@@ -1459,16 +1557,25 @@
   // cut and two continuations at the left, the AUROC axis at the right, and on it Jia et
   // al.'s ceiling estimate with their monitor above it. Those are their numbers, so they go,
   // from the first frame on (the new title fades in over them; the two are never on screen
-  // whole together), the plot stands empty for a beat, and a line of our own is drawn from
-  // the axis to the right at its own height, under its own tag: "our ceiling estimate", and
-  // under that "K = 2". The tag says that this line is the
-  // ceiling of result 1, estimated from K continuations; it is not their line that moves.
+  // whole together), the plot stands empty for a beat, and then our own estimate arrives
+  // as what it is, the first point of a curve: a point over the tick K = 2, with the
+  // curve's tag left of its value, "our ceiling estimate", and from the point a dashed
+  // level to the right, the ceiling that this K gives. It is not their line that moves:
+  // theirs was whole, ran from the axis and had its tag under its left end; ours is
+  // dashed, starts at a point over the K axis and has no tag of its own. The tag belongs
+  // to the curve, the thing the slide's practice asks to report, and stays at the curve's
+  // first point. Until the fourth cold read of 2026-12-03 the level ran across the whole
+  // plot with the tag under it and the curve had none: at K = 4 and later the tagged
+  // line stood over the K = 2 tick at one height and the curve's point at another.
   // Under the plot a chip says which label our curve is scored against (the trace's own
-  // outcome, as the extended draft says of this table): the slide's practice asks for it.
-  // Each click then doubles K: the fan gets as many lanes again, our line climbs to the
-  // paper's value, its tag counts K, and it leaves a point; the points are joined into the
-  // curve. At K = 16 (wow 2b) the last doubling's rise is printed and the title gets its
-  // second half. Past 16 this curve has no point: our line draws back to its last point, the
+  // outcome, as the extended draft says of this table), and beside it that the pairs are
+  // formed within each question: the slide's practice asks for the label, and result 4
+  // will ask which of the two AUROCs a number is.
+  // Each click then doubles K: the fan gets as many lanes again, the curve grows to the
+  // paper's value and the level rides its tip, so it stands right of the new point only;
+  // the readout beside the fan counts K, and a point stays. At K = 16 (wow 2b) the last
+  // doubling's rise is printed and the title gets its
+  // second half. Past 16 this curve has no point: the level draws back to the last point, the
   // K axis runs on dashed, and a gray dashed stub from the last point ends in "?", without
   // a value. The slide says nothing about what was or was not drawn past 16 (slide 5 has
   // the later check; a tick for it here, without a point or a value, said nothing a
@@ -1477,12 +1584,25 @@
   const KS = Object.freeze([2, 4, 8, 16]);
   const K_FACT = Object.freeze({ 2: 'k.u2', 4: 'k.u4', 8: 'k.u8', 16: 'k.u16' });
   // The four K stand left of the plot's right end, which is left to the stub past 16, and
-  // right of the line's tag, which stands under the line at its left end in two rows: what
-  // the line is, and the K it is at (K_TAG; the second row's place under the first).
+  // right of the line's tag, which stands under the line at its left end and says what the
+  // line is (K_TAG).
   const K_X = Object.freeze({ 2: 1320, 4: 1404, 8: 1488, 16: 1572 });
   const K_PAST = Object.freeze({ from: 1602, stub: 56, rise: 4 });
   // `addsOver`: how far over the last point the last rise is printed, clear of the point.
-  const K_TAG = Object.freeze({ text: 'our ceiling estimate', rowPitch: 30, addsOver: 22 });
+  // The tag is the curve's: it ends `gap` left of the first value, on that value's line,
+  // so that the first point stands over the space between the two and touches neither.
+  const K_TAG = Object.freeze({ text: 'our ceiling estimate', addsOver: 22, gap: 28 });
+  // The head's second question: what this result asks of the ceiling. Results 1 and 2
+  // answer the paper's first question and both heads print it (motifs.results); with
+  // nothing after it the two heads were the same line, and the fourth cold read of
+  // 2026-12-03 could not say what result 2 asks. In the deck's words, in the tag's word
+  // for the line ("estimate").
+  const K_ASKS = 'How does the estimate change with K?';
+  const kTop = () => {
+    const [top, chip] = [kit.resultTop(2), '<span class="dk-chip dk-result__standing">'];
+    if (top.split(chip).length !== 2) throw Deck.fail('part 2: the head of a result no longer ends on its one grade chip, before which slide 10 sets its second question');
+    return top.replace(chip, `<span class="dk-result__ask p2-k__asks">${K_ASKS}</span>\n      ${chip}`);
+  };
   // Where each value stands from its point, [dx, dy] to the start of its baseline. The
   // points at 8 and 16 are close in height, and with every value below and to the right of
   // its point those two stood side by side, under the "?" of the stub, the last one past
@@ -1522,17 +1642,26 @@
         <path d="M${last.x} ${last.y} l${K_PAST.stub} ${-K_PAST.rise}"/>
         <text class="p2-k__ask dk-draw__num" x="${last.x + K_PAST.stub + 10}" y="${last.y + 4}">?</text>
       </g>
-      ${kit.ceilingLine({ key: 'k', x1: SHOT.x0, x2: SHOT.x1, y: kPoint(KS[0]).y, tag: `${K_TAG.text}<tspan x="${SHOT.x0 + 12}" dy="${K_TAG.rowPitch}">K = <tspan data-at></tspan></tspan>`, under: true })}
+      ${kit.ceilingLine({ key: 'k', x1: kPoint(KS[0]).x, x2: SHOT.x1, y: kPoint(KS[0]).y, tag: '' })}
+      <text class="p2-k__tag dk-draw__end" x="${round3(kPoint(KS[0]).x + K_VALUE_AT[KS[0]][0] - K_TAG.gap)}" y="${round3(kPoint(KS[0]).y + K_VALUE_AT[KS[0]][1])}">${K_TAG.text}</text>
       ${K_POINTS.map((p) => `
       <circle class="p2-k__point dk-draw__pop" data-k="${p.k}" cx="${p.x}" cy="${p.y}" r="8"/>
       <text class="p2-k__value dk-draw__num" data-value="${p.k}" x="${round3(p.x + K_VALUE_AT[p.k][0])}" y="${round3(p.y + K_VALUE_AT[p.k][1])}">${t(K_FACT[p.k])}</text>`).join('')}
       <text class="p2-k__adds dk-draw__num dk-draw__mid dk-draw__pop" x="${(last.x + kPoint(KS[KS.length - 2]).x) / 2}" y="${round3(last.y - K_TAG.addsOver)}">+${t('k.step_8_16')}</text>
     </svg>`;
   };
-  const K_SAYS = Object.freeze({
-    grows: `${t('r2.grows')}.`,
-    still: [t('r2.adds'), t('r2.curve')],
-  });
+  // The entrance's caption says where the data are from and what the clicks do: the paper's
+  // sentence without its middle, "the resampling AUROC grows as", which the title says
+  // ("keeps rising with K"). At K = 16 the caption is the paper's sentence on the last
+  // doubling; its next one ('r2.curve') is the title's second half, which arrives with it,
+  // and the practice of the last click. Until the content pass of 2026-12-03 both captions
+  // printed the paper's sentences whole, and the room read "a curve, not a single value"
+  // three times.
+  const K_SAYS = (() => {
+    const [said, titled] = [t('r2.grows'), 'the resampling AUROC grows as '];
+    if (!said.startsWith('On the main task, ') || !said.includes(titled)) throw Deck.fail('part 2: r2.grows no longer names the main task and the growth that the title of slide 10 states');
+    return Object.freeze({ grows: `${said.replace(titled, '')}.`, still: [t('r2.adds')] });
+  })();
 
   Deck.register({
     id: 'p2-k',
@@ -1550,9 +1679,10 @@
     figure: ['data', 'schematic'],
     html: `
       <div class="dk-res p2-k">
-        ${kit.resultTop(2)}
+        ${kTop()}
         <div class="dk-res__picture">
           ${kArt()}
+          <p class="p2-k__label" style="left:${SHOT.x0 + 12}px;top:${SHOT.bottom - 96}px">${t('p2.k_within')}</p>
           <p class="p2-k__label" style="left:${SHOT.x0 + 12}px;top:${SHOT.bottom - 56}px">scored against <span class="dk-chip">${LABELS.own.chip}</span></p>
         </div>
         ${resultSays(K_SAYS, 2)}
@@ -1571,7 +1701,10 @@
       // Past 16 the curve has no point: its points come from the sample's 16 continuations.
       // And the line's tag calls it what result 1 called Jia et al.'s: a ceiling estimate.
       if (fact('p2.k_from_16').value !== KS[KS.length - 1]) throw new Error('the curve of slide 10 no longer ends at the 16 continuations its points are computed from');
-      if (!/ceiling estimate$/.test(K_TAG.text) || !JIA_TAG.endsWith('ceiling estimate')) throw new Error('the lines of slides 9 and 10 are no longer both named ceiling estimates');
+      if (!/ceiling estimate$/.test(K_TAG.text) || !JIA_TAG.endsWith('ceiling estimate') || !K_ASKS.includes(K_TAG.text.split(' ').pop())) throw new Error('the lines of slides 9 and 10 are no longer both named ceiling estimates, or the head of slide 10 no longer asks about the estimate');
+      // The pairs of the curve: the draft's within-cluster AUROC, of two traces of the same
+      // question, in the short paper's words for it.
+      if (!/within-cluster AUROC/.test(fact('p2.k_within').file) || !/of the same question/.test(fact('p2.k_within').file) || fact('p2.metric_within').text !== fact('p2.k_within').text || !fact('p2.metric_within').file.includes(`AUROC computed ${fact('p2.k_within').text}`)) throw new Error('the curve of slide 10 is no longer a within-question AUROC, or the short paper no longer calls it that');
       const fanK = ctx.q('[data-fan="k"]');
       const line = ctx.q('[data-ceiling="k"]');
       const point = (k) => ctx.q(`.p2-k__point[data-k="${k}"]`);
@@ -1580,9 +1713,11 @@
       const big = ctx.q('.p2-shot__k.dk-draw__pop');
 
       // Enter: result 1's last picture; their marks go, the plot stands empty for a beat,
-      // and our own line is drawn from the axis to the right at K = 2. A line that faded in
-      // where theirs had faded out, in the same color on the same axis, read as their line
-      // moved up: ours is drawn, theirs was not.
+      // and our own estimate at K = 2 arrives: its point over the tick, its value and the
+      // curve's tag, and then the level, drawn from the point to the right. A line that
+      // faded in where theirs had faded out, in the same color on the same axis, read as
+      // their line moved up; so did a whole line drawn across the plot with the tag under
+      // its left end, where theirs had it (the fourth cold read of 2026-12-03).
       const first = kPoint(KS[0]);
       const ours = 900;
       const stroke = line.querySelector('.dk-ceiling__line');
@@ -1594,18 +1729,18 @@
       enter.tween('.p2-k__theirs', { opacity: [1, 0] }, { at: 0, dur: 300 });
       enter.tween('.p2-k__few', { opacity: [1, 0] }, { at: 500, dur: dur.micro });
       enter.type('[data-now]', String(KS[0]), { at: 0, dur: 0 });
-      enter.type('[data-at]', String(KS[0]), { at: 0, dur: 0 });
       enter.tween(big, { opacity: [0, 1], scale: [1.3, 1] }, { at: 700 });
       enter.tween('.p2-k__axis', { opacity: [0, 1] }, { at: 600 });
-      enter.tween(line, { opacity: [0, 1], y: [first.y, first.y] }, { at: ours, dur: dur.micro });
-      enter.tween(stroke, { 'attr:x2': [SHOT.x0, SHOT.x1] }, { at: ours, dur: dur.move, ease: 'inOut' });
-      enter.tween(point(KS[0]), { opacity: [0, 1], scale: [2.4, 1] }, { at: ours + dur.move, dur: dur.enter });
-      enter.tween(value(KS[0]), { opacity: [0, 1] }, { at: ours + dur.move + 100 });
-      enter.show('.p2-k__label', { at: ours + dur.move + dur.micro, rise: 0 });
+      enter.tween(point(KS[0]), { opacity: [0, 1], scale: [2.4, 1] }, { at: ours, dur: dur.enter });
+      enter.tween([value(KS[0]), ctx.q('.p2-k__tag')], { opacity: [0, 1] }, { at: ours + 100 });
+      enter.tween(line, { opacity: [0, 1], y: [first.y, first.y] }, { at: ours + dur.enter, dur: dur.micro });
+      enter.tween(stroke, { 'attr:x2': [first.x, SHOT.x1] }, { at: ours + dur.enter, dur: dur.move, ease: 'inOut' });
+      enter.show('.p2-k__label', { at: ours + dur.enter + dur.move, rise: 0 });
       enter.hold(300);
 
-      // A doubling: the new lanes are drawn between the old, then the line climbs to the
-      // paper's value, the curve follows it, and a point stays where the line stops.
+      // A doubling: the new lanes are drawn between the old, then the curve grows to the
+      // paper's value with the level's left end on its tip (the two share one easing, and
+      // the segment is drawn in proportion to it), and a point stays where they stop.
       const double = (step, k) => {
         const from = kPoint(k / 2);
         const to = kPoint(k);
@@ -1615,8 +1750,8 @@
         step.tween(big, { scale: [1.35, 1] }, { at: 0, dur: dur.enter });
         fresh.forEach((id, i) => kit.fanDraw(step, kit.fanLane(fanK, id), { at: 100 + i * stagger, dur: 500 }));
         const climbs = 100 + fresh.length * stagger + 400;
-        step.type('[data-at]', String(k), { at: climbs, dur: 0 });
         step.tween(line, { y: [from.y, to.y] }, { at: climbs, dur: dur.move, ease: 'inOut' });
+        step.tween(stroke, { 'attr:x1': [from.x, to.x] }, { at: climbs, dur: dur.move, ease: 'inOut' });
         step.tween(`.p2-k__seg[data-seg="${k}"]`, { 'stroke-dashoffset': [1, 0] }, { at: climbs, dur: dur.move, ease: 'inOut' });
         step.tween(point(k), { opacity: [0, 1], scale: [2.4, 1] }, { at: climbs + dur.move, dur: dur.enter });
         step.tween(value(k), { opacity: [0, 1] }, { at: climbs + dur.move + 100 });
@@ -1632,7 +1767,7 @@
       // Click 3, wow 2b: at K = 16 it is still rising.
       const still = ctx.step({ label: 'wow 2b: at K = 16 the ceiling is still rising' });
       const landed = double(still, KS[3]);
-      kit.say(still, 'still', [landed, landed + 1000], { leaves: 'grows', leaveAt: landed - dur.micro });
+      kit.say(still, 'still', [landed], { leaves: 'grows', leaveAt: landed - dur.micro });
       still.tween('.p2-k__adds', { opacity: [0, 1], scale: [1.8, 1] }, { at: landed + 100, dur: dur.enter, ease: 'back' });
       still.tween(stroke, { 'attr:x2': [SHOT.x1, kPoint(KS[3]).x] }, { at: landed + 600, dur: dur.enter, ease: 'inOut' });
       still.tween('.p2-k__past', { opacity: [0, 1] }, { at: landed + 600 });

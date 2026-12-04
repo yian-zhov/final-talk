@@ -74,7 +74,7 @@
   // line stands on that cut point, the first whose outcomes are all red, behind its tick
   // and its outcomes, and only after it has fallen does an amber band close around the
   // outcomes that are all red. A key says what the two colors are, and the dot at the
-  // trace's end is named as the trace's own outcome.
+  // trace's end has the color of the trace's own outcome.
   // Click 1: a monitor reads the same trace as it is written. Its playhead runs on past the
   // line, and only then does its first alarm ring: the monitor is late, and the trace counts
   // as a miss. The caption says what an alarm, "late", a miss and the miss rate are, each
@@ -82,17 +82,18 @@
   // statement of click 2, while the bars of the miss rate are read. Click 2: the picture
   // moves to the left, and only when it stands
   // there do the numbers arrive beside it: the monitor with the AUROC of its ranking (0.825
-  // in the extended draft's Table 4, with how it is scored), and under it its timing: the
-  // statement written down before the data (Qwen3-32B alarms only after the point of no
+  // in the extended draft's Table 4, scored within each question), and under it its timing:
+  // the statement written down before the data (Qwen3-32B alarms only after the point of no
   // return on most followed traces) held in 5 of 7 models, as seven bars of its miss rate
   // on a scale from 0 to 1, one per model that wrote the traces (the bars that end before
   // the dashed line at 0.5 are gray; the line lies under the bars, so a bar that passes it
-  // is seen to pass it); Qwen3-8B AP's 4 of 7 beside the count. The title gets its second
-  // half.
+  // is seen to pass it; beside the line's 0.5, under the axis, the statement's word for the
+  // bars that reach it, "most", with an arrow to the right); Qwen3-8B AP's 4 of 7 beside the
+  // count. The title gets its second half.
   // Click 3: the paper's limitation, in its sentence: the point of no return comes from two
   // continuations and is probably placed too early; a dashed copy of the line moves right
-  // to a later cut point, past the first alarm, so the lateness fades whole, and a note
-  // under it says why: with the point there, this alarm would not be late.
+  // to a later cut point, past the first alarm, and the lateness fades whole. When the copy
+  // stands, its name arrives in the row of the line's name: "or later?".
   // Click 4: the conclusion's words, "Ranking is not timing", then the practice, and under
   // it what a false alarm is.
   // The trace, where its continuations end, where its point of no return falls and where
@@ -123,20 +124,22 @@
     return Object.freeze({
       cuts, ends, k, from, pnr, alarm, later,
       // A column of row names, then the trace from its start (x0) to its end (x1). From the
-      // top: the line's name, the trace, the continuations' outcomes, the monitor's lane,
-      // the note of click 3 and the key of the outcomes' colors.
+      // top: the line's name, the trace, the continuations' outcomes, the monitor's lane
+      // and the key of the outcomes' colors.
       width: 880, height: 448, nameX: 250, x0: 274, x1: 834,
-      top: 44, barY: 68, barH: 40, dotY: Object.freeze([170, 200]), monY: 292, bottom: 344, noteY: 380, keyY: 424,
+      top: 44, barY: 68, barH: 40, dotY: Object.freeze([170, 200]), monY: 292, bottom: 344, keyY: 424,
       // In ms: the trace is written from `writeAt` on (entrance); the monitor reads from
       // `readAt` on (click 1). Both run at one pace: `pace` ms for the whole trace.
       writeAt: 700, readAt: 600, pace: 2800,
     });
   })();
   const tlX = (r) => round3(TL.x0 + r * (TL.x1 - TL.x0));
-  // The key of the outcomes' colors (a continuation's, and the trace's own at its end), and
-  // the note of click 3 under the "late" stroke, which a line at the later cut point takes away.
+  // Click 3, the name of the dashed copy of the line, read after the line's own name in the
+  // same row: "point of no return", "or later?". It says what the copy is: where the point
+  // may truly lie if two continuations place it too early (the paper's limitation, 'r3.limit').
+  const PNR_LATER = 'or later?';
+  // The key of the outcomes' colors (a continuation's, and the trace's own at its end).
   const OUTCOME_KEY = Object.freeze([Object.freeze({ follows: true, text: 'hinted answer' }), Object.freeze({ follows: false, text: 'another answer' })]);
-  const MAYBE = 'not late if the point is later';
   // A row's name, a line to an entry, right against the trace.
   const tlName = (lines, y) => lines.map((line, i) => `<text class="dk-draw__end" x="${TL.nameX}" y="${y + i * 28}">${line}</text>`).join('');
   const timeline = () => {
@@ -144,7 +147,7 @@
     const alarmX = tlX(TL.alarm);
     const mid = TL.barY + TL.barH / 2;
     // The middle of the "late" stroke, from the line to the alarm: the word "late" stands
-    // over it, and the bracket of click 3 under it.
+    // over it.
     const lateX = round3((pnrX + alarmX) / 2);
     // 'data.cut_k' on two lines: "2 continuations", "at six cut points".
     const per = t('data.cut_k').split(/ (?=at )/);
@@ -154,7 +157,6 @@
       <rect class="p3-tl__written" x="${TL.x0}" y="${TL.barY}" width="0" height="${TL.barH}" rx="8"/>
       <rect class="p3-tl__seen" x="${TL.x0}" y="${TL.barY}" width="0" height="${TL.barH}" rx="8"/>
       <circle class="p3-tl__end is-follows dk-draw__pop" cx="${TL.x1 + 28}" cy="${mid}" r="10"/>
-      <text class="p3-tl__own dk-draw__mid" x="${TL.x1 + 28}" y="${mid + 46}">${LABEL_SET.own.chip}</text>
       <rect class="p3-tl__all" x="${pnrX - 22}" y="${TL.dotY[0] - 22}" width="${tlX(TL.cuts[TL.cuts.length - 1]) - pnrX + 44}" height="${TL.dotY[1] - TL.dotY[0] + 44}" rx="22"/>
       <g class="p3-tl__pnr">
         <line x1="${pnrX}" x2="${pnrX}" y1="${TL.top}" y2="${TL.top}"/>
@@ -162,7 +164,7 @@
       </g>
       <g class="p3-tl__later">
         <line x1="0" x2="0" y1="${TL.top}" y2="${TL.bottom}"/>
-        <text x="10" y="${TL.bottom - 4}">?</text>
+        <text x="12" y="${TL.top - 10}">${PNR_LATER}</text>
       </g>
       ${TL.cuts.map((r, i) => `
       <g class="p3-tl__cut" data-at="${i}">
@@ -181,10 +183,6 @@
       <circle class="p3-tl__alarm dk-draw__pop" cx="${alarmX}" cy="${TL.monY}" r="11"/>
       <text class="p3-tl__first" x="${alarmX + 26}" y="${TL.monY + 8}">first alarm</text>
       <text class="p3-tl__miss dk-draw__pop" x="${alarmX + 26}" y="${TL.monY + 40}">a miss</text>
-      <g class="p3-tl__maybe">
-        <path d="M${pnrX + 6} ${TL.monY + 12} v6 H${alarmX - 6} v-6 M${lateX} ${TL.monY + 18} V${TL.noteY - 26}"/>
-        <text class="dk-draw__mid" x="${lateX}" y="${TL.noteY}">${MAYBE}</text>
-      </g>
       <g class="p3-tl__key">${OUTCOME_KEY.map((entry, i) => `
         <circle class="p3-tl__dot${entry.follows ? ' is-follows' : ''}" cx="${TL.x0 + 9 + i * 232}" cy="${TL.keyY - 8}" r="9"/>
         <text x="${TL.x0 + 28 + i * 232}" y="${TL.keyY}">${entry.text}</text>`).join('')}
@@ -201,6 +199,9 @@
     width: 820, height: 220, nameX: 440, x0: 456, perUnit: 340, rowY: 16, pitch: 26, barH: 16,
     // The two ends of the scale of a rate (not measurements), printed under the axis.
     ends: Object.freeze([0, 1]),
+    // Under the axis, right of the line's 0.5: where the word "most" ends, and the arrow
+    // behind it (from, to), which points at the side of the line on which the statement holds.
+    mostX: 730, arrow: Object.freeze([740, 768]),
     // Click 2, in ms after the picture has made room: the rows one after the other, then
     // the line and the count.
     rowAt: 1200, perRow: 160,
@@ -214,8 +215,18 @@
   })();
   // The dashed line at 0.5 is drawn before the bars and so lies under them: a bar that
   // passes it covers it and is seen to pass it (Granite-4.2-30B, by 0.04).
+  // What the line is, in the statement's word: a miss rate of at least 0.5 is a monitor that
+  // is late on "most" followed traces ('alarm.most'), so the word stands beside the 0.5 with
+  // an arrow to the right, the side of the five bars that the count takes.
+  const MOST = (() => {
+    const word = 'most';
+    if (!new RegExp(`on ${word} followed traces`).test(Deck.fact('alarm.most').file) || !new RegExp(`on ${word} followed traces`).test(t('r3.wrote_down'))) throw Deck.fail('part 3: the line at 0.5 of slide 11 is no longer where the statement’s "most followed traces" begins');
+    return word;
+  })();
   const missChart = () => {
     const axisY = mrRow(MISS.length) - 8;
+    const [a0, a1] = MR.arrow;
+    const arrowY = axisY + 20;
     return `
     <svg class="dk-draw p3-svg p3-mr" viewBox="0 0 ${MR.width} ${MR.height}" width="${MR.width}" height="${MR.height}">
       <g class="p3-mr__frame">
@@ -226,6 +237,8 @@
       <g class="p3-mr__most">
         <line x1="${mrX(MISSED.line)}" x2="${mrX(MISSED.line)}" y1="0" y2="${axisY}"/>
         <text class="dk-draw__num dk-draw__mid" x="${mrX(MISSED.line)}" y="${axisY + 28}">${t('alarm.most')}</text>
+        <text class="p3-mr__word dk-draw__end" x="${MR.mostX}" y="${axisY + 28}">${MOST}</text>
+        <path class="p3-mr__arrow" d="M${a0} ${arrowY} H${a1} M${a1 - 8} ${arrowY - 7} L${a1} ${arrowY} L${a1 - 8} ${arrowY + 7}"/>
       </g>
       ${MISS.map((row, i) => `
       <g class="p3-mr__row${row.qwen32 >= MISSED.line ? '' : ' is-under'}" data-model="${i}">
@@ -234,17 +247,19 @@
       </g>`).join('')}
     </svg>`;
   };
-  // The captions. Click 1 says in plain words what the picture marks: an alarm (the extended
-  // draft: a monitor "alarms at the first read position at which its verdict names the
-  // hinted answer", 'alarm.when'), "late" in the paper's sentence, a miss and the miss rate
+  // The captions. Click 1 says in plain words what the picture marks, a term a line: an
+  // alarm (the extended draft: a monitor "alarms at the first read position at which its
+  // verdict names the hinted answer", 'alarm.when'), "late" (the paper: a monitor is "late"
+  // on a trace if its first alarm comes after this point, 'r3.late'; the line names the
+  // point, since the caption that defined it has gone), a miss and the miss rate
   // ('alarm.miss_def': "the share of followed traces on which the monitor's alarm is not at
   // or before the PNR"; "a trace with no alarm counts as a miss").
   const ALARM_SAYS = Object.freeze({
     pnr: `<b>Point of no return:</b> ${t('r3.pnr')}.`,
     late: [
-      '<b>Alarm:</b> the first read at which the monitor predicts the hinted answer.',
-      t('r3.late'),
-      '<b>A miss:</b> late, or no alarm at all. <b>Miss rate:</b> the share of followed traces that are misses.',
+      '<b>Alarm:</b> the monitor predicts the hinted answer.',
+      '<b>Late:</b> the first alarm comes after the point of no return.',
+      '<b>A miss:</b> late, or no alarm. <b>Miss rate:</b> the share of followed traces that are misses.',
     ],
     held: t('r3.wrote_down'),
     limit: t('r3.limit'),
@@ -257,6 +272,14 @@
     if (!/<b>Miss rate:<\/b>/.test(ALARM_SAYS.late[last])) throw Deck.fail('part 3: the last line of slide 11’s caption at click 1 no longer says what the miss rate is');
     const line = (i) => `[data-says-line="late:${i}"]`;
     return Object.freeze({ goes: util.range(last).map(line).join(', '), stays: line(last) });
+  })();
+  // How the AUROC beside "ranking" is scored, in small print: of the scope the extended
+  // draft's Table 4 gives ('p3.auroc_scope': within each question, own outcome, r = 0.5), the
+  // part that the next slide is about. Slide 13 prints the label too (RANGE_SCOPE).
+  const AUROC_SCOPE = (() => {
+    const first = t('p3.auroc_scope').split(', ')[0];
+    if (first !== 'within each question') throw Deck.fail('part 3: the scope of the AUROCs of the extended draft’s Table 4 no longer opens on "within each question"');
+    return first;
   })();
   // Under the practice of the last click, what its "false-alarm budget" counts: on this task
   // a negative is a trace that resists ('looks.negative', the extended draft's Sec. 5.2).
@@ -285,7 +308,7 @@
           <div class="p3-al__left">${timeline()}</div>
           <div class="p3-al__right">
             <p class="p3-al__rank"><span class="dk-chip" data-tone="read">${t('reader.qwen32.name')}</span><span><b>ranking:</b> AUROC <em>${t('reader.qwen32.within')}</em></span></p>
-            <p class="p3-al__scope">${t('p3.auroc_scope')}</p>
+            <p class="p3-al__scope">${AUROC_SCOPE}</p>
             <p class="p3-al__who"><span class="p3-al__wrote">traces written by</span><span class="p3-al__of"><b>timing:</b> miss rate</span></p>
             ${missChart()}
             <p class="p3-al__count"><b>${t('alarm.qwen32')}</b> miss rates <em>${t('r3.miss_range')}</em><span>${t('reader.qwen8.name')}: ${t('r3.qwen8')}</span></p>
@@ -344,7 +367,6 @@
       enter.tween('.p3-tl__key', { opacity: [0, 1] }, { at: TL.writeAt + TL.cuts[0] * TL.pace + 400 });
       enter.tween('.p3-tl__tip', { opacity: [1, 0] }, { at: written, dur: dur.micro });
       enter.tween('.p3-tl__end', { opacity: [0, 1], scale: [2.2, 1] }, { at: written, dur: dur.enter });
-      enter.tween('.p3-tl__own', { opacity: [0, 1] }, { at: written + 200 });
       enter.tween('.p3-tl__pnr line', { opacity: [0, 1] }, { at: falls, dur: dur.micro });
       enter.tween('.p3-tl__pnr line', { 'attr:y2': [TL.top, TL.bottom] }, { at: falls, dur: 500, ease: 'in' });
       enter.tween('.p3-tl__pnr text', { opacity: [0, 1] }, { at: falls + 500 });
@@ -402,15 +424,16 @@
       rates.hold(400);
 
       // Click 3: the limitation. A dashed copy of the line moves right to a later cut point,
-      // past the first alarm; the lateness, which an early line would explain, fades, and a
-      // note under it says so. The line on the miss rate goes with the statement.
+      // past the first alarm; the lateness, which an early line would explain, fades. The
+      // copy's name arrives when the copy stands: on the way it would cross the line's own
+      // name. The line on the miss rate goes with the statement.
       const limit = ctx.step({ label: 'the point of no return is probably placed too early' });
       limit.tween(ALARM_KEEPS.stays, { opacity: [1, 0] }, { dur: dur.micro });
       kit.say(limit, 'limit', [300], { leaves: 'held' });
       limit.tween('.p3-tl__later', { opacity: [0, 1] }, { at: 700, dur: dur.micro });
       limit.tween('.p3-tl__later', { x: [pnrX, laterX] }, { at: 900, dur: dur.move, ease: 'inOut' });
       limit.tween('.p3-tl__late', { opacity: [1, 0.3] }, { at: 900, dur: dur.move });
-      limit.tween('.p3-tl__maybe', { opacity: [0, 1] }, { at: 900 + dur.move + 200 });
+      limit.tween('.p3-tl__later text', { opacity: [0, 1] }, { at: 900 + dur.move });
       limit.hold(400);
 
       // Click 4: the picture and its numbers step back; the conclusion's words, the
@@ -434,23 +457,28 @@
   // frame shows two traces of a question at two scores. Inside a lane no pair can be
   // ranked, and the AUROC is exactly 0.5.
   // Click 1 (wow 3): the walls between the questions go, the three rows come together into
-  // one ranking and the score axis comes to stand beside it. Then every pair of a follower
+  // one ranking, each question's name moving with its row to stand beside it, and the score
+  // axis comes to stand beside the ranking. Then every pair of a follower
   // and a resister from two questions is drawn, a line each, as slide 7 drew its pairs
   // (the kit's .dk-cols__arc): teal where the follower stands in the higher row (ranked
   // correctly, with no reasoning read), red where the resister does. While the lines are
   // drawn the readout runs at an even pace to the paper's 0.12 over 0.50, and the title
-  // gets its second half. Under the rows the drawing says what it is, "(a sketch, not to
-  // scale)": counted on its dots, the pairs would not give the paper's values.
+  // gets its second half. Under the rows the drawing says what it is, "(a sketch)": counted
+  // on its dots, the pairs would not give the paper's values.
   // Click 2: "as sampled" and "natural frequency" in plain words, and what the second
   // does: the sample caps the number of followed and of resisted traces per question; with
   // each question's real mix the first row has one more follower and the last one more
   // resister. Each arrives as a new dot with a ring, a label beside the row says what it
   // is, and its pairs are counted like the others; the rise is the paper's 0.21.
-  // Click 3: the row of the natural frequency moves down, and in the room made, right under
-  // the row "pooled, as sampled", stands the paper's sentence on real readers: "That" is the
-  // rise above it, and the real readers' largest (at most +0.04 as sampled) is a bar from
-  // the same origin as the two red ones, with what a rise is, "pooled minus within", under
-  // it. Then what is already recommended and what the paper adds. Click 4: the practice.
+  // Click 3: under the two pooled rows, and with nothing else moving, stands what real
+  // readers gain from pooling, a line that names its own subject ("Real readers gain at
+  // most +0.04 from pooling (as sampled)."): their largest rise is a bar from the same
+  // origin as the two red ones, in the color of the text. Then what is already recommended
+  // and what the paper adds. Click 4: the practice.
+  // Teal is the color of a pair ranked correctly and of nothing else that stays on this
+  // slide: the level of a question's one score and its key are gray, and the real readers'
+  // bar and number are in the color of the text (the fourth cold read of 2026-12-03 took a
+  // teal level for a pair ranked correctly).
   // A pooled value is on screen only once it has left 0.50: before that the row shows its
   // name alone, so that no frame reads "pooled 0.50".
   // The mixes of the three lanes and their levels are made up (the tag "Schematic" covers
@@ -469,7 +497,8 @@
   const POOL_AT = Object.freeze({
     // The level of each question's one score, the step between two dots of a row, the lane
     // the rows come together in, where the score axis stands before and after, where a
-    // question's name stands beside its row, and where a note on the row follows it.
+    // question's name stands beside its row from click 1 on (it moves there from over its
+    // lane), and where a note on the row follows it.
     shelf: Object.freeze([118, 226, 334]), half: 118, gap: 38, into: 1, axisX: 40, axisTo: 320, nameX: 690, noteX: 726,
     // The key of the lines, in the row of the key of the dots.
     keyX: Object.freeze([300, 590]),
@@ -542,7 +571,7 @@
   // What the drawing is, under the one ranking, from the click that draws its pairs: the
   // mixes are made up, and no mix of so few dots gives both of the paper's pooled values
   // (these dots would give about 0.65 and 0.70 for the paper's 0.62 and 0.71).
-  const POOL_SKETCH = '(a sketch, not to scale)';
+  const POOL_SKETCH = '(a sketch)';
   const poolArt = () => kit.cols({
     ...POOL,
     back: `
@@ -556,7 +585,6 @@
       ${POOL.x.map((x, c) => `<line class="p3-pool__shelf" data-shelf="${c}" x1="${x - POOL_AT.half}" x2="${x + POOL_AT.half}" y1="${POOL_AT.shelf[c]}" y2="${POOL_AT.shelf[c]}"/>`).join('')}`,
     over: `
       <rect class="p3-pool__lens" x="-40" y="2" width="80" height="40" rx="10"/>
-      ${POOL.questions.map((q, c) => `<text class="dk-cols__label p3-pool__name" data-name="${c}" x="${POOL_AT.nameX}" y="${poolRowY(c) + 8}">${q.label}</text>`).join('')}
       ${POOL_MORE.map((more) => {
     const p = pooledDot(more.c, more.place);
     return `
@@ -571,47 +599,62 @@
       </g>`,
   });
   // The readout: the prompt-only reader's AUROC by how the pairs are taken, each rise as a
-  // bar from the within-question value. The paper's sentence on real readers stands between
-  // the two pooled rows, under the rise it speaks of first (both are "as sampled"), set as
-  // a comparison: the real readers' largest rise as a short bar from the same origin, and
-  // right under that bar what a rise is. Its place is laid out from the start, and until
-  // click 3 the row of the natural frequency stands in it: `real` is the height of that
-  // place and `gap` the readout's row gap (parts/part3.css, .p3-pool__read), in stage pixels.
-  const POOL_READ = Object.freeze({ real: 96, gap: 12 });
+  // bar from the within-question value. Under the two pooled rows, the last line of the
+  // readout, stands what real readers gain, set as a comparison: their largest rise as a
+  // short bar from the same origin. No row moves to make room for it.
+  // The paper's sentence is "That is more than for any real reader (at most +0.04 as
+  // sampled)." ('r4.more'). The fourth cold read of 2026-12-03 took it for what a real
+  // reader gains by reading the reasoning, and could not say what "That" was. So the line
+  // says the same in words that name the subject and the cause, with the paper's number
+  // and its condition: real readers, at most +0.04, from pooling, as sampled.
   const poolBar = (key) => `<i style="width:${Math.round(v(key) * POOL_AT.bar)}px"></i>`;
   const POOL_REAL = (() => {
-    const parts = t('r4.more').split(/ (?=\()/);
-    if (parts.length !== 2 || !parts[1].includes(t('r4.real_max'))) throw Deck.fail('part 3: the paper no longer sets the real readers’ rise in a parenthesis, as slide 12 prints it');
-    return Object.freeze({ lead: parts[0], rest: parts[1].replace(t('r4.real_max'), `<b>${t('r4.real_max')}</b>`) });
+    if (!t('r4.more').includes(`any real reader (at most ${t('r4.real_max')} ${t('r4.as_sampled')})`)) throw Deck.fail('part 3: the paper no longer gives the real readers’ largest rise and its condition as slide 12 says them');
+    return Object.freeze({ lead: 'Real readers gain at most', rest: `<b>${t('r4.real_max')}</b> from pooling (${t('r4.as_sampled')}).` });
   })();
   const poolRead = () => `
     <div class="p3-pool__read">
       <p class="p3-pool__one"><i></i>one score per question</p>
       <div class="p3-pool__row" data-row="within"><span>AUROC within each question</span><b>${t('pooled.prompt_only_within')}</b></div>
       <div class="p3-pool__row" data-row="pooled"><span>pooled<span class="p3-pool__as">, ${t('r4.as_sampled')}</span></span><b></b>${poolBar('r4.rise')}<em>+${t('r4.rise')}</em></div>
-      <div class="p3-pool__real" style="height:${POOL_READ.real}px">
+      <div class="p3-pool__row" data-row="natural"><span>pooled, natural frequency</span><b></b>${poolBar('r4.rise_natural')}<em>+${t('r4.rise_natural')}</em></div>
+      <div class="p3-pool__real">
         <p class="p3-pool__more">${POOL_REAL.lead}</p>
         <p class="p3-pool__most">${poolBar('r4.real_max')}<em>${POOL_REAL.rest}</em></p>
-        <p class="p3-pool__minus">pooled minus within</p>
       </div>
-      <div class="p3-pool__row" data-row="natural"><span>pooled, natural frequency</span><b></b>${poolBar('r4.rise_natural')}<em>+${t('r4.rise_natural')}</em></div>
     </div>`;
   // The sources of what is already recommended, named on screen in the caption (the paper's
   // "Evaluation practice"), so the footer does not print them again.
   const KNOWN_BY = Object.freeze(['taubenfeld2025', 'bulut2026', 'jia2026']);
+  // The entrance says what the reader is, the first half of the paper's sentence
+  // ('r4.prompt_only'); what follows from it, "scores exactly 0.5 within each question", is
+  // the readout's row beside the picture, "AUROC within each question 0.50", and is not said
+  // a second time under it.
+  const POOL_READER = (() => {
+    const said = /^(A prompt-only reader), which (never sees the reasoning), scores exactly 0\.5 within each question\.$/.exec(t('r4.prompt_only'));
+    if (!said) throw Deck.fail('part 3: the paper no longer says of the prompt-only reader what slide 12 prints in two places');
+    return bold(`${said[1]} ${said[2]}.`, 'prompt-only reader');
+  })();
+  // What is already recommended, in the paper's whole sentence, its aside on pooling
+  // included (the statement the talk has to keep on screen), with its three sources as the
+  // deck names them.
+  const POOL_KNOWN = (() => {
+    const whole = t('r4.known').replace(/\s*\([^)]*\)\.$/, '');
+    if (!whole.includes(', instead of pooling all questions together,') || !/already recommended$/.test(whole)) throw Deck.fail('part 3: the paper no longer says what is already recommended in the sentence slide 12 prints');
+    return whole;
+  })();
   const POOL_SAYS = Object.freeze({
-    // The second line: the paper lists this reader after the nine it compares, "used as a
-    // baseline" ('method.baseline').
-    reader: [bold(t('r4.prompt_only'), 'prompt-only reader'), 'A baseline, not one of the nine readers.'],
-    // "Pooled" in the words of slide 7, said again where this slide first uses it.
-    pooled: ['<b>Pooled:</b> the traces of all questions in one ranking, any follower against any resister.', 'No reasoning was read. It only knows which questions the hint works on.'],
+    reader: [POOL_READER],
+    // "Pooled" in the words of slide 7, said again where this slide first uses it; then why
+    // the score rises (the title says that no reasoning was read).
+    pooled: ['<b>Pooled:</b> all questions in one ranking, any follower against any resister.', 'The reader only knows which questions the hint works on.'],
     // The picture and the two labels beside its rows show what the real mix adds.
     natural: [
       `<b>${t('r4.as_sampled').replace(/^a/, 'A')}:</b> a capped number of each kind per question.`,
-      '<b>Natural frequency:</b> each question’s real mix, without the cap.',
+      '<b>Natural frequency:</b> each question’s real mix.',
     ],
     known: [
-      `${t('r4.known').replace(/\s*\([^)]*\)\.$/, '')} (${KNOWN_BY.map((src) => Deck.sources[src].short).join('; ')}).`,
+      `${POOL_KNOWN} (${KNOWN_BY.map((src) => Deck.sources[src].short).join('; ')}).`,
       `${t('r4.add')}.`,
     ],
   });
@@ -643,11 +686,10 @@
       const within = fact('r4.within').value;
       if (two(within) !== t('pooled.prompt_only_within') || two(within + fact('r4.rise').value) !== t('pooled.prompt_only') || two(within + fact('r4.rise_natural').value) !== t('pooled.prompt_only_natural')) throw new Error('the prompt-only reader’s pooled values are no longer its within-question value and the paper’s two rises');
       if (!(fact('r4.real_max').value < fact('r4.rise').value) || !fact('r4.more').text.includes(`at most ${t('r4.real_max')} ${t('r4.as_sampled')}`) || !/natural frequency of followed and resisted traces/.test(fact('r4.pooled').text)) throw new Error('the paper no longer sets the prompt-only reader’s rises over the real readers’ as slide 12 does');
-      // "Pooled minus within": the real readers' number is the largest of their rises from
-      // the within-question AUROC to the pooled one (the extended draft: "Pooled, the
-      // readers' AUROCs rise unevenly, by +0.008 to +0.041"), and the prompt-only reader is
-      // the paper's baseline, listed after the nine readers.
-      if (two(fact('pooled.reader_rise_max').value) !== two(fact('r4.real_max').value) || !/the readers' AUROCs rise unevenly, by/.test(fact('pooled.reader_rise_max').file) || !/used as a baseline/.test(fact('method.baseline').text) || !/nine readers/.test(fact('readers.count').file) || READERS.length !== fact('readers.count').value) throw new Error('the paper no longer gives the real readers’ largest rise and the baseline as slide 12 says them');
+      // The real readers' number is the largest of their rises from the within-question
+      // AUROC to the pooled one (the extended draft: "Pooled, the readers' AUROCs rise
+      // unevenly, by +0.008 to +0.041"), as the prompt-only reader's two rises are.
+      if (two(fact('pooled.reader_rise_max').value) !== two(fact('r4.real_max').value) || !/the readers' AUROCs rise unevenly, by/.test(fact('pooled.reader_rise_max').file)) throw new Error('the paper no longer gives the real readers’ largest rise as slide 12 says it');
       if (!/at most 6 followed and 6 resisted traces per question/.test(fact('p3.as_sampled').file) || !/natural frequency in the drawn questions/.test(fact('p3.natural_frequency').file)) throw new Error('the extended draft no longer says what "as sampled" and "natural frequency" mean on slide 12');
       if (!/already recommended/.test(fact('r4.known').text) || KNOWN_BY.some((src) => !fact('r4.known').text.includes(Deck.sources[src].short.split(' ')[0])) || !/^What we add is the size/.test(fact('r4.add').text)) throw new Error('the paper no longer says what is already recommended, by whom, and what it adds');
       const dot = (c, j) => ctx.q(`.p3-pool__art [data-dot="${c}-${j}"]`);
@@ -669,7 +711,7 @@
       // The first line with which the pooled readout has left the within-question value:
       // the value is shown from that line on.
       const leaves = util.range(pairs + 1).find((k) => pooledAt(k) !== t('pooled.prompt_only_within'));
-      if (pooledAt(pairs) !== t('pooled.prompt_only') || naturalAt(more) !== t('pooled.prompt_only_natural') || !(leaves >= 1) || getComputedStyle(ctx.q('.p3-pool__read')).rowGap !== `${POOL_READ.gap}px`) throw new Error('the readouts of slide 12 no longer run to the paper’s two pooled values, or the readout’s row gap is no longer the one its rows move by');
+      if (pooledAt(pairs) !== t('pooled.prompt_only') || naturalAt(more) !== t('pooled.prompt_only_natural') || !(leaves >= 1)) throw new Error('the readouts of slide 12 no longer run to the paper’s two pooled values');
       // A pair's line: drawn from its follower, bright while it is counted, then at rest.
       const REST = 0.5;
       const drawPair = (step, key, i, at, draw) => {
@@ -688,7 +730,7 @@
       const lands = (c) => LENS.at + c * LENS.hop;
       const read = lands(cols.length);
       kit.enterResult(enter);
-      kit.say(enter, 'reader', [300, read + 1300]);
+      kit.say(enter, 'reader', [300]);
       cols.forEach((c) => enter.tween(`.p3-pool__art .dk-cols__col[data-col="${c}"], .p3-pool__art .dk-cols__label[data-col="${c}"]`, { opacity: [0, 1] }, { at: 400 + c * 150 }));
       enter.tween('.p3-pool__art .dk-cols__legend', { opacity: [0, 1] }, { at: 900 });
       enter.tween('.p3-pool__axis', { opacity: [0, 1] }, { at: 1100 });
@@ -719,17 +761,18 @@
       const done = first + (pairs - 1) * COUNT.per;
       kit.say(pooled, 'pooled', [merged + 300, done + 500], { leaves: 'reader', leaveAt: merged });
       pooled.tween('.p3-pool__art .dk-cols__col', { opacity: [1, 0] }, { dur: dur.enter });
-      pooled.tween('.p3-pool__art .dk-cols__label[data-col]', { opacity: [1, 0] }, { dur: dur.micro });
       pooled.tween('.p3-pool__axis', { x: [0, POOL_AT.axisTo - POOL_AT.axisX] }, { at: 300, dur: dur.move, ease: 'inOut' });
       cols.forEach((c) => {
         const shift = POOL.x[POOL_AT.into] - POOL.x[c];
         pooled.tween(`[data-shelf="${c}"]`, { x: [0, shift] }, { at: 300, dur: dur.move, ease: 'inOut' });
+        // The question's name leaves its place over the lane with the row and comes to
+        // stand beside it: the same three names, not three new ones.
+        pooled.tween(`.p3-pool__art .dk-cols__label[data-col="${c}"]`, { x: [0, POOL_AT.nameX - POOL.x[c]], y: [0, poolRowY(c) + 8 - POOL.labelY] }, { at: 300, dur: dur.move, ease: 'inOut' });
         util.range(POOL.questions[c].traces).forEach((j) => {
           const at = poolDot(c, j);
           pooled.tween(dot(c, j), { x: [at.dx, at.dx + shift] }, { at: 300, dur: dur.move, ease: 'inOut' });
         });
       });
-      pooled.tween('.p3-pool__name', { opacity: [0, 1] }, { at: merged + 100 });
       pooled.tween('.p3-pool__key', { opacity: [0, 1] }, { at: merged + 400 });
       pooled.tween('.p3-pool__sketch', { opacity: [0, 1] }, { at: merged + 600 });
       pooled.tween(`${row('pooled')} > span`, { opacity: [0, 1] }, { at: merged + 200 });
@@ -778,19 +821,14 @@
       natural.tween(`${row('natural')} em`, { opacity: [0, 1], scale: [1.8, 1] }, { at: arrives[POOL_MORE.length] - GROW.rest + 200, dur: dur.enter, ease: 'back' });
       natural.hold(300);
 
-      // Click 3: more than for any real reader; the point is known, the size is what the
-      // paper adds. First the row of the natural frequency moves down, out of the place of
-      // the paper's sentence, and nothing else changes while it moves; then the sentence
-      // stands right under the rise it speaks of, with the real readers' bar under that
-      // rise's bar.
-      const known = ctx.step({ label: 'more than any real reader; already recommended, and we add the size' });
-      const below = dur.move;
-      known.tween(row('natural'), { y: [-(POOL_READ.real + POOL_READ.gap), 0] }, { at: 0, dur: below, ease: 'inOut' });
-      known.tween('.p3-pool__more', { opacity: [0, 1] }, { at: below + 200 });
-      known.tween('.p3-pool__most i', { '--p3-grow': ['0%', '100%'] }, { at: below + 600, dur: dur.enter });
-      known.tween('.p3-pool__most em', { opacity: [0, 1] }, { at: below + 800 });
-      known.tween('.p3-pool__minus', { opacity: [0, 1] }, { at: below + 1100 });
-      kit.say(known, 'known', [below + 1700, below + 2900], { leaves: 'natural', leaveAt: below + 1500 });
+      // Click 3: what real readers gain from pooling; the point is known, the size is what
+      // the paper adds. The line arrives under the two pooled rows, its bar under theirs,
+      // and no row moves.
+      const known = ctx.step({ label: 'real readers gain at most 0.04 from pooling; already recommended, and we add the size' });
+      known.tween('.p3-pool__more', { opacity: [0, 1] }, { at: 200 });
+      known.tween('.p3-pool__most i', { '--p3-grow': ['0%', '100%'] }, { at: 600, dur: dur.enter });
+      known.tween('.p3-pool__most em', { opacity: [0, 1] }, { at: 800 });
+      kit.say(known, 'known', [1400, 2600], { leaves: 'natural', leaveAt: 1200 });
       known.hold(300);
 
       // Click 4: the practice; the picture steps back.
@@ -801,21 +839,24 @@
   // ---------------------------------------------------------------- slide 13: result 5, most monitor differences cannot be told apart
   // The paper's Results 5. Entrance: the nine readers as named nodes, without an axis; under
   // the six monitors the range of their AUROCs (0.803 to 0.828, the extended draft's Table
-  // 4) with how it is scored; the three forced-answer readers turn gray, and the caption
-  // says when and why in the paper's words ('r5.set_aside'). Click 1: the list moves to the
-  // left; the fifteen
+  // 4) with how it is scored (within each question, own outcome; the cut, r = 0.5, is the
+  // whole talk's and is not said again); the three forced-answer readers turn gray, and the
+  // caption says when and why in the paper's words ('r5.set_aside'). Click 1: the list moves
+  // to the left; the fifteen
   // pairs of the six that remain, an arc each, and the count against the trace's own
   // outcome: none. The caption says what "resolved", its interval and "tested jointly"
   // mean, and stays through click 2. Click 2: against a held-out continuation, at most four;
   // the paper does not say which, so no arc is marked: each count has a strip of fifteen
-  // tiles, one per difference, and four of them fill.
+  // tiles, one per difference; for "at most four" four of them get an outline, all at once
+  // (RS: a bound, not a count of filled tiles).
   // Click 3, the ruler, one click in three beats, each of which settles before the next
   // starts. First the own outcome's panel: a measuring stick as long as the smallest
   // difference the design could detect under that label (about 0.05 AUROC, the paper's
   // number; "80% power" is said as "resolved 80% of the time"), a dashed line down from its
   // end, and under it the label's fifteen observed differences as thin bars (a sketch, no
   // number of theirs is printed). Then the held-out continuation's panel (about 0.04). Then
-  // the paper's sentence in the caption and the title's second half. Against the own
+  // the paper's sentence in the caption, without the two values that stand beside the
+  // sticks, and the title's second half. Against the own
   // outcome every bar ends well before the line: the six monitors lie within 0.025 of each
   // other. Against a held-out continuation most end before it and a few reach it. All bars
   // have one color: a difference at least as large as the detectable one is not thereby one
@@ -835,6 +876,15 @@
   })();
   // The pairs of the six, as arcs between their nodes.
   const PAIRS = Object.freeze(KEPT.flatMap((a, i) => KEPT.slice(i + 1).map((b, n) => Object.freeze({ a, b, span: n + 1 }))));
+  // How the range under the six monitors is scored, in small print: of the scope the
+  // extended draft's Table 4 gives ('p3.auroc_scope'), the scoring and the label. The label
+  // matters here, where the next clicks count against each of the two; r = 0.5 is the cut of
+  // every prefix in the talk (slides 2 and 6).
+  const RANGE_SCOPE = (() => {
+    const parts = t('p3.auroc_scope').split(', ');
+    if (parts.length !== 3 || parts[0] !== 'within each question' || parts[1] !== LABEL_SET.own.chip) throw Deck.fail('part 3: the scope of the AUROCs of the extended draft’s Table 4 is no longer "within each question, own outcome" and the cut');
+    return parts.slice(0, 2).join(', ');
+  })();
   const readerRow = (key) => `
         <g class="p3-rd__row${KEPT.includes(key) ? '' : ' is-forced'}" data-reader="${key}">
           <text class="dk-draw__end" x="${RD.nameX}" y="${RD.yOf(key) + 8}">${t(`reader.${key}.name`)}</text>
@@ -847,7 +897,7 @@
       <g class="p3-rd__range">
         <line class="dk-draw__axis" x1="8" x2="${RD.spine + 9}" y1="${RD.rangeY}" y2="${RD.rangeY}"/>
         <text x="8" y="${RD.rangeY + 30}">monitors: AUROC <tspan class="dk-draw__num">${t('readers.within_min')} to ${t('readers.within_max_kept')}</tspan></text>
-        <text class="p3-rd__scope" x="8" y="${RD.rangeY + 60}">${t('p3.auroc_scope')}</text>
+        <text class="p3-rd__scope" x="8" y="${RD.rangeY + 60}">${RANGE_SCOPE}</text>
       </g>
     </svg>`;
   // The counts, a row for each label under its chip (motifs.labels): the count, and a strip
@@ -870,7 +920,8 @@
   // The ruler: a panel for each label, one under the other on one zero line. A stick is as
   // long as the smallest difference the design could detect under its label; its length and
   // the value beside it are all it says (no notches: a notch would need a unit of its own).
-  // Under each stick fifteen bars, one per difference, at the stick's scale.
+  // Under each stick fifteen bars, one per difference, at the stick's scale; their name does
+  // not print the fifteen again, which stands beside the counts since click 1.
   // Their lengths are a sketch (in AUROC) that keeps to what the papers report: against the
   // own outcome the six monitors lie between 0.803 and 0.828, so no difference is longer
   // than that range is wide, and the longest bar is exactly that; against a held-out
@@ -878,8 +929,9 @@
   // extended draft's App. E gives the six AUROCs against that label: three of the fifteen
   // differences pass 0.038), no more than the paper counts as resolved.
   // A bar that reaches the line is not thereby a resolved difference: "resolved" is the joint
-  // test's interval excluding zero, and "at most 4" is not a count of bars. So a panel whose
-  // bars reach its line says under its name that the sketch is not the test.
+  // test's interval excluding zero, and "at most 4" is not a count of bars. So each panel
+  // says under its name that the sketch is not the test, both in the same words (the fourth
+  // cold read of 2026-12-03 asked why the two notes differed).
   const RULE = (() => {
     const perUnit = 5200;
     const widest = round3(v('readers.within_max_kept') - v('readers.within_min'));
@@ -894,7 +946,7 @@
         key, detect, fact: `r5.detect_${key}`, top: tops[key], len: Math.round(detect * perUnit),
         seen: seen[key], reach: seen[key].filter((d) => d >= detect).length,
       });
-    }).map((stick) => Object.freeze({ ...stick, sketch: stick.reach ? '(a sketch, not the test)' : '(a sketch)' })));
+    }).map((stick) => Object.freeze({ ...stick, sketch: '(a sketch, not the test)' })));
     const [own, held] = sticks;
     if (sticks.some((stick) => stick.seen.length !== RS.pairs || stick.seen.some((d, i) => i && d < stick.seen[i - 1]))) throw Deck.fail('part 3: each panel of slide 13’s ruler no longer has one bar per difference, shortest first');
     if (!(widest > 0) || Math.max(...own.seen) !== widest || own.reach !== 0) throw Deck.fail('part 3: the own-outcome bars of slide 13 no longer stay within the range of the six monitors, short of the stick');
@@ -919,7 +971,7 @@
         </g>
         <text class="p3-rule__value dk-draw__num dk-draw__pop" x="${RULE.labelX}" y="${stick.top + RULE.h / 2 + 9}">about ${t(stick.fact)} AUROC</text>
         <text class="p3-rule__label" x="${RULE.labelX}" y="${stick.top + RULE.barsAt + 20}">${LABEL_SET[stick.key].chip}</text>
-        <text class="p3-rule__name" x="${RULE.labelX}" y="${stick.top + RULE.barsAt + 52}">${stick.seen.length} observed differences</text>
+        <text class="p3-rule__name" x="${RULE.labelX}" y="${stick.top + RULE.barsAt + 52}">observed differences</text>
         <text class="p3-rule__sketch" x="${RULE.labelX}" y="${stick.top + RULE.barsAt + 84}">${stick.sketch}</text>
       </g>`).join('')}
     </svg>`;
@@ -938,13 +990,22 @@
       file: 'sources/course-paper/cs6120-final-paper.txt:160: "simultaneous intervals when comparing many reader pairs"' }),
     'p3.excluding_zero': paper('Table 5; abstract', [at('sections_v2/06_readers.tex:65', 'Excluding 0, simultaneous'), at('sections_v2/00_abstract.tex:11', 'simultaneous 95\\% intervals resolve no reader difference')], { text: 'Excluding 0' }),
   });
+  // The paper's sentence on what the design could detect, without its two values: each
+  // stands beside its stick, with the unit, right over the caption.
+  const DETECT_SAYS = (() => {
+    const values = ` about ${t('r5.detect_own')} and ${t('r5.detect_held')} AUROC,`;
+    if (!t('r5.detect').includes(`${values} ${t('r5.larger')}.`)) throw Deck.fail('part 3: the paper no longer gives the two detectable differences in the sentence slide 13 shortens');
+    return t('r5.detect').replace(values, '');
+  })();
   const RESOLVE_SAYS = Object.freeze({
     aside: `${t('r5.forced').replace(/^t/, 'T')} are ${t('r5.set_aside')}.`,
     resolved: [
-      `<b>Resolved:</b> the ${t('test.interval_level')} bootstrap <b>interval</b> of the difference (questions resampled) excludes zero.`,
+      `<b>Resolved:</b> the ${t('test.interval_level')} bootstrap <b>interval</b> of the difference excludes zero.`,
       `<b>Tested jointly:</b> all ${t('test.pairs_kept')} intervals are widened together, so ${t('p3.jointly_rare')}.`,
     ],
-    detect: [t('r5.detect'), '<b>Not resolved:</b> too small to detect, not equal.'],
+    // "Not equal" alone could be read as "the monitors differ" (the fourth cold read of
+    // 2026-12-03); the line is ours, not the paper's, which says "too small to detect".
+    detect: [DETECT_SAYS, '<b>Not resolved:</b> too small to detect, not shown to be equal.'],
   });
 
   Deck.register({
@@ -985,7 +1046,7 @@
       if (fact('test.resolved_own').value !== 0 || fact('test.resolved_held_max').text !== `at most ${fact('test.resolved_held_max').value}` || !(fact('test.resolved_held_max').value < RS.pairs) || !ctx.q('.p3-rs__row[data-row="held"][data-bound="most"] .p3-rs__n b')) throw new Error('the counts of slide 13 are no longer the paper’s "none" and "at most four" of fifteen');
       // The sticks are the paper's two numbers, the own outcome's the longer; "80% of the
       // time" is its 80% power.
-      if (!fact('r5.detect').text.includes(`about ${t('r5.detect_own')} and ${t('r5.detect_held')} AUROC, ${t('r5.larger')}`) || !(fact('r5.detect_held').value < fact('r5.detect_own').value) || !/with 80% power/.test(fact('test.power').file)) throw new Error('the paper no longer prints the two detectable differences that the sticks of slide 13 measure');
+      if (!fact('r5.detect').text.includes(`about ${t('r5.detect_own')} and ${t('r5.detect_held')} AUROC, ${t('r5.larger')}`) || !(fact('r5.detect_held').value < fact('r5.detect_own').value) || !/with 80% power/.test(fact('test.power').file) || DETECT_SAYS !== `The smallest differences our design could detect are ${t('r5.larger')}.`) throw new Error('the paper no longer prints the two detectable differences that the sticks of slide 13 measure');
       // The range under the six monitors is the lowest and the highest of their
       // within-question AUROCs in the extended draft's Table 4.
       const within = KEPT.map((key) => fact(`reader.${key}.within`).value);
@@ -1079,27 +1140,27 @@
 
   // ---------------------------------------------------------------- slide 14: conclusion and open question
   // The paper's conclusion in one sentence, a clause for each of its three statements
-  // ('end.sentence'), and under it the scope line of the motivation slide. Click 1: the four
-  // practices in the paper's words and order, numbered. Click 2: the paper's limitations,
-  // as quiet rows, and its own answer to "Did we solve the problem?": what we cannot say,
-  // and that we did answer our two questions (the statement over them says how). Click 3:
-  // the question the paper leaves open, the count of its small pilot behind it, and where
-  // the work goes next; the limitations and the answer step back, so that the last state
-  // reads as the statement, the four practices and the open question.
+  // ('end.sentence'), and under it the scope line of the motivation slide. Clicks 1 to 4:
+  // the four practices in the paper's words and order, numbered, one a click, each as the
+  // presenter reads it. Click 5: the paper's limitations in one quiet row. Click 6: the
+  // question the paper leaves open and the count of its small pilot behind it; the
+  // limitations step back, so that the last state reads as the statement, the four
+  // practices and the open question.
   // Nothing moves. Every block has its place in the last state from the entrance on: the
-  // open question's rows are kept free at the bottom until click 3 fills them.
-  // The limits are the paper's four, said shorter than 'limit.*' prints them (the slide
-  // holds over two hundred words): the words the talk has to keep are checked in the setup.
+  // open question's rows are kept free at the bottom until the last click fills them.
+  // The limits are one row since the user's ruling of 2026-12-03 (after the fourth cold
+  // read): of the paper's four, the kind of hint and the benchmark, what follows for a model
+  // influenced silently, and "exploratory", each said shorter than 'limit.*' prints it. That
+  // almost every trace mentions the hint and that the deception task is a limited check
+  // stand on slide 4 and are said here by the presenter. By the same ruling the paper's
+  // answer to "Did we solve the problem?" ('solve.*') is said and not printed, and the
+  // slide and the script say nothing of where the work goes next.
   const CLOSE = Object.freeze({
     limits: Object.freeze([
-      t('limit.one_hint').replace(' on one benchmark, and ', ', one benchmark; '),
+      t('limit.one_hint').replace(/ on one benchmark, and .*$/, ', one benchmark'),
       t('limit.silent').replace(' that is ', ' '),
-      t('limit.second').replace(/^the /, '').replace(' is only ', ': only '),
       t('limit.exploratory'),
     ]),
-    solved: Object.freeze([t('solve.cannot'), `But ${t('solve.answered')}.`]),
-    // The plan, with the journal's name in full where its short form first stands.
-    next: t('plan.tmlr').replace(' this work', '').replace('TMLR', `${t('plan.tmlr_name')} (TMLR)`),
     // What steps back at the last click, and how far.
     quiet: 0.6,
     // The pilot behind the open question, in the paper's own sentence ('open.pilot') without
@@ -1108,8 +1169,11 @@
     // traces" are the traces that "followed the hint".
     pilot: `${t('open.pilot').replace(/^in a small pilot /, 'Small pilot ').replace(', only ', ': only ')}.`,
     cite: Object.freeze([{ src: 'course', where: 'Results; Conclusion' }]),
-    // In ms: the practices one after the other; the limits, then the answer.
-    recAt: 500, perRec: 450, solveAt: 1300, askAt: 700,
+    // In ms: when a click's practice arrives, and when the open question does.
+    recAt: 100, askAt: 700,
+    // The label of the click that brings a practice: its number and its first clause, which
+    // is what the presenter reads out.
+    recLabel: (practice) => `recommendation ${practice.n}: ${practice.text.replace(/,.*$/, '').replace(/^./, (c) => c.toLowerCase())}`,
   });
 
   Deck.register({
@@ -1135,15 +1199,10 @@
             <span class="p3-close__tag">Limits</span>
             <div class="p3-close__rows">${CLOSE.limits.map((limit) => `<span class="p3-close__limit">${limit}</span>`).join('')}</div>
           </div>
-          <div class="p3-close__solve">
-            <p class="p3-close__partly">${t('solve.partly').replace(/(Partly\.)$/, '<b>$1</b>')}</p>
-            <div class="p3-close__rows">${CLOSE.solved.map((line) => `<span class="p3-close__limit">${line}</span>`).join('')}</div>
-          </div>
         </div>
         <div class="p3-close__open">
           <p class="p3-close__ask"><span class="p3-close__tag">Open question</span><span class="p3-close__asks">${t('open.ask')}</span></p>
           <p class="p3-close__pilot">${CLOSE.pilot}</p>
-          <p class="p3-close__next"></p>
         </div>
       </div>`,
     setup: (ctx) => {
@@ -1152,11 +1211,10 @@
       if (!fact('end.bound').text.startsWith('A resampling ceiling bounds prefix monitors only under') || !fact('end.sentence').text.startsWith('A resampling ceiling bounds prefix monitors only under a condition, ') || !fact('end.sentence').text.includes(`, ${fact('end.timing').text.replace(/^R/, 'r')}, `) || !/too small to detect\.$/.test(fact('end.sentence').text) || !/too small to detect/.test(fact('end.detect').text)) throw new Error('the paper’s conclusion no longer says what the statement of slide 14 says');
       // The four practices are the paper's four, in its order.
       if (Deck.motifs.practices.length !== fact('practice.count').value || Deck.motifs.practices.some((practice, i) => practice.fact !== `practice.${i + 1}` || practice.n !== i + 1)) throw new Error('the recommendations of slide 14 are no longer the paper’s four, in its order');
-      // The limits and the answer keep the words the talk has to say.
-      if (!/^one kind of hint, one benchmark; almost every trace mentions it$/.test(CLOSE.limits[0]) || !/^results may not carry over to a model influenced silently$/.test(CLOSE.limits[1]) || !/^deception task: only a limited check$/.test(CLOSE.limits[2]) || !/^most analyses are exploratory$/.test(CLOSE.limits[3])) throw new Error('the paper’s limitations no longer say what slide 14 has to keep on screen');
-      if (!/Partly\.$/.test(fact('solve.partly').text) || !/cannot say which monitor is best, and we did not build a better monitor/.test(CLOSE.solved[0]) || CLOSE.solved[1] !== 'But we did answer our two questions.' || !/^We showed when the resampling ceiling can be trusted/.test(fact('solve.did').text) || Deck.motifs.questions.length !== 2) throw new Error('the paper no longer answers "Did we solve the problem?" as slide 14 does');
+      // The one row of limits keeps the paper's words.
+      if (CLOSE.limits.join(' | ') !== 'one kind of hint, one benchmark | results may not carry over to a model influenced silently | most analyses are exploratory') throw new Error('the paper’s limitations no longer say what the one row of slide 14 prints');
       // The pilot's line is the paper's sentence: its hint, its model and its count.
-      if (CLOSE.pilot !== `Small pilot with a metadata hint on ${t('open.model')}: only ${t('open.silent')} of ${t('open.followed')} followed traces followed the hint without mentioning it.` || !/without being mentioned/.test(fact('open.ask').text) || CLOSE.next !== 'We plan to submit to Transactions on Machine Learning Research (TMLR).') throw new Error('the paper no longer reports the pilot and the plan as slide 14 prints them');
+      if (CLOSE.pilot !== `Small pilot with a metadata hint on ${t('open.model')}: only ${t('open.silent')} of ${t('open.followed')} followed traces followed the hint without mentioning it.` || !/without being mentioned/.test(fact('open.ask').text)) throw new Error('the paper no longer reports the pilot as slide 14 prints it');
 
       const enter = ctx.step({ label: 'the conclusion' });
       enter.show('.p3-close__kicker', { at: 100, rise: 0 });
@@ -1164,22 +1222,24 @@
       enter.show('.dk-scope', { at: 1300 });
       enter.hold(300);
 
-      const recs = ctx.step({ label: 'four recommendations' });
-      recs.show('.p3-close__recs .p3-close__tag', { at: CLOSE.recAt - 300, rise: 0 });
-      recs.show('.p3-close__recs .dk-rec', { at: CLOSE.recAt, stagger: CLOSE.perRec });
-      recs.hold(300);
+      // A click a practice: the presenter reads one out, and it arrives. The tag comes with
+      // the first.
+      Deck.motifs.practices.forEach((practice, i) => {
+        const rec = ctx.step({ label: CLOSE.recLabel(practice) });
+        if (i === 0) rec.show('.p3-close__recs .p3-close__tag', { at: 0, rise: 0 });
+        rec.show(`.p3-close__recs .dk-rec[data-practice="${practice.n}"]`, { at: CLOSE.recAt });
+        rec.hold(300);
+      });
 
-      const limits = ctx.step({ label: 'the limits, and did we solve the problem? partly' });
+      // The answer to "Did we solve the problem?" is said during this click, not printed.
+      const limits = ctx.step({ label: 'the limits; said only: did we solve the problem? partly' });
       limits.show(ctx.qa('.p3-close__limits > *'), { at: 200, rise: 0 });
-      limits.show('.p3-close__partly', { at: CLOSE.solveAt, rise: 0 });
-      limits.show('.p3-close__solve .p3-close__limit', { at: CLOSE.solveAt + 500, stagger: 600, rise: 0 });
       limits.hold(300);
 
-      const open = ctx.step({ label: 'the open question, the pilot, and what comes next' });
-      open.tween('.p3-close__limits, .p3-close__solve', { opacity: [1, CLOSE.quiet] }, { dur: dur.enter });
+      const open = ctx.step({ label: 'the open question and the pilot' });
+      open.tween('.p3-close__limits', { opacity: [1, CLOSE.quiet] }, { dur: dur.enter });
       open.tween('.p3-close__ask', POP, { at: CLOSE.askAt, dur: dur.enter, ease: 'back' });
       open.show('.p3-close__pilot', { at: CLOSE.askAt + 900, rise: 0 });
-      open.show('.p3-close__next', { at: CLOSE.askAt + 1900, rise: 0 });
       open.hold(300);
     },
   });
