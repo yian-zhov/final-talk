@@ -298,10 +298,6 @@
 .p1-ran__count { position: absolute; left: 0; top: 40px; display: flex; align-items: baseline; column-gap: var(--sp-4); white-space: nowrap; }
 .p1-ran__n { display: inline-block; font: 600 var(--fs-6)/var(--lh-6) var(--font-mono); color: var(--tone, var(--c-text)); text-align: right; }
 .p1-ran__noun { font: 600 var(--fs-2)/var(--lh-2) var(--font-sans); color: var(--c-text); }
-/* Under the count of continuations: the later check with more of them, a size smaller so
-   that it stays left of the bars in a wider face. */
-.p1-ran__more { position: absolute; left: 0; top: 132px; font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
-.p1-ran__more b { color: var(--tone, var(--c-text)); }
 /* The bar and its lines. The three bars start at one place and share one scale, so their
    lengths compare; a segment is placed and sized in stage pixels. */
 .p1-ran__detail { position: absolute; left: 660px; top: 12px; }

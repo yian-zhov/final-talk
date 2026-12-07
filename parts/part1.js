@@ -614,11 +614,6 @@
     if (!/^\d+(\.\d)?%$/.test(text)) throw Deck.fail(`p1-data: one cell of ${DATA.grid.n} is not a share the label can print (${text})`);
     return text;
   })();
-  // The corpus is named on the slide as the paper names it in running text, and so is the
-  // benchmark's source (the short paper: "MMLU-Redux 2.0 (Gema et al., 2024)"): both are
-  // cited as named on screen, which keeps the footer on one line in a wider face.
-  const CORPUS = Deck.sources.merrill2026.short.replace('&', 'and');
-  const BENCHMARK_BY = Deck.sources.gema2024.short;
 
   // What the second task is, in one line: the paper's words for what it is, "a limited
   // check" ('limit.second'), in the line's head, and its size in the short paper's words
@@ -661,7 +656,7 @@
       </div>
       <div class="p1-data__funnel">
         <div class="p1-data__pool">
-          <div class="p1-data__tile">${number('questions')}<p>questions, from <span class="p1-data__bench">${t('task.benchmark')}</span> <span class="p1-data__bench">(${BENCHMARK_BY})</span></p></div>
+          <div class="p1-data__tile">${number('questions')}<p>questions, from <span class="p1-data__bench">${t('task.benchmark')}</span></p></div>
           <span class="p1-data__times">×</span>
           <div class="p1-data__tile">${number('models')}<p>open reasoning models</p></div>
         </div>
@@ -694,7 +689,7 @@
       </div>
       <div class="p1-data__second">
         <div class="p1-data__second-says">
-          <p><b>${SECOND.head}</b> a deception corpus (${CORPUS}), ${SECOND.size}.</p>
+          <p><b>${SECOND.head}</b> a deception corpus, ${SECOND.size}.</p>
         </div>
       </div>
     </div>`;
@@ -715,8 +710,10 @@
     // mark that says the stage quotes it among words of ours ("hint (quoted)"). The extended
     // draft is cited without its places, which the facts keep ('task.hinted_each',
     // 'task.unparsed', 'task.restate_rule_b', 'task.restate_least'). The benchmark's source
-    // and the corpus are named on the stage.
-    cite: [{ src: 'course', where: 'Dataset' }, { src: 'paper', where: '' }, { src: 'young2026lie', where: 'hint (quoted)' }, { src: 'gema2024', named: true }, { src: 'merrill2026', named: true }],
+    // (the short paper: "MMLU-Redux 2.0 (Gema et al., 2024)") and the second task's corpus
+    // stand in the footer, not on the stage: whatever stands on screen is read out, and an
+    // author citation cannot be said (the user's ruling of 2026-12-06).
+    cite: [{ src: 'course', where: 'Dataset' }, { src: 'paper', where: '' }, { src: 'young2026lie', where: 'hint (quoted)' }, { src: 'gema2024' }, { src: 'merrill2026' }],
     html: dataHtml(),
     setup: (ctx) => {
       const typeMs = (text) => Math.round((text.length / DATA.cps) * 1000);
@@ -888,13 +885,13 @@
   // a block for each of the 16 continuations of a prefix,
   // the third a block for each of the nine readers; a block is the scored sample's 1,226
   // prefixes and so as wide in both rows: the readers read the prefixes that were resampled.
-  // Under the count of continuations stands the later check, in the short paper's numbers
-  // and words: 60,592 more "in a later check", which brought three models to 128 per prefix
-  // ('data.k128_more', 'data.k128', 'data.k128_models'). The line says "to reach 128", not
-  // "128 per prefix": the 60,592 are the further continuations of prefixes that had 16
-  // already, and nobody should divide them by 128. It has no bar, which would be three
-  // times the longest. It does not say "K": slide 8 is the first to define it. It stands on
-  // two lines, so that in a wide face it ends left of the row's bar and lines.
+  // The later check of the short paper's Dataset ("128 at that point for three models in a
+  // later check (60,592 more)"; 'data.k128_more', 'data.k128', 'data.k128_models') is not on
+  // the slide since the first cold read of the whole deck (2026-12-06). Until then a line
+  // under the count of continuations said "60,592 more in a later check, to reach 128 per
+  // prefix for three models"; the short paper reports no result at 128, so no slide shows
+  // one, and a reader who had seen that line took slide 10's curve, which ends at K = 16
+  // with a "?", for a curve that hides its last point.
   // The last click says under each row what its count is for, in words that need no term
   // of Part 2 ('p1.predicts', 'p1.fixes', 'p1.ranks'), behind a verb of its own (`does`):
   // the traces give the endings, and the two other counts measure. The questions of slide
@@ -911,7 +908,6 @@
     // The scale: the largest count that is drawn as a bar.
     const all = Math.max(v('task.hinted'), v('task.continuations'), v('task.sample_traces') * v('readers.count'));
     if (v('task.sample_traces') * v('task.sample_k') !== v('task.continuations')) throw Deck.fail('p1-scale: the scored sample’s prefixes times K are not task.continuations');
-    if (!(v('data.k128') > v('task.sample_k')) || !(v('data.k128_more') > v('task.continuations'))) throw Deck.fail('p1-scale: the later check no longer draws more continuations, at a larger K, than the first');
     if (Deck.motifs.readers.length !== v('readers.count')) throw Deck.fail('p1-scale: readers.count is not the number of readers');
     // The two frontier models stand with their full names, version included, as the list of
     // readers has them: the names are compared whole, so a family name alone is refused.
@@ -931,15 +927,12 @@
       Object.freeze({
         key: 'traces', verb: 'We generated', fact: 'task.hinted', noun: 'hinted traces', tone: null, does: 'gives', what: 'p1.predicts',
         segs: Object.freeze(hinted),
-        more: '',
         // Whose traces they are, and how they split by outcome, is slide 4's.
         lines: Object.freeze([]),
       }),
       Object.freeze({
         key: 'continuations', verb: 'We resampled', fact: 'task.continuations', noun: 'continuations', tone: 'hidden', does: 'measures', what: 'p1.fixes',
         segs: Object.freeze(blocks(v('task.sample_k'))),
-        // The later check, under the count.
-        more: `<b>${t('data.k128_more')}</b> more in a later check,<br>to reach ${t('data.k128')} per prefix for ${t('data.k128_models')}`,
         // One line: whose prefixes they are is slide 4's ("a sample: 1,226 traces").
         lines: Object.freeze([
           `<b>${t('task.sample_traces')}</b> prefixes, each ${t('p1.continued')} <b>${t('task.sample_k')}</b> times`,
@@ -948,7 +941,6 @@
       Object.freeze({
         key: 'readers', verb: 'We evaluated', fact: 'readers.count', noun: 'readers', tone: 'read', does: 'measures', what: 'p1.ranks',
         segs: Object.freeze(blocks(v('readers.count'))),
-        more: '',
         // That every reader reads the same prefixes is slide 6's second cue.
         lines: Object.freeze([`including <b>${t('p1.frontier_models')}</b>`]),
       }),
@@ -962,7 +954,6 @@
       <div class="p1-ran__row" data-row="${row.key}"${toneAttr(row.tone)} style="top:${RAN.rows[i]}px">
         <p class="p1-ran__verb">${row.verb}</p>
         <p class="p1-ran__count"><b class="p1-ran__n" style="min-width:${t(row.fact).length}ch"></b><span class="p1-ran__noun">${row.noun}</span></p>
-        ${row.more ? `<p class="p1-ran__more">${row.more}</p>` : ''}
         <div class="p1-ran__detail" style="width:${RAN.bar}px">
           <div class="p1-ran__bar">${row.segs.map((s) => `<i data-seg="${s.key}"${toneAttr(s.tone)} style="left:${s.x.toFixed(1)}px;width:${s.w.toFixed(1)}px"></i>`).join('')}</div>
           ${row.lines.map((line) => `<p class="p1-ran__line">${line}</p>`).join('')}
@@ -1015,12 +1006,10 @@
       enter.tween(`${row('traces')} [data-seg]`, { opacity: [0, 1] }, { at: 700, dur: DUR.enter, stagger: 250 });
       enter.hold(DUR.micro);
 
-      // Click 1: the continuations, 16 blocks of the scored sample's prefixes; then, under
-      // their count, the later check with more of them.
+      // Click 1: the continuations, 16 blocks of the scored sample's prefixes.
       const again = ctx.step({ label: 'the continuations we resampled' });
       arrive(again, 'continuations', 0);
-      const told = fill(again, 'continuations', 400);
-      again.show(`${row('continuations')} .p1-ran__more`, { at: told + 200, rise: 0 });
+      fill(again, 'continuations', 400);
       again.hold(DUR.micro);
 
       // Click 2: the readers, nine blocks of those same prefixes.

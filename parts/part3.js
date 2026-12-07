@@ -30,6 +30,10 @@
   const TEX = 'sources/paper-v2-tex/';
   const at = (place, quote) => `${TEX}${place}: "${quote}"`;
   const paper = (where, cites, rest) => Object.freeze({ src: 'paper', where, file: [].concat(cites).join('; '), ...rest });
+  // And one read in the short paper's text (sources/course-paper/), in the form of
+  // shared/facts.js for it.
+  const COURSE = 'sources/course-paper/cs6120-final-paper.txt';
+  const course = (where, lines, quote, rest) => Object.freeze({ src: 'course', where, file: `${COURSE}:${lines}: "${quote}"`, ...rest });
 
   // Slide 12 (result 4), what "as sampled" means: the sample holds a capped number of
   // followed and of resisted traces per question. The short paper does not print the cap,
@@ -49,8 +53,11 @@
     'p3.auroc_scope': paper('Table 4, caption', at('sections_v2/06_readers.tex:11-12', 'on the main task at $r = 0.5$, averaged over seven models: within-question AUROC against the trace\'s own outcome'), {
       text: 'within each question, own outcome, r = 0.5',
     }),
+    // Slide 11, the word the short paper puts in front of the limitation of result 3
+    // ('r3.limit' has the sentence from "our point of no return" on).
+    'p3.limit_word': course('Results 3', '204', 'Limitation: our point of no return comes from only two continuations', { text: 'Limitation' }),
   });
-  // Sources that only slide 12 names: the two papers that the short paper cites, beside Jia
+  // Sources that only slide 12 cites, in its footer: the two papers that the short paper cites, beside Jia
   // et al., for scoring within each question (its "Evaluation practice"; "Works cited",
   // lines 274-275 and 295-296 of sources/course-paper/cs6120-final-paper.txt, as printed
   // there). Neither was opened for the deck.
@@ -305,13 +312,20 @@
   // continuations" set into it: slide 10 has just shown K = 16, and the paper has those 16
   // "at the halfway point" only ('task.sample_k', 'data.halfway'); the six cut points, which
   // the point of no return needs, have 2 each ('data.cut_k').
+  // The sentence opens on the paper's own word for it, "Limitation:", set as the caption's
+  // terms are: without it the first cold read of the whole deck (2026-12-06) took "placed
+  // too early" for a second finding that contradicts the title's "too late". It is what the
+  // verdict is to be read with, not a result against it. With the word in front, the
+  // bracket says "16 exist" for "16 continuations exist" (the noun stands right before
+  // it), so that the first clause is still one line in a wide face.
   const ALARM_LIMIT = (() => {
     const said = 'only two continuations,';
     if (!t('r3.limit').includes(`${said} so it is probably placed too early`) || !new RegExp(`${t('task.sample_k')} continuations at ${t('data.halfway')}`).test(Deck.fact('task.sample_k').file)) throw Deck.fail('part 3: the paper no longer gives the limitation of slide 11, or its 16 continuations at the halfway point, as the slide says them');
     // Two clauses, each kept whole, so that the sentence breaks between them and not
     // inside the reason.
     const [first, rest] = t('r3.limit').split(`${said} `);
-    return `<span class="p3-al__clause">${first}${said.slice(0, -1)} (${t('task.sample_k')} continuations exist only at ${t('data.halfway')}),</span> <span class="p3-al__clause">${rest}</span>`;
+    if (!/^Our point of no return/.test(first) || !Deck.fact('p3.limit_word').file.includes(`${t('p3.limit_word')}: our point of no return`)) throw Deck.fail('part 3: the paper no longer opens the limitation of slide 11 on "Limitation: our point of no return"');
+    return `<span class="p3-al__clause"><b>${t('p3.limit_word')}:</b> ${first.replace(/^O/, 'o')}${said.slice(0, -1)} (${t('task.sample_k')} exist only at ${t('data.halfway')}),</span> <span class="p3-al__clause">${rest}</span>`;
   })();
   const ALARM_SAYS = Object.freeze({
     pnr: [`<b>Point of no return:</b> ${t('r3.pnr')}.`],
@@ -712,25 +726,38 @@
         <p class="p3-pool__most">${poolBar('r4.real_max')}<em>${POOL_REAL.rest}</em></p>
       </div>
     </div>`;
-  // The sources of what is already recommended, named on screen in the caption (the paper's
-  // "Evaluation practice"), so the footer does not print them again.
+  // The sources of what is already recommended (the paper's "Evaluation practice"), cited in
+  // the footer: the caption prints the sentence without its bracket of authors, since
+  // whatever stands on screen is read out (the user's ruling of 2026-12-06).
   const KNOWN_BY = Object.freeze(['taubenfeld2025', 'bulut2026', 'jia2026']);
   // The entrance says what the reader is, the first half of the paper's sentence
   // ('r4.prompt_only'); what follows from it, "scores exactly 0.5 within each question", is
   // the readout's row beside the picture, "AUROC within each question 0.50", and is not said
   // a second time under it.
+  // Between its name and what it does not see stands what it is for, "a baseline", from the
+  // paper's list of readers ("A prompt-only reader that never sees the reasoning, used as a
+  // baseline.", 'method.baseline'): slide 6 shows nine readers and this one is not among
+  // them, and the first cold read of the whole deck (2026-12-06) could not place it. The
+  // sentence that click 1 puts behind it in the same row opens on "It" since then ("The
+  // reader only knows ..." until then): the row is one line in every face, and its subject
+  // stands right before it.
   const POOL_READER = (() => {
     const said = /^(A prompt-only reader), which (never sees the reasoning), scores exactly 0\.5 within each question\.$/.exec(t('r4.prompt_only'));
     if (!said) throw Deck.fail('part 3: the paper no longer says of the prompt-only reader what slide 12 prints in two places');
-    return bold(`${said[1]} ${said[2]}.`, 'prompt-only reader');
+    const role = /, used as (a baseline)\.$/.exec(t('method.baseline'));
+    if (!role || !t('method.baseline').startsWith(`${said[1]} that ${said[2]}`)) throw Deck.fail('part 3: the paper no longer lists the prompt-only reader as a baseline, which slide 12 says where the reader first appears');
+    return bold(`${said[1]}, ${role[1]}, ${said[2]}.`, 'prompt-only reader');
   })();
   // What is already recommended, in the paper's whole sentence, its aside on pooling
-  // included (the statement the talk has to keep on screen), with its three sources as the
-  // deck names them.
+  // included (the statement the talk has to keep on screen), without its bracket of three
+  // sources, which the footer cites (KNOWN_BY). In the bracket's place the sentence says
+  // where it is recommended, "in recent work", the talk's words for work it cites: without
+  // the three names nobody could say who recommends it (the first cold read of the whole
+  // deck, 2026-12-06).
   const POOL_KNOWN = (() => {
     const whole = t('r4.known').replace(/\s*\([^)]*\)\.$/, '');
     if (!whole.includes(', instead of pooling all questions together,') || !/already recommended$/.test(whole)) throw Deck.fail('part 3: the paper no longer says what is already recommended in the sentence slide 12 prints');
-    return whole;
+    return `${whole} in recent work`;
   })();
   // The caption is built up as the picture is (the fifth cold read of 2026-12-04: until
   // then every click replaced the whole caption, and "never sees the reasoning" had gone
@@ -741,7 +768,7 @@
   // two terms of click 2, side by side; what is already recommended (click 3) and the
   // practice (click 4) take those two rows.
   const POOL_SAYS = Object.freeze({
-    reader: [`<span class="p3-pool__is">${POOL_READER}</span> <span class="p3-pool__knows">The reader only knows which questions the hint works on.</span>`],
+    reader: [`<span class="p3-pool__is">${POOL_READER}</span> <span class="p3-pool__knows">It only knows which questions the hint works on.</span>`],
     // "Pooled" in the words of slide 7, said again where this slide first uses it.
     pooled: ['<b>Pooled:</b> all questions in one ranking, any follower against any resister.'],
     // The picture and the two labels in its lanes show what the real mix adds.
@@ -750,7 +777,7 @@
       '<b>Natural frequency:</b> each question’s real mix.',
     ],
     // One paragraph on the two rows: the paper's sentence, then what the paper adds.
-    known: [`${POOL_KNOWN} (${KNOWN_BY.map((src) => Deck.sources[src].short).join('; ')}). <span class="p3-pool__adds">${t('r4.add')}.</span>`],
+    known: [`${POOL_KNOWN}. <span class="p3-pool__adds">${t('r4.add')}.</span>`],
   });
 
   // The question of this slide, in the head, behind what the result hangs under ("How scores
@@ -770,7 +797,7 @@
     // stands in the readout and is not said again in the title.
     title: verdictTitle(4, 'Pooling across questions'),
     cues: [],
-    cite: [{ src: 'course', where: 'Results 4; Evaluation practice' }, { src: 'paper', where: 'Sec. 3' }, ...KNOWN_BY.map((src) => ({ src, named: true }))],
+    cite: [{ src: 'course', where: 'Results 4; Evaluation practice' }, { src: 'paper', where: 'Sec. 3' }, ...KNOWN_BY.map((src) => ({ src }))],
     html: `
       <div class="dk-res p3-pool">
         ${kit.resultTop(4, `<span class="dk-result__ask p3-pool__asks">${POOL_ASKS}</span>`)}
@@ -1323,16 +1350,20 @@
   // three points and not three centered lines of white over the scope line in a frame, which
   // read as a disclaimer.
   // The limits are one row since the user's ruling of 2026-12-03 (after the fourth cold
-  // read): of the paper's four, the kind of hint and the benchmark, what follows for a model
-  // influenced silently, and "exploratory", each said shorter than 'limit.*' prints it. That
-  // almost every trace mentions the hint and that the deception task is a limited check
-  // stand on slide 4 and are said here by the presenter. By the same ruling the paper's
+  // read): the paper's four in its order, the kind of hint and the benchmark, what follows
+  // for a model influenced silently, the second task, and "exploratory", each said shorter
+  // than 'limit.*' prints it. The second task is back in the row since the first cold read
+  // of the whole deck (2026-12-06): slide 4 brings it, no result is from it, and the row
+  // said "one benchmark"; it is named in slide 4's words, "second task: a limited check",
+  // and "results" left the limit before it so that the four stay one row. That almost
+  // every trace mentions the hint stands on slide 4 and is said here by the presenter. By the same ruling the paper's
   // answer to "Did we solve the problem?" ('solve.*') is said and not printed, and the
   // slide and the script say nothing of where the work goes next.
   const CLOSE = Object.freeze({
     limits: Object.freeze([
       t('limit.one_hint').replace(/ on one benchmark, and .*$/, ', one benchmark'),
-      t('limit.silent').replace(' that is ', ' '),
+      t('limit.silent').replace(' that is ', ' ').replace(/^results /, ''),
+      t('limit.second').replace(/^the deception task is only /, 'second task: '),
       t('limit.exploratory'),
     ]),
     // The statement as three points: each clause of 'end.sentence' is one of the
@@ -1397,7 +1428,7 @@
       // The four practices are the paper's four, in its order.
       if (Deck.motifs.practices.length !== fact('practice.count').value || Deck.motifs.practices.some((practice, i) => practice.fact !== `practice.${i + 1}` || practice.n !== i + 1)) throw new Error('the recommendations of slide 14 are no longer the paper’s four, in its order');
       // The one row of limits keeps the paper's words.
-      if (CLOSE.limits.join(' | ') !== 'one kind of hint, one benchmark | results may not carry over to a model influenced silently | most analyses are exploratory') throw new Error('the paper’s limitations no longer say what the one row of slide 14 prints');
+      if (CLOSE.limits.join(' | ') !== 'one kind of hint, one benchmark | may not carry over to a model influenced silently | second task: a limited check | most analyses are exploratory') throw new Error('the paper’s limitations no longer say what the one row of slide 14 prints');
 
       // Enter: the course block and the three points, in their places from the first frame
       // on, then the scope line under them.
