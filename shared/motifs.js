@@ -68,8 +68,10 @@
     .replace('(X)', `(${example.target})`);
 
   // What the project is about and what it is not: the line that stands on the motivation
-  // slide and again on the closing slide ('scope.scoring').
-  const scope = 'This is about scoring. It is not evidence about how monitorable reasoning is.';
+  // slide and again on the closing slide ('scope.scoring': "These are results about scoring
+  // monitors, not evidence about how monitorable reasoning is."). One sentence since the
+  // user's ruling of 2026-12-06: "This is about scoring." did not say who is scored.
+  const scope = 'This is about how monitors are scored, not about how monitorable reasoning is.';
 
   // The nine readers in the order of the paper's Fig. 1a (by within-question AUROC), by the
   // key of their facts ('reader.<key>.name', '.within', '.pooled', '.norm2', '.norm15').

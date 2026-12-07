@@ -18,6 +18,10 @@
 .p2-box .p2-num { display: inline-block; min-width: 2ch; line-height: 1; font-variant-numeric: tabular-nums; text-align: right; color: var(--c-read); }
 /* The question a slide ends on, which a result answers: in the violet of the results. */
 .p2-ask { font-weight: 600; color: var(--c-open); }
+/* Behind a question that this part asks and a later result answers, in its row: which
+   result. Short, an arrow and the result, so that the row fits in a wider face too (the
+   block has no free row under it). */
+.p2-ask__by { margin-left: var(--sp-3); font-style: normal; font-weight: 400; color: var(--c-dim); }
 
 /* ------------------------------------------------------------------ slide 6: prefix, reader, label */
 /* The trace and, beside it, the reader's score and the two labels: 336px high. At the left
@@ -114,10 +118,9 @@
    which they name a reader's prompt; each prompt of the frontier card has a line of its own. */
 .p2-reader__kind-does b { font-weight: 600; color: var(--c-text); }
 .p2-reader__prompt { display: block; }
-/* The forced card: who is made to answer, in lines of about one length, and the line that
-   says what the score is, on its own: no last line of one word in any face. */
+/* The forced card: who is made to answer, in lines of about one length: no last line of
+   one word in any face. */
 .p2-reader__made { display: block; text-wrap: balance; }
-.p2-reader__scored { display: block; }
 .p2-reader__kind-does b, .p2-reader__whole { white-space: nowrap; }
 /* The slide's one cue takes the whole row: in one of the row's three columns it broke after
    "same", into two lines of a few words each. */
@@ -170,12 +173,13 @@
    the key names as what the pooled way adds. */
 .p2-auroc__legend i.is-arc { box-sizing: border-box; height: 12px; border: 3px solid var(--c-text); border-bottom: 0; border-radius: 12px 12px 0 0; background: none; }
 .p2-auroc__legend i.is-line { height: 3px; border-radius: 0; background: var(--c-faint); }
-/* Six rows under the columns, at the last click, read from the top down: the two ways of
-   taking pairs, each a name and its pairs (cues in the cue row until 2026-12-06); what a
-   pooled pair lets a reader do and, on a second row of the same block, why; that the two
-   ways are a choice; and the question the slide ends on (.p2-ask), which result 4 answers.
+/* Four rows under the columns, at the last click, read from the top down: the pairs
+   within a question, a name and its pairs (click 2); what a pooled pair lets a reader do
+   and, on a second row of the same block, why; and the question the slide ends on
+   (.p2-ask), which result 4 answers. (Five rows until the second cold read of 2026-12-07:
+   one named the pooled way, which the key of the faint lines says.)
    The rows are 36px, as slide 9's caption rows are, and the columns stand at the top of
-   the box, so the six end where a caption would: this click has none. */
+   the box: this click has no caption. */
 .p2-auroc__choice { position: absolute; left: 0; top: 416px; width: 872px; font: 400 var(--fs-1)/36px var(--font-sans); color: var(--c-text); }
 .p2-auroc__choice span { display: block; white-space: nowrap; }
 
@@ -256,11 +260,11 @@
    scored against. */
 .p2-fan__auroc { position: absolute; left: 0; top: 444px; width: 508px; font: 600 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-hidden); }
 .p2-fan__auroc span { display: block; white-space: nowrap; }
-/* A caption of three lines (click 2) starts one line higher than the caption's place,
-   beside the foot of the fan, and one of four lines (click 3) two lines higher: its first
-   line is a short one, and ends well before the readout. */
-.p2-fan .dk-says__block[data-says="reference"] { top: calc(-1 * var(--lh-1)); }
-.p2-fan .dk-says__block[data-says="second"] { top: calc(-2 * var(--lh-1)); }
+/* A caption of three lines (clicks 4 and 5, and the last two clicks) starts one line
+   higher than the caption's place, beside the foot of the fan: the first line of either
+   block is a short one, and ends well before the readout. (The last block had four lines
+   and started two lines higher until 2026-12-07, when its closing question went.) */
+.p2-fan .dk-says__block[data-says="reference"], .p2-fan .dk-says__block[data-says="second"] { top: calc(-1 * var(--lh-1)); }
 /* An ending on its way from the fan into the bar. */
 .p2-fan__ghost { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--c-alarm); opacity: 0; }
 .p2-fan__ghost.is-resist { background: var(--c-ok); }
@@ -281,7 +285,9 @@
 .p2-svg .p2-shot__what { fill: var(--c-hidden); }
 
 /* ---------- slide 9, p2-ceiling ---------- */
-/* The left half: the trace as written (the prefix, the cut, the rest of the trace as a
+/* The picture, in the left half of the stage (the right half held an AUROC axis on the
+   slide's last three clicks until 2026-12-07; that axis opens slide 10 now): the trace as
+   written (the prefix, the cut, the rest of the trace as a
    solid amber bar to its ending) over fresh continuations of that prefix (core/kit.js, fan),
    each of its own length. A dashed copy of the rest of the trace comes down among them
    ("one more?") and is struck out when the data reject the assumption. A guide from the
@@ -290,16 +296,17 @@
    (.p2-c__short), which mark how much further a fresh continuation with the same outcome
    runs. Guide and bracket are in the color of the text: a measure, not a part of either
    line. At click 1 an outline of the prefix (.p2-c__same) travels onto the rest of the
-   trace and goes; at click 3 a ring (.p2-c__pick) stays around the ending of the
+   trace and goes; at click 5 a ring (.p2-c__pick) stays around the ending of the
    continuation that is held out, and one in the color of its chip around the trace's own
    ending (.p2-c__own). Under the prefix, the key of the endings' dots (.p2-c__key), as on
-   slide 11. Nothing of the left half leaves once it stands. */
+   slide 11. On click 4, at the right of the picture, one line (.p2-c__how): by how much
+   the ceiling may fail is not established. Nothing of the picture leaves once it stands. */
 .p2-svg .p2-c__rest { fill: color-mix(in srgb, var(--c-hidden) 25%, var(--c-bg)); stroke: var(--c-hidden); stroke-width: 4; }
 .p2-svg .p2-c__same { fill: none; stroke: var(--c-read); stroke-width: 3; stroke-dasharray: 8 6; }
 .p2-svg .p2-c__end { fill: var(--c-alarm); }
 .p2-svg .p2-c__fresh, .p2-svg .p2-c__more { fill: var(--c-hidden); }
 .p2-svg .p2-c__more { font-weight: 600; transform-box: fill-box; transform-origin: 0 50%; }
-.p2-svg .p2-c__open, .p2-svg .p2-c__fixed { fill: var(--c-text); }
+.p2-svg .p2-c__open, .p2-svg .p2-c__fixed, .p2-svg .p2-c__how { fill: var(--c-text); }
 .p2-svg .p2-c__no { fill: none; stroke: var(--c-text); stroke-width: 6; stroke-linecap: round; }
 .p2-svg .p2-c__short path, .p2-svg .p2-c__link { fill: none; stroke: var(--c-text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .p2-svg .p2-c__short .p2-c__short-from, .p2-svg .p2-c__link { stroke-dasharray: 2 8; }
@@ -310,17 +317,19 @@
 .p2-svg .p2-c__key-dot.is-follows { fill: var(--c-alarm); }
 .p2-c .dk-fan__lane.p2-is-off .dk-fan__path { stroke: var(--c-dim); }
 .p2-c .dk-fan__lane.p2-is-off .dk-fan__dot { fill: var(--c-dim); }
-/* Click 3: the two labels as chips, each at the ending it names (the place is set in
+/* Click 5: the two labels as chips, each at the ending it names (the place is set in
    parts/part2.js, CA): the trace's own in the row of the names, over its ending; the
    held-out continuation's right of its ending. */
 .p2-c__label { position: absolute; display: flex; align-items: center; height: 32px; white-space: nowrap; font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-text); }
 .p2-c__label .dk-chip { line-height: 28px; white-space: nowrap; }
-/* The right half: on the AUROC axis the ceiling line of one setting of Jia et al.
+/* The one setting of Jia et al. on slide 10's AUROC axis, its entrance and its first click
+   (these marks closed slide 9 until 2026-12-07, hence their names): the ceiling line
    (core/kit.js, ceilingLine), an arrow that says what "biased low" means and why, and their own
    monitor, a teal dot (a reader's AUROC) that comes up to the line, stops and goes through
-   it; a dotted trail stays under it. The real ceiling's row (.p2-c__real) is larger and
-   heavier than the estimate's tag: it is the other of the two things on the axis, and the
-   one without a line.
+   it; a dotted trail stays under it. The row over the arrow (.p2-c__real, "the large-K
+   value: higher") is larger and heavier than the estimate's tag: it is the other of the two
+   things on the axis, and the one without a line. The arrow points up to it and ends
+   dashed.
    What shows only while the monitor goes through, each soft at its edge and gone when the
    monitor has landed: the line's glow where it is crossed (.p2-c__glow, under the line),
    the two rings of the ripple (.p2-c__ring, in the line's color: it is the line that
@@ -334,73 +343,93 @@
 .p2-svg .p2-c__ring { fill: none; stroke: var(--c-hidden); stroke-width: 3; }
 .p2-svg .p2-c__halo { fill: var(--c-read); filter: blur(7px); }
 .p2-svg .p2-c__monitor { fill: var(--c-read); }
-/* The monitor's name and, under it, what it does to the line ("goes through", .p2-c__went). */
+/* The monitor's name and, under it, what it does to the line ("rises above", .p2-c__went). */
 .p2-svg .p2-c__who { fill: var(--c-read); }
 .p2-svg .p2-c__beat { fill: var(--c-read); font: 600 var(--fs-2) var(--font-mono); }
-/* The caption is built up in rows of 36px (parts/part2.js, CEILING_SAYS). Five of them
-   stand in the stage, so this slide gives the caption 180px where the frame has 120px, and
-   its picture's row is 388px high (the drawing ends at 392, in the gap over the caption).
-   Rows 1 and 2 are the first block, the condition, which stays to the last click; rows 3
-   and 4 hold the sentences of click 1 (two) and of click 2 (two: what the data show in one
-   row, and the verdict), and from click 4 on rows 3 to 5 are the second block, the
-   estimate. On click 3 the two rows of click 2 stay, stepped back, and that click's three
-   sentences stand under them, in rows 5 to 7: the last two under the stage, in the cue
-   row, which this slide leaves empty (the block carries data-bleed; row 7 ends at 968px
-   of the slide, 56px over the footer). Until the third cold read of the script
-   (2026-12-06) they took rows 3 to 5, and the data's verdict left row 5 for the end of row
-   2 on that click; from then to the first cold read of the whole deck (that day) click 2
-   had three rows and click 3 stood in rows 6 to 8, the last one 20px over the footer.
-   A row is a line in every face. Each block has its number at the left (.p2-c__n, in the
-   color of a result), and every line starts right of it. A block's third line is what
-   closes it, in bold: the data's verdict, behind the sentence of the first block's second
-   row and without a rule of its own (from click 4 on; on clicks 2 and 3 it is the second
-   row of click 2's sentences), and the last click's words, the second block's third row
-   (row 5; behind its second row until 2026-12-06, where they ran past the stage in a wide
-   face once that row named what the monitor beats). On the last click a tag behind the
-   first row names the block as the condition of the title's verdict, in the verdict's
-   color (.p2-c__named). */
+/* The K of the recent work's estimate, before its value at the line's right end ("K = 4:"):
+   in the tag's face, as the words under our own level ("at K = 2"); the value keeps the
+   mono face. */
+.p2-svg .dk-ceiling__value .p2-c__k { font-family: var(--font-sans); }
+/* The caption of slide 9 is built up in rows of 36px (parts/part2.js, CEILING_SAYS). Five
+   of them stand in the stage, so this slide gives the caption 180px where the frame has
+   120px, and its picture's row is 388px high (the drawing ends at 392, in the gap over the
+   caption). Rows 1 and 2 are the first block, the condition, which stays to the last
+   click; rows 3 to 5 hold the sentences of click 1 (three, which go on click 2: row 5 is
+   free until click 5) and then rows 3 and 4 those of clicks 2 and 3
+   (what the data show, and by how much), which stay to the end, stepped back. The second
+   block, the fix (the held-out continuation, clicks 5 and 6), stands under them, in rows 5
+   to 7: the last two under the stage, in the cue row, which this slide leaves empty (the
+   block carries data-bleed; row 7 ends at 968px of the slide, 56px over the footer).
+   A row is a line in every face. Each of the two blocks has a mark at the left of its
+   first row (.p2-c__n, a small square in the color of a result; a number, 1 and 2, until
+   2026-12-07, when the 2 was read as result 2), and every line starts right of it. The
+   first block's third line is what closes it, in bold: the data's verdict, behind the
+   sentence of the block's second row and without a rule of its own (it lands there on its
+   own click, the fourth, and stays). On the last click a tag behind the first row names
+   the block as the condition of the title's verdict, in the verdict's color
+   (.p2-c__named). (Until the third cold read of the revised deck, 2026-12-07, the second
+   marked block was the paper's sentence on a small K, in rows 3 to 5 from the slide's
+   seventh click on; it is slide 10's first caption now.) */
 .p2-c { grid-template-rows: var(--lh-1) minmax(0, 1fr) 180px; }
 .p2-c .dk-says { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(7, 36px); }
 .p2-c .dk-says .dk-says__block { position: static; grid-column: 1; grid-row: 3 / span 3; }
 .p2-c .dk-says [data-says="needs"] { grid-row: 1 / span 2; }
 .p2-c .dk-says [data-says="held"] { grid-row: 5 / span 3; }
-.p2-c .dk-says [data-says="needs"], .p2-c .dk-says [data-says="beat"] { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-content: start; }
-.p2-c .dk-says [data-says="needs"] p:first-child, .p2-c .dk-says [data-says="beat"] p:first-child { grid-column: 1 / -1; }
+.p2-c .dk-says [data-says="needs"] { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-content: start; }
+.p2-c .dk-says [data-says="needs"] p:first-child { grid-column: 1 / -1; }
 .p2-c .dk-says .dk-says__block p { position: relative; padding-left: calc(var(--sp-6) - var(--stroke-2) + 40px); line-height: 36px; white-space: nowrap; }
 .p2-c .dk-says [data-says="needs"] p:last-child { padding-left: var(--sp-4); border-left: 0; font-weight: 600; transform-origin: 0 50%; }
-.p2-c .dk-says [data-says="beat"] p:last-child { grid-column: 1 / -1; font-weight: 600; transform-origin: 0 50%; }
-.p2-c__n { position: absolute; left: calc(var(--sp-6) - var(--stroke-2)); top: 0; font: 600 var(--fs-1)/36px var(--font-mono); color: var(--c-open); }
+.p2-c__n { position: absolute; left: calc(var(--sp-6) - var(--stroke-2)); top: 12px; width: 12px; height: 12px; background: var(--c-open); }
 .p2-c__named { margin-left: var(--sp-6); font-weight: 600; color: var(--c-read); }
 
 /* ---------- slide 10, p2-k ---------- */
-/* At the left the fan, which doubles with K, and the K it stands at; at the right the axis
-   of slide 9's last picture with a K axis under it. Our estimate is a curve (amber: built
+/* The slide opens on the AUROC axis at the right, with the one setting of Jia et al. on it
+   (the marks .p2-c__gloss to .p2-c__beat above, in .p2-k__theirs), which go on click 2,
+   when our own data arrive: at the left the fan, which doubles with K, and the K it stands
+   at; under the plot a K axis. Our estimate is a curve (amber: built
    from continuations) with a point at each K and its tag at the first (.p2-k__tag); from
    the first point a dashed level runs to the right, the ceiling that K = 2 gives
-   (core/kit.js, ceilingLine, dashed here: slide 9's line, which is Jia et al.'s, is
-   whole), gray once the curve has left it (.p2-is-past). While a stretch of the curve is
+   (core/kit.js, ceilingLine, dashed here: the line of Jia et al. is
+   whole) with its words under its right end ("our estimate at K = 2"). It stays amber while
+   the curve climbs; on click 6 an amber copy of it climbs to the level of the last point,
+   with its own words left of it ("at K = 16"), and the level turns gray
+   (.p2-is-past). While a stretch of the curve is
    drawn, a soft copy of it glows under it (.p2-k__glow). In the plot's lower left corner,
    three rows (.p2-k__label): whose data the curve is, how its pairs are formed and the
    label it is scored against.
-   At K = 16 the last rise is printed. Past 16 the curve has no point, and what says so is
-   gray: a dashed stub from the last point ends in "?". (Until the fifth cold read of
+   At K = 16 the last rise is printed. Past 16 the curve has no point and the slide draws no
+   level: from the right end of the line that has climbed, a dashed arrow in its amber
+   points up to a "?" (click 6; a gray stub and a level at its end until 2026-12-07). (Until the fifth cold read of
    2026-12-04 the K axis also ran on dashed past 16, three faint dashes at its right end
    that read as a line left over.)
-   Their marks, which the slide opens on and which go at once, stand as slide 9 left them:
-   the arrow and its two rows stepped back.
    The head: what the result hangs under, the question of result 1, is the topic, fainter;
    the slide's own question behind it has the color of the text (as on slide 12). */
 .p2-k .dk-result__ask:not(.p2-k__asks) { color: var(--c-dim); }
-.p2-svg .p2-k__theirs .p2-c__gloss { opacity: .4; }
 .p2-svg .p2-k__seg, .p2-svg .p2-k__glow { fill: none; stroke: var(--c-hidden); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .p2-svg .p2-k__glow { stroke-width: 14; filter: blur(7px); }
 .p2-svg [data-ceiling="k"] .dk-ceiling__line { stroke-dasharray: 12 10; stroke-linecap: butt; }
 .p2-svg [data-ceiling="k"].p2-is-past .dk-ceiling__line { stroke: var(--c-dim); opacity: .6; }
+/* The level's words (core/kit.js sets a line's value in the mono face, for a number), and
+   the line that climbs on click 6, dashed as the level is, with its words left of it. */
+.p2-svg [data-ceiling="k"] .dk-ceiling__value { font-family: var(--font-sans); }
+.p2-svg [data-ceiling="k"].p2-is-past .dk-ceiling__value { fill: var(--c-dim); }
+.p2-svg [data-ceiling="k-now"] .dk-ceiling__line { stroke-dasharray: 12 10; stroke-linecap: butt; }
+.p2-svg .p2-k__now { fill: var(--c-hidden); font-weight: 600; }
+/* The caption: a step's sentence at the top, as on every result slide (the entrance's
+   block has two rows, the second arriving on click 1); the answer to
+   RQ1 (click 7) takes two rows there and stays, and the practice (click 8) stands
+   in a row of its own under it, which reaches a little under the stage's last row (its
+   wrapper carries data-bleed), as slide 11's does. */
+.p2-k .dk-says { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; row-gap: var(--sp-2); align-content: start; }
+.p2-k [data-says="answer"], .p2-k__rec { position: static; grid-column: 1; }
+.p2-k [data-says="answer"] { grid-row: 1; }
+.p2-k__rec { grid-row: 2; }
 .p2-svg .p2-k__tag { fill: var(--c-hidden); font-weight: 600; }
 .p2-svg .p2-k__point { fill: var(--c-hidden); }
 .p2-svg .p2-k__value { fill: var(--c-hidden); font-weight: 600; }
 .p2-svg .p2-k__adds { fill: var(--c-text); font: 600 var(--fs-1) var(--font-mono); }
-.p2-svg .p2-k__past path { fill: none; stroke: var(--c-dim); stroke-width: 4; stroke-dasharray: 8 8; stroke-linecap: round; }
-.p2-svg .p2-k__past .p2-k__ask { fill: var(--c-dim); font: 600 var(--fs-1) var(--font-mono); }
+.p2-svg .p2-k__past path { fill: none; stroke: var(--c-hidden); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.p2-svg .p2-k__past .p2-k__rise { stroke-dasharray: 2 8; }
+.p2-svg .p2-k__past .p2-k__ask { fill: var(--c-hidden); font: 600 var(--fs-1) var(--font-mono); }
 .p2-k__label { position: absolute; display: flex; align-items: center; column-gap: var(--sp-3); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
 .p2-k__label .dk-chip { line-height: 28px; white-space: nowrap; }

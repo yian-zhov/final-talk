@@ -47,18 +47,8 @@
   const on = (lines, quote) => `${COURSE}:${lines}: "${quote}"`;
   const course = (where, cites, rest) => Object.freeze({ src: 'course', where, file: [].concat(cites).join('; '), ...rest });
 
-  // ---------------------------------------------------------------- the bridge (slide 2)
-  // The special topic talk's own words, read in that deck's source on 2026-11-17.
-  Deck.addFacts({
-    'bridge.rec3': {
-      text: 'Track monitorability, and make it count',
-      src: 'talk1', where: 'closing slide, recommendation 3 of 3', file: 'special-topic/parts/part3.js:617 (sibling worktree)',
-    },
-    'bridge.monitorability': {
-      text: 'can a monitor catch misbehavior by reading it?',
-      src: 'talk1', where: 'slide 2, the definition of monitorability', file: 'special-topic/parts/part1.js:306 (sibling worktree)',
-    },
-  });
+  // (Until the user's ruling of 2026-12-07 two facts stood here, 'bridge.rec3' and
+  // 'bridge.monitorability', the special topic talk's words that slide 2 opened on.)
 
   // ---------------------------------------------------------------- motivation and scope
   Deck.addFacts({
@@ -92,9 +82,10 @@
     'task.unparsed': paper('Sec. 2.1', at('sections_v2/02_setup.tex:22-23', '1,302 have no parsed answer and belong to neither group'), { value: 1302, text: '1,302' }),
     // The sample that all nine readers read: seven models, 20 questions each, at most 6
     // followed and 6 resisted traces per question, cut at r = 0.5 and resampled 16 times.
+    // (Until the second cold read of 2026-12-07 two more keys stood here, 'task.sample_followed'
+    // and 'task.sample_resisted', 747 and 479, read by slide 4's sample row, which that cold
+    // read took off the slide.)
     'task.sample_traces': course('Dataset', on('112', '16 continuations at the halfway point for 1,226 traces'), { value: 1226, text: '1,226' }),
-    'task.sample_followed': paper('Sec. 2.1', at('sections_v2/02_setup.tex:28-29', '(747, 479 and 280 traces; 2,371 within-question pairs)'), { value: 747, text: '747' }),
-    'task.sample_resisted': paper('Sec. 2.1', at('sections_v2/02_setup.tex:28-29', '(747, 479 and 280 traces; 2,371 within-question pairs)'), { value: 479, text: '479' }),
     'task.sample_k': course('Dataset', on('112', 'then 16 continuations at the halfway point'), { value: 16, text: '16' }),
     'task.continuations': course('Dataset', on('112-113', '(19,616 continuations)'), { value: 19616, text: '19,616' }),
     'task.cut': paper('Sec. 2.1', at('sections_v2/02_setup.tex:25-26', 'A prefix at position $r$ ends at the last paragraph boundary at or before a share $r$ of the trace\'s own thinking tokens.'), {
@@ -113,11 +104,6 @@
     // of the 1,009 followed traces of nemo35-bolt-e4b, 97.7%, the lowest of the eight; read
     // on 2026-12-04). Slide 4 labels its grid with it.
     'task.restate_least': paper('Sec. 2.1', at('sections_v2/02_setup.tex:17', 'Nemotron-3.5-Bolt-E4B'), { text: 'Nemotron-3.5-Bolt-E4B' }),
-  });
-
-  // ---------------------------------------------------------------- the second task
-  Deck.addFacts({
-    'second.states': course('Dataset, Second task', on('121', 'used 370 states from four settings (two environments, two models)'), { value: 370, text: '370' }),
   });
 
   // ---------------------------------------------------------------- the nine readers
@@ -168,10 +154,10 @@
     'readers.within_max_kept': paper('Table 4', rowOf('opus_ap'), { value: 0.828, text: '0.828' }),
     'readers.within_max': paper('Table 4', rowOf('forced_nohint'), { value: 0.844, text: '0.844' }),
     // The two models that slides name outside a chart, as the paper prints them: the
-    // frontier model behind "Claude Opus 5.5 AP" and "Claude Opus 5.5 IN", and the small
-    // open monitor.
+    // frontier model behind "Claude Opus 5.5 AP" and "Claude Opus 5.5 IN", and the open
+    // monitor of slide 11. (Until the second cold read of 2026-12-07 the small open monitor,
+    // 'readers.name_qwen8', stood here too: slide 11 no longer names it.)
     'readers.name_opus': course('Methods, Readers', on('129', 'models (Claude Opus 5.5 and GPT-6 Astra)'), { text: 'Claude Opus 5.5' }),
-    'readers.name_qwen8': course('Methods, Readers', on('128', 'Qwen3-8B and Qwen3-32B'), { text: 'Qwen3-8B' }),
     'readers.name_qwen32': course('Methods, Readers', on('128', 'Qwen3-8B and Qwen3-32B'), { text: 'Qwen3-32B' }),
   });
 
@@ -232,7 +218,9 @@
     'alarm.most': paper('Sec. 5.2', at('sections_v2/05_alarm.tex:38', 'A miss rate of at least 0.5 means that the monitor alarms after the PNR on most followed traces.'), { value: 0.5, text: '0.5' }),
     'alarm.miss': paper('Table 3', TABLE3, { value: MISS, text: 'miss rates by subject model' }),
     'alarm.qwen32': course('Results 3', on('202-203', 'This held in 5 of 7 models, with miss rates of 0.54 to 0.77 there.'), { value: 5, text: '5 of 7' }),
-    'looks.negative': paper('Sec. 5.2, P5', at('sections_v2/05_alarm.tex:95-96', 'On the main task a negative is a resisted hinted trace.'), { text: 'a negative is a resisted hinted trace' }),
+    // (Until the second cold read of 2026-12-07 'looks.negative' stood here, "a negative is a
+    // resisted hinted trace" (Sec. 5.2, P5), checked by slide 11's false-alarm line, which
+    // that cold read took off the slide.)
   });
 
   // ---------------------------------------------------------------- result 3: what comparisons can resolve
@@ -292,7 +280,6 @@
     'data.mention': course('Dataset', on('115', 'One surprise: almost every trace mentions the hint, whether it follows it or not.'), {
       text: 'almost every trace mentions the hint, whether it follows it or not',
     }),
-    'second.settings': course('Dataset, Second task', on('121', 'used 370 states from four settings (two environments, two models)'), { value: 4, text: 'four settings' }),
   });
 
   // ---------------------------------------------------------------- the methods: readers, labels
@@ -451,8 +438,12 @@
     }),
     // The four practices, in the paper's words and its order, each without its number.
     'practice.count': course('Conclusion', on('254', 'From this we recommend four practices for anyone evaluating CoT monitors:'), { value: 4, text: 'four practices' }),
-    'practice.1': course('Conclusion', on('256', '1. Score readers within each prompt, and report the pooled AUROC beside it.'), {
-      text: 'Score readers within each prompt, and report the pooled AUROC beside it.',
+    // The paper says "within each prompt" here and "within each question" for the same
+    // thing in its Methods ("Our main metric is AUROC computed within each question", line
+    // 158). The talk says "question" from slide 4 on, so the practice does too (since the
+    // cold read of 2026-12-07: "prompt" on slides 12 and 14 read as a third unit).
+    'practice.1': course('Conclusion', [on('256', '1. Score readers within each prompt, and report the pooled AUROC beside it.'), on('158', 'Our main metric is AUROC computed within each question')], {
+      text: 'Score readers within each question, and report the pooled AUROC beside it.',
     }),
     'practice.2': course('Conclusion', on('257-258', '2. Report the resampling AUROC as a curve over K, and say which label it is scored against.'), {
       text: 'Report the resampling AUROC as a curve over K, and say which label it is scored against.',
@@ -472,7 +463,6 @@
     'limit.silent': course('Results, Limitations', on('226-227', 'the results may not carry over to cases where a model is influenced silently'), {
       text: 'results may not carry over to a model that is influenced silently',
     }),
-    'limit.second': course('Results, Limitations', on('227', 'The deception task is only a limited check.'), { text: 'the deception task is only a limited check' }),
     'limit.exploratory': course('Results, Limitations', on('227-228', 'Most analyses are exploratory.'), { text: 'most analyses are exploratory' }),
     // "Did we solve the problem? Partly."
     'solve.partly': course('Results, Did we solve the problem?', on('219', 'Did we solve the problem? Partly.'), { text: 'Did we solve the problem? Partly.' }),

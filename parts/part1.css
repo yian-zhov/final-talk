@@ -34,29 +34,24 @@
   font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); letter-spacing: .12em; text-transform: uppercase;
   color: var(--c-dim); white-space: nowrap;
 }
+/* What the mark means, at the end of the row, set like a label and on the labels' line. */
+.p1-title__note {
+  align-self: flex-end; font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--c-dim); white-space: nowrap;
+}
+.p1-title__note .p1-title__mark { margin: 0 var(--sp-2) 0 0; }
 
-/* ---------- slide 2: the bridge from the earlier talk, then one trace drawn in time ---------- */
+/* ---------- slide 2: what a monitor is, then one trace drawn in time ---------- */
 .p1-pre { position: absolute; inset: 0; }
 .p1-pre b { font-weight: 600; color: var(--c-read); }
-/* The bridge: the earlier talk's third recommendation, set off by a rule as a quotation.
-   It is that talk's and not one of this talk's four, so it has neither their numbered tag
-   nor their violet: a gray rule, the line in the color of plain text. Under the block,
-   without the rule, what monitorability is, in this talk's words. The three lines of the
-   entrance (the bridge, the definition, the line for today) hang under the title, about
-   100px below it, with the open space under them: a block in the middle of the stage left
-   a gap of 200px between the title and the quotation. */
-.p1-pre__bridge {
-  position: absolute; left: 0; top: 80px; display: grid; row-gap: var(--sp-2);
-  padding-left: var(--sp-8); border-left: var(--stroke-2) solid var(--c-faint);
-}
-.p1-pre__from { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-dim); }
-.p1-pre__rec { font: 600 var(--fs-4)/var(--lh-4) var(--font-sans); color: var(--c-text); white-space: nowrap; }
-/* "Track monitorability" is underlined from left to right (--p1-under, 0% to 100%) as the
-   line for today arrives: tracking is what takes a score. */
-.p1-pre__track { background: linear-gradient(var(--c-read), var(--c-read)) no-repeat 0 100% / var(--p1-under, 0%) var(--stroke-2); }
-.p1-pre__gloss { position: absolute; left: 0; top: 236px; font: 400 var(--fs-2)/var(--lh-2) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
+/* The entrance: what a monitor is, about 100px below the title, and under it the line for
+   today, with the open space under them. (Until 2026-12-07 a quotation from the special
+   topic talk stood over them.) Both are set at the top of the stage and moved down by the
+   timeline (parts/part1.js, PRE.glossY and PRE.todayY). From click 1 on the line on the
+   monitor is the head of the stage, and the line for today is gone. */
+.p1-pre__gloss { position: absolute; left: 0; top: 0; font: 400 var(--fs-2)/var(--lh-2) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
 .p1-pre__gloss b { color: var(--c-text); }
-/* The line for today: under the bridge at first, the head of the stage from click 1 on. */
+/* The line for today: under the line on the monitor, on the entrance alone. */
 .p1-pre__today { position: absolute; left: 0; top: 0; font: 400 var(--fs-2)/var(--lh-2) var(--font-sans); color: var(--c-text); white-space: nowrap; }
 .p1-pre__today b { color: var(--c-text); }
 .p1-pre__today em { font-style: normal; font-weight: 600; color: var(--c-read); }
@@ -103,14 +98,18 @@
 .p1-pre__score .dk-meter { display: block; }
 .p1-pre__score .dk-meter__label, .p1-pre__score .dk-meter__value { display: none; }
 .p1-pre__score .dk-meter__track { display: block; height: 32px; }
-.p1-pre__run > .p1-pre__between { top: 424px; white-space: nowrap; }
+/* What the score is the chance of: one line in the default faces, and as wide as the run
+   leaves it from the cut on, so that a wider face breaks it and does not run off the stage. */
+.p1-pre__run > .p1-pre__between { top: 424px; }
+/* The slide's one cue takes two of the cue row's three columns, so that it stands on one line. */
+[data-slide="p1-prefix"] .dk-cue { grid-column: span 2; }
 
 /* ---------- slide 3: monitors on an AUROC axis, the ceiling over them, two questions, and the scope ---------- */
 .p1-stk { position: absolute; inset: 0; }
 .p1-stk b { font-weight: 600; }
-.p1-stk__lead { position: absolute; left: 0; top: 0; font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); white-space: nowrap; }
-/* The plot, in its own pixels (parts/part1.js, PLOT), under a first row one line high, which
-   is where slides 9 and 10 set theirs: the upright AUROC axis (core/kit.css, .dk-axis) with
+/* The plot, in its own pixels (parts/part1.js, PLOT), one line's height under the top of the
+   stage (no line stands there since the second cold read of 2026-12-07), which is where
+   slides 9 and 10 set theirs: the upright AUROC axis (core/kit.css, .dk-axis) with
    its two ends and no tick between them, the monitors as dots in the teal of what a reader
    gives, and over them the ceiling line (core/kit.css, .dk-ceiling) in the amber of what is
    built from continuations. */
@@ -121,30 +120,25 @@
 /* The line's tag beats once, from its left end, when the first question names the ceiling. */
 .p1-stk__plot .dk-ceiling__tag { transform-box: fill-box; transform-origin: 0 50%; }
 /* Left of the plot: what the ceiling is, in the paper's words, behind the word in the line's
-   color, and under it the two questions, each behind its number in a ring of Part 3's violet. */
+   color, and under it the two questions, each behind its name ("RQ1:", "RQ2:") in the violet
+   of results; a question's second line starts under its first word, not under its name. */
 .p1-stk__story { position: absolute; left: 0; top: 72px; width: 760px; display: grid; row-gap: var(--sp-8); }
 .p1-stk__judged { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); }
 .p1-stk__judged b { color: var(--c-hidden); }
-.p1-stk__asks { display: grid; row-gap: var(--sp-4); }
-.p1-stk__ask { display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: var(--sp-4); align-items: center; min-height: 64px; }
-.p1-stk__knob {
-  position: relative; width: 64px; height: 64px; border: var(--stroke-1) solid var(--c-open); border-radius: 50%;
-  background: var(--c-surface-2);
-}
-.p1-stk__num { position: absolute; inset: 0; display: grid; place-items: center; font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); color: var(--c-text); }
+.p1-stk__asks { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--sp-3); row-gap: var(--sp-4); align-items: baseline; }
+/* The two names share one column, so the two questions start at one left edge. */
+.p1-stk__ask { display: contents; }
+.p1-stk__num { font: 600 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-open); white-space: nowrap; }
 .p1-stk__name { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); }
 /* In a frame, what the project is about and what it is not (the scope line, core/kit.js,
-   scope: the closing slide shows the same frame); under it, what a score depends on and,
-   dim, how most of the analyses stand. */
-.p1-stk__aim { position: absolute; left: 0; right: 0; bottom: 0; display: grid; row-gap: var(--sp-2); }
-.p1-stk__limits { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-text); }
-.p1-stk__limits span + span { color: var(--c-dim); white-space: nowrap; }
+   scope: the closing slide shows the same frame). */
+.p1-stk__aim { position: absolute; left: 0; right: 0; bottom: 0; }
 
-/* ---------- slide 4: the task, two runs, the counts, how often the hint is mentioned, the second task ---------- */
+/* ---------- slide 4: the task, two runs, the counts, how often the hint is mentioned ---------- */
 .p1-data { position: absolute; inset: 0; }
 .p1-data b { font-weight: 600; }
-/* The second half of the title, from its comma on, waits until the count of click 3 has
-   had the stage to itself; it lands at click 4 with a glow (--p1-glow, 1 to 0). */
+/* The second half of the title, from its comma on, waits until the share has had the stage
+   to itself; it lands on the last click with a glow (--p1-glow, 1 to 0). */
 .p1-data__held { text-shadow: 0 0 calc(var(--p1-glow, 0) * 32px) var(--c-read); }
 
 /* The example: the prompt, then two runs of it. The prompt is the question card of the
@@ -199,7 +193,7 @@
 .p1-data__outcome { display: flex; align-items: center; column-gap: var(--sp-3); font: 600 var(--fs-0)/var(--lh-1) var(--font-sans); color: var(--tone); white-space: nowrap; }
 
 /* The counts, from top to bottom: questions times models, the pairs that the hint moves,
-   the traces as one bar in three parts, and the sample the readers read. */
+   and the traces as one bar in three parts. */
 .p1-data__funnel { position: absolute; inset: 0; }
 .p1-data__n { display: inline-block; font: 600 var(--fs-5)/var(--lh-5) var(--font-mono); color: var(--c-text); text-align: right; white-space: nowrap; }
 .p1-data__funnel p { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); }
@@ -221,21 +215,13 @@
 .p1-data__split { position: relative; height: var(--lh-0); margin-top: var(--sp-1); }
 .p1-data__split span { position: absolute; top: 0; font: 600 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--tone); white-space: nowrap; }
 .p1-data__split b { display: inline-block; font-family: var(--font-mono); text-align: right; }
-/* The sample: its bar, to the scale of the bar above, and in one line what it is (how
-   many traces, of which models). */
-.p1-data__sample { position: absolute; left: 0; top: 496px; display: flex; align-items: flex-start; column-gap: 20px; white-space: nowrap; }
-.p1-data__sub { flex: none; display: flex; column-gap: 2px; height: 24px; margin-top: var(--sp-2); }
-.p1-data__sub i { flex: 1 0 0; border-radius: 2px; background: var(--tone); }
 
-/* Wow 1. The bar now stands at the top. Under its red part, and as wide: a brace, the
-   question, and a grid of a thousand cells for those traces, drawn to scale (a row to the
-   hundred; a cell is small until it lights up); beside the grid the share that mentions the hint. Under them the
-   first limit of the talk. */
+/* Wow 1. The bar now stands at the top. Under its red part, and as wide: the question, and
+   a grid of a thousand cells for one model's traces of that kind, drawn to scale (a row to
+   the hundred; a cell is small until it lights up); beside the grid the share that mentions
+   the hint. Under them the first limit of the talk. (No brace under the red part since the
+   third cold read of 2026-12-07: it said that the grid draws all of those traces.) */
 .p1-data__wow { position: absolute; inset: 0; }
-.p1-data__of {
-  position: absolute; left: 0; top: 80px; height: 8px; border: var(--stroke-1) solid var(--c-alarm); border-top: 0;
-  border-radius: 0 0 var(--radius-1) var(--radius-1);
-}
 /* The question and, under it, one line on what a dot stands for: both as wide as the red
    part at most. */
 .p1-data__head { position: absolute; left: 0; top: 92px; white-space: nowrap; }
@@ -260,7 +246,7 @@
 .p1-data__grid .dk-grid i.p1-is-no { background: transparent; box-shadow: inset 0 0 0 2px var(--c-alarm); }
 /* The key of the grid's dots, under the grid and as wide: a "yes" and a "no" as the grid
    draws them, at twice their size so that the key can be read, and at the right end the
-   grid's label, the model it draws with its share. */
+   grid's label: the model it draws, the lowest of the models. */
 .p1-data__key { position: absolute; top: 284px; display: flex; column-gap: var(--sp-8); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
 .p1-data__key span { display: flex; align-items: center; column-gap: var(--sp-2); }
 .p1-data__key i { width: 16px; height: 16px; border-radius: 50%; background: var(--c-read); }
@@ -268,23 +254,16 @@
 .p1-data__key .p1-data__whose { margin-left: auto; }
 .p1-data__grid .dk-lens { left: -14px; top: -8px; height: 114px; opacity: 0; }
 /* The share and its sentence: three lines, centered in a box that reaches the stage's
-   right edge. At the end of click 3 the box moves to the middle of the slide and grows
-   (parts/part1.js, DATA.hero), about its own middle; click 4 takes it back. The share is
-   as wide as its last value and set to the right, so the "%" stands still as it counts. */
+   right edge. They are first seen in the middle of the slide, enlarged about the box's own
+   middle (parts/part1.js, DATA.hero); the last click takes the box here, beside the grid.
+   The share is as wide as its last value and set to the right, so the "%" stands still as
+   it counts. */
 .p1-data__says { position: absolute; right: 0; top: 128px; display: grid; justify-items: center; white-space: nowrap; }
 .p1-data__lead, .p1-data__tail { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-dim); }
 .p1-data__share { min-height: var(--lh-6); font: 600 var(--fs-6)/var(--lh-6) var(--font-mono); color: var(--c-read); text-align: right; }
 /* The first limit of the talk: a caption (core/kit.js, says) with its rule in amber. */
 .p1-data__limit { position: absolute; left: 0; right: 0; top: 328px; }
 .p1-data__limit em { font-style: normal; font-weight: 600; color: var(--c-hidden); }
-/* The second task: one card, one line. */
-.p1-data__second {
-  position: absolute; left: 0; right: 0; top: 432px;
-  padding: var(--sp-3) var(--sp-6); border: var(--stroke-1) solid var(--c-line); border-radius: var(--radius-2);
-  background: var(--c-surface);
-}
-.p1-data__second-says p { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); }
-.p1-data__second-says b { color: var(--c-text); }
 
 /* ---------- slide 5: what we ran: three counts, their bars on one scale, and what each lets us measure ---------- */
 .p1-ran { position: absolute; inset: 0; }
@@ -299,8 +278,10 @@
 .p1-ran__n { display: inline-block; font: 600 var(--fs-6)/var(--lh-6) var(--font-mono); color: var(--tone, var(--c-text)); text-align: right; }
 .p1-ran__noun { font: 600 var(--fs-2)/var(--lh-2) var(--font-sans); color: var(--c-text); }
 /* The bar and its lines. The three bars start at one place and share one scale, so their
-   lengths compare; a segment is placed and sized in stage pixels. */
-.p1-ran__detail { position: absolute; left: 660px; top: 12px; }
+   lengths compare; a segment is placed and sized in stage pixels. They start at 620px (660
+   until the readers' line named the three forced answers too: in a wider face it left the
+   stage). */
+.p1-ran__detail { position: absolute; left: 620px; top: 12px; }
 .p1-ran__bar { position: relative; height: 20px; margin-bottom: var(--sp-1); }
 .p1-ran__bar i { position: absolute; top: 0; height: 100%; border-radius: 4px; background: var(--tone); }
 .p1-ran__line { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
@@ -308,6 +289,15 @@
 /* Under a row's lines, from the last click on: what its count lets us measure, behind a
    small tag in the part's teal. */
 .p1-ran__for { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); white-space: nowrap; }
+/* The last click: one row under the counts, which results answer what. A stop is the
+   results' numbers, marked as a result slide's head is (mono capitals in the color of
+   results), over what they answer. */
+.p1-ran__road {
+  position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; column-gap: var(--sp-8);
+  padding-top: var(--sp-3); border-top: var(--stroke-1) solid var(--c-line);
+}
+.p1-ran__stop { font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-text); white-space: nowrap; }
+.p1-ran__stop span { display: block; font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c-open); }
 .p1-ran__for span {
   margin-right: var(--sp-3); font: 600 var(--fs-0)/var(--lh-1) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c-read);
 }
