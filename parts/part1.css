@@ -117,6 +117,10 @@
 .p1-stk__plot text { font: 400 var(--fs-0) var(--font-sans); fill: var(--c-dim); }
 .p1-stk__plot .p1-stk__monitor { fill: var(--c-read); transform-box: fill-box; transform-origin: center; }
 .p1-stk__plot .p1-stk__who { fill: var(--c-read); text-anchor: middle; }
+/* Under the plot, from the axis on: what an AUROC measures, two lines in the color of the
+   text behind the word in the weight of a term. */
+.p1-stk__plot .p1-stk__is text { fill: var(--c-text); }
+.p1-stk__plot .p1-stk__is .p1-stk__term { font-weight: 600; }
 /* The line's tag beats once, from its left end, when the first question names the ceiling. */
 .p1-stk__plot .dk-ceiling__tag { transform-box: fill-box; transform-origin: 0 50%; }
 /* Left of the plot: what the ceiling is, in the paper's words, behind the word in the line's
@@ -126,6 +130,9 @@
 .p1-stk__judged { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); }
 .p1-stk__judged b { color: var(--c-hidden); }
 .p1-stk__asks { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: var(--sp-3); row-gap: var(--sp-4); align-items: baseline; }
+/* Over the two questions, across both columns: what their names' letters stand for, a small
+   head in the violet of the names. */
+.p1-stk__rq { grid-column: 1 / -1; font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c-open); }
 /* The two names share one column, so the two questions start at one left edge. */
 .p1-stk__ask { display: contents; }
 .p1-stk__num { font: 600 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-open); white-space: nowrap; }

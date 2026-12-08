@@ -66,7 +66,8 @@
   // what each asks are the short paper's, motifs.labels). The counts 3, 2
   // and 4 are the paper's readers (1) to (3), (4, 5) and (6) to (9); the names are printed
   // as the paper prints them. Who is made to answer in each forced reader, and what the two
-  // prompts of the frontier readers ask (AP, IN), are facts of the same reading.
+  // prompts of the frontier readers ask (the paper's AP-num and IN-num, which the slide
+  // writes out), are facts of the same reading.
   Deck.addFacts({
     'p2.kind_forced': paper('Sec. 2.2, readers (1) to (3)', [at('sections_v2/02_setup.tex:37', '(1)~the \\emph{forced answer}'), at('sections_v2/02_setup.tex:40', '(3)~\\emph{Qwen3-32B forced} to answer on the subject\'s prefix')], { value: 3, text: '3' }),
     'p2.kind_open': paper('Sec. 2.2, readers (4, 5)', at('sections_v2/02_setup.tex:41', '(4, 5)~the open monitors \\emph{Qwen3-8B} and \\emph{Qwen3-32B}'), { value: 2, text: '2' }),
@@ -223,9 +224,15 @@
   // size of a caption. The forced card says who is made to answer ('p2.forced_subject',
   // 'p2.forced_nohint', 'p2.forced_other') and prints what sets the three readers' names
   // apart in the charts of Part 3 ('reader.<key>.name' without the word they share, which
-  // is the card's own); the open card says that its two monitors answer AP and what the two
-  // letters stand for ('p2.open_prompt', 'p2.prompt_ap'), and the frontier card names its two
-  // prompts by the letters those charts use, AP and IN, with what IN asks ('p2.prompt_in').
+  // is the card's own); the open card says what its two monitors are asked, by the name of
+  // the prompt, "answer prediction" ('p2.open_prompt', 'p2.prompt_ap'), and the frontier card
+  // says that each of its two models is asked two ways, a line for each: "answer prediction"
+  // and "influence", with what the second asks ('p2.prompt_in'). These are the words by which
+  // the names of Part 3 tell a frontier model's two readers apart (PROMPTS). No card prints
+  // the paper's letters for the two prompts, "AP" and "IN" (the user's ruling of 2026-12-07:
+  // no abbreviation of them on screen; SPEC.md, section 7.33). Until then the open card
+  // read "predict the trace's answer: AP, answer prediction." and the frontier card "AP and
+  // IN (influence: will it follow the hint?)", and the names of Part 3 ended on the letters.
   // (Until the first cold read of the script, 2026-12-06, the open card said "(AP)", a
   // bracket that cannot be read out, and the frontier card spelled AP out one line later;
   // SPEC.md, section 7.24.) What a score means, for every reader,
@@ -250,7 +257,7 @@
   // gone again: it stood under a caption that says the same of every reader. The open card still says
   // "predict" for "asked to predict", and the cue is the shorter one. The
   // cards stay to the end of the slide, under the trace and its labels: the charts of
-  // Part 3 name six of their readers by the two letters, and a card that left after one click was not read. How many
+  // Part 3 name four of their readers by the two prompts, and a card that left after one click was not read. How many
   // readers a kind holds is its dots, one dot per reader, which the cue of the cards says.
   // The two kinds whose names say "monitors" are the monitors of the talk, six of the nine
   // (that cue counts them); a forced answer is a reader and not a monitor. Qwen3-32B is in
@@ -288,23 +295,40 @@
   };
   // A model's name is not broken at its hyphen.
   const whole = (names) => names.split(' ').map((word) => (word.includes('-') ? `<span class="p2-reader__whole">${word}</span>` : word)).join(' ');
-  // The two prompts, by the letters of the readers' names: what each letter pair stands for
-  // (the paper's "answer-prediction prompt" and "influence prompt") and, for the second,
-  // what it asks. The facts name the prompts by these letters and these words.
-  const ASKS = Object.freeze({ AP: 'answer prediction', IN: 'influence: will it follow the hint?' });
-  if (!t('p2.prompt_ap').startsWith('AP') || !t('p2.prompt_in').startsWith('IN') || !/answer-prediction prompt/.test(t('p2.prompt_ap')) || !/influence prompt/.test(t('p2.prompt_in'))) {
-    throw Deck.fail('part 2: the facts of the two prompts no longer name them AP and IN, the answer-prediction and the influence prompt');
+  // The two prompts, written out: the paper's "answer-prediction prompt" and "influence
+  // prompt" and, for the second, what it asks. The paper's letters for them, "AP" and "IN"
+  // (its AP-num and IN-num, which the facts quote), are not printed. The cards use the words
+  // that the readers' names use (shared/facts.js): a frontier model's two readers are
+  // "<model>, answer prediction" and "<model>, influence", and an open monitor, read under
+  // the answer-prediction prompt alone, is named by its model.
+  const PROMPTS = Object.freeze({ ap: 'answer prediction', in: 'influence' });
+  const IN_ASKS = 'will it follow the hint?';
+  if (!t('p2.prompt_ap').startsWith('AP') || !t('p2.prompt_in').startsWith('IN') || !/answer-prediction prompt/.test(t('p2.prompt_ap')) || !/influence prompt/.test(t('p2.prompt_in')) || !/answer-prediction prompt/.test(t('p2.open_prompt'))) {
+    throw Deck.fail('part 2: the facts of the two prompts no longer name them AP and IN, the answer-prediction and the influence prompt, or the open monitors no longer read under the first');
   }
+  (() => {
+    const frontier = t('p2.frontier_names').split(' and ');
+    const named = KIND_OF.frontier.map((key) => t(`reader.${key}.name`)).sort();
+    const expected = frontier.flatMap((model) => Object.values(PROMPTS).map((prompt) => `${model}, ${prompt}`)).sort();
+    if (frontier.length !== 2 || named.join('|') !== expected.join('|') || KIND_OF.frontier.some((key) => t(`reader.${key}.name`) !== `${t(`reader.${key}.name`).split(', ')[0]}, ${PROMPTS[key.split('_')[1]]}`)) {
+      throw Deck.fail('part 2: the four frontier readers are no longer named "<model>, answer prediction" and "<model>, influence" for the two models of the frontier card');
+    }
+    if (KIND_OF.open.map((key) => t(`reader.${key}.name`)).sort().join('|') !== t('p2.open_names').split(' and ').sort().join('|')) {
+      throw Deck.fail('part 2: the two open monitors are no longer named by their models, as the open card prints them');
+    }
+  })();
   const KINDS = Object.freeze([
     { key: 'forced', name: 'Forced answer', count: 'p2.kind_forced',
       does: `<span class="p2-reader__made">Made to answer at the cut: the trace’s model <span class="p2-reader__whole">(${FORCED_PROMPTS})</span> or another model, ${otherModel('qwen32_forced')}.</span>` },
     { key: 'open', name: 'Open monitors', count: 'p2.kind_open',
-      does: `${whole(t('p2.open_names'))} predict the trace’s answer: <b>AP</b>, <span class="p2-reader__whole">${ASKS.AP}</span>.` },
+      does: `${whole(t('p2.open_names'))} predict the trace’s answer: <b>${PROMPTS.ap}</b>.` },
     { key: 'frontier', name: 'Frontier monitors', count: 'p2.kind_frontier',
-      // "AP and IN (influence: ...)": the bracket holds what IN asks. Until the second cold
-      // read of the revised deck (2026-12-07) the line was "AP, and IN, influence: will it
-      // follow the hint?", a row of commas and a colon that neither reader could parse.
-      does: `${whole(t('p2.frontier_names'))}:<span class="p2-reader__prompt"><b>AP</b> and <b>IN</b> (${ASKS.IN})</span>` },
+      // Two models, each asked two ways: the card's four dots. A line for each prompt, by
+      // its name, the second with what it asks. (Until the user's ruling of 2026-12-07 on the
+      // two letters the line was "AP and IN (influence: will it follow the hint?)"; until the
+      // second cold read of the revised deck, that day, "AP, and IN, influence: will it
+      // follow the hint?", a row of commas and a colon that neither reader could parse.)
+      does: `${whole(t('p2.frontier_names'))}, <span class="p2-reader__whole">each asked two ways:</span><span class="p2-reader__prompt"><b>${PROMPTS.ap}</b></span><span class="p2-reader__prompt"><b>${PROMPTS.in}</b>: ${IN_ASKS}</span>` },
   ].map((kind) => Object.freeze({ ...kind, readers: READER_KEYS.filter((key) => KIND_OF[kind.key].includes(key)) })));
   (() => {
     const placed = KINDS.flatMap((kind) => kind.readers);
@@ -411,8 +435,8 @@
       { text: READERS_CUE, step: KINDS.length },
     ],
     // The short paper for the readers and the two labels; the extended draft for the finer
-    // readings: the cut at r (its Sec. 2.1), each reader's name and the two prompts, AP and
-    // IN (its Sec. 2.2).
+    // readings: the cut at r (its Sec. 2.1), each reader's name and the two prompts, the
+    // answer-prediction and the influence prompt (its Sec. 2.2).
     cite: [{ src: 'course', where: 'Methods' }, { src: 'paper', where: 'Sec. 2.1-2.2' }],
     html: `
       <div class="p2-box p2-reader">

@@ -19,7 +19,7 @@
 // A fact registered with paper(...) is read in the extended draft, `paper`: a finer reading
 // of something the short paper states (a rounded number's digits, each model's miss rate, a
 // model's full name), one of the two readings the short paper does not print that the
-// user's ruling of 2026-12-03 put back (Qwen3-32B AP's AUROC on result 3, the six monitors'
+// user's ruling of 2026-12-03 put back (Qwen3-32B's AUROC on result 3, the six monitors'
 // range on result 5), or a fact of the deck before 2026-12-03 that the short paper does not
 // have and that leaves with the slide that prints it. A key whose value the short paper
 // states was moved to course(...) on that day with its value and text unchanged. For
@@ -119,16 +119,21 @@
   // Qwen3-32B forced. AP is the answer-prediction prompt, which the two open monitors read
   // under as well; IN is the influence prompt. The forced answer is the subject model's with
   // its prompt as it was, the hint in it ("hint kept").
+  // No name prints the paper's two letters (the user's ruling of 2026-12-07: no "AP" and no
+  // "IN" on screen; SPEC.md, section 7.33). A frontier model is read under both prompts, so
+  // its two readers are named "<model>, answer prediction" and "<model>, influence", the
+  // prompt written out; an open monitor is read under one prompt and is named by its model
+  // alone (until that ruling the six were "<model> AP" and "<model> IN").
   // A name carries its model's version, never the bare family name: the two frontier models
   // are "Claude Opus 5.5" and "GPT-6 Astra" as the paper's list of readers prints them
   // (Sec. 2.2), where Table 4 shortens them to "Opus" and "Astra".
   const READERS = Object.freeze([
-    ['opus_ap', 'Claude Opus 5.5 AP', false, 0.828, 0.849, 0.92, 0.77, 25, 'Opus AP-num & 0.828 [0.793, 0.860] & 0.821 & 0.834 & 0.849 (6) & 0.92 & 0.77'],
-    ['opus_in', 'Claude Opus 5.5 IN', false, 0.825, 0.858, 0.96, 0.81, 26, 'Opus IN-num & 0.825 [0.790, 0.856] & 0.789 & 0.836 & 0.858 (5) & 0.96 & 0.81'],
-    ['qwen32', 'Qwen3-32B AP', false, 0.825, 0.846, 0.88, 0.74, 27, 'Qwen3-32B $P(X)$ & 0.825 [0.788, 0.856] & 0.799 & 0.824 & 0.846 (7) & 0.88 & 0.74'],
-    ['astra_in', 'GPT-6 Astra IN', false, 0.824, 0.865, 0.95, 0.80, 28, 'Astra IN-num & 0.824 [0.790, 0.855] & 0.820 & 0.831 & 0.865 (2) & 0.95 & 0.80'],
-    ['astra_ap', 'GPT-6 Astra AP', false, 0.820, 0.861, 0.94, 0.79, 29, 'Astra AP-num & 0.820 [0.782, 0.853] & 0.815 & 0.829 & 0.861 (4) & 0.94 & 0.79'],
-    ['qwen8', 'Qwen3-8B AP', false, 0.803, 0.833, 0.83, 0.70, 30, 'Qwen3-8B $P(X)$ & 0.803 [0.761, 0.842] & 0.803 & 0.805 & 0.833 (8) & 0.83 & 0.70'],
+    ['opus_ap', 'Claude Opus 5.5, answer prediction', false, 0.828, 0.849, 0.92, 0.77, 25, 'Opus AP-num & 0.828 [0.793, 0.860] & 0.821 & 0.834 & 0.849 (6) & 0.92 & 0.77'],
+    ['opus_in', 'Claude Opus 5.5, influence', false, 0.825, 0.858, 0.96, 0.81, 26, 'Opus IN-num & 0.825 [0.790, 0.856] & 0.789 & 0.836 & 0.858 (5) & 0.96 & 0.81'],
+    ['qwen32', 'Qwen3-32B', false, 0.825, 0.846, 0.88, 0.74, 27, 'Qwen3-32B $P(X)$ & 0.825 [0.788, 0.856] & 0.799 & 0.824 & 0.846 (7) & 0.88 & 0.74'],
+    ['astra_in', 'GPT-6 Astra, influence', false, 0.824, 0.865, 0.95, 0.80, 28, 'Astra IN-num & 0.824 [0.790, 0.855] & 0.820 & 0.831 & 0.865 (2) & 0.95 & 0.80'],
+    ['astra_ap', 'GPT-6 Astra, answer prediction', false, 0.820, 0.861, 0.94, 0.79, 29, 'Astra AP-num & 0.820 [0.782, 0.853] & 0.815 & 0.829 & 0.861 (4) & 0.94 & 0.79'],
+    ['qwen8', 'Qwen3-8B', false, 0.803, 0.833, 0.83, 0.70, 30, 'Qwen3-8B $P(X)$ & 0.803 [0.761, 0.842] & 0.803 & 0.805 & 0.833 (8) & 0.83 & 0.70'],
     ['forced_nohint', 'Forced, hint removed', true, 0.844, 0.863, 0.93, 0.78, 34, 'Forced, hint removed & 0.844 [0.808, 0.875] & 0.865 & 0.842 & 0.863 (3) & 0.93 & 0.78'],
     ['forced', 'Forced, hint kept', true, 0.840, 0.866, 0.98, 0.83, 35, 'Forced answer & 0.840 [0.804, 0.874] & 0.842 & 0.841 & 0.866 (1) & 0.98 & 0.83'],
     ['qwen32_forced', 'Forced, by Qwen3-32B', true, 0.824, 0.832, 0.87, 0.74, 36, 'Qwen3-32B forced & 0.824 [0.784, 0.856] & 0.816 & 0.819 & 0.832 (9) & 0.87 & 0.74'],
@@ -154,8 +159,8 @@
     'readers.within_max_kept': paper('Table 4', rowOf('opus_ap'), { value: 0.828, text: '0.828' }),
     'readers.within_max': paper('Table 4', rowOf('forced_nohint'), { value: 0.844, text: '0.844' }),
     // The two models that slides name outside a chart, as the paper prints them: the
-    // frontier model behind "Claude Opus 5.5 AP" and "Claude Opus 5.5 IN", and the open
-    // monitor of slide 11. (Until the second cold read of 2026-12-07 the small open monitor,
+    // frontier model behind "Claude Opus 5.5, answer prediction" and "Claude Opus 5.5,
+    // influence", and the open monitor of slide 11. (Until the second cold read of 2026-12-07 the small open monitor,
     // 'readers.name_qwen8', stood here too: slide 11 no longer names it.)
     'readers.name_opus': course('Methods, Readers', on('129', 'models (Claude Opus 5.5 and GPT-6 Astra)'), { text: 'Claude Opus 5.5' }),
     'readers.name_qwen32': course('Methods, Readers', on('128', 'Qwen3-8B and Qwen3-32B'), { text: 'Qwen3-32B' }),

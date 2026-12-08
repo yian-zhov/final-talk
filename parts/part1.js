@@ -19,8 +19,9 @@
   const v = (key) => Deck.fact(key).value;
 
   // The facts that only this part prints: plain words for what a source says in its own
-  // terms. All of them are facts of the short paper (`course`, the snapshot
-  // sources/course-paper/) since the content pass of 2026-12-03, which took the last two
+  // terms. All of them but one ('p1.auroc_plain', ahead of the list) are facts of the short
+  // paper (`course`, the snapshot sources/course-paper/) since the content pass of
+  // 2026-12-03, which took the last two
   // glosses of the extended draft off slide 4: each names the lines and the words of the
   // paper's text it stands on, in the form of shared/facts.js,
   // `sources/course-paper/cs6120-final-paper.txt:N-M: "words"`, and tools/selftest.mjs
@@ -33,6 +34,21 @@
   const COURSE = 'sources/course-paper/cs6120-final-paper.txt';
   const on = (lines, quote) => `${COURSE}:${lines}: "${quote}"`;
   const course = (where, cites, text) => ({ text, src: 'course', where, file: [].concat(cites).join('; ') });
+  // One reading of the extended draft (`paper`, the snapshot sources/paper-v2-tex/, cited in
+  // the form of shared/facts.js and looked up the same way): what an AUROC is, which the
+  // short paper uses and does not define. Slide 3 is where the talk first prints the word,
+  // on its axis, and says it in plain words there (the user's ruling of 2026-12-07: an
+  // abbreviation is readable where it first appears; SPEC.md, section 7.33). The draft's
+  // Table 1 defines it as a share of pairs, the positive scoring higher; the positive is a
+  // trace that follows the hint (a score is for "this trace will follow the hint"), the
+  // negative one that resists. Slide 7 shows those pairs (its 'p2.auroc_pairs' cites the
+  // same lines).
+  Deck.addFacts({
+    'p1.auroc_plain': Object.freeze({
+      src: 'paper', where: 'Table 1', text: 'how often a score ranks a trace that follows the hint above one that resists',
+      file: 'sources/paper-v2-tex/sections_v2/02_setup.tex:94-95: "Share of (positive, negative) pairs from the same cluster in which the positive scores higher"',
+    }),
+  });
   Deck.addFacts({
     'p1.cot_gloss': course('Introduction', on('20-21', 'Reasoning models write out their thinking, a chain of thought (CoT), before they give an answer.'),
       'the reasoning a model writes before it answers'),
@@ -444,7 +460,8 @@
   // the dots and the line carry no number and stand where the drawing wants them, in pixels
   // and from no fact.
   // Entrance: the monitors on the axis. The slide names an AUROC ahead of Part 2, which
-  // explains it: the two ends of the axis say what the number means. The dots' label points
+  // explains it: the two ends of the axis say what the number means, and two lines under
+  // the plot say in plain words what it measures (AUROC_IS). The dots' label points
   // to where the talk shows the AUROCs of our own monitors, result 5 (WHO); until the second
   // cold read of 2026-12-07 it said "(see Part 2)", and the room looked for them there.
   // Until that read a line over the plot defined a reader ("Reader: anything that turns a
@@ -455,7 +472,8 @@
   // the line was the second half of the paper's sentence, 'intro.judged', whose first half
   // is the slide's title).
   // Click 2: the paper's two questions, in its words and under its numbers, as "RQ1:" and
-  // "RQ2:" (motifs.questions); the line's tag beats once as the first one names it.
+  // "RQ2:" (motifs.questions), under a small head that spells the letters out, "Research
+  // questions"; the line's tag beats once as the first one names it.
   // Click 3: the scope line in its frame (kit.scope; the closing slide shows the same frame),
   // and nothing else. Until the second cold read of 2026-12-07 the paper's sentence on the
   // three choices that a score depends on stood under it ('intro.choices'): two of the
@@ -473,13 +491,29 @@
   // 2026-12-07 it read "AUROC" alone, and the room could not tell what a score of 1
   // separates from what.
   const AXIS_NAME = 'AUROC (follow vs resist)';
+  // What an AUROC measures, in plain words, under the plot, where the word first stands in
+  // the talk: two lines that open on the word as a term ('p1.auroc_plain'; the first ends
+  // on "a trace", so that the second holds the two kinds of trace). The words are those of
+  // slide 7's title, "AUROC is the share of pairs that a reader ranks correctly", said of
+  // one pair: "how often" for the share, "ranks ... above" for ranking a pair correctly,
+  // and the axis's "follow" and "resist" for the two traces of a pair. Until the user's
+  // ruling of 2026-12-07 the axis's name and its two ends were all the slide said of it.
+  const AUROC_IS = (() => {
+    const [word] = AXIS_NAME.split(' ');
+    const plain = t('p1.auroc_plain');
+    const cut = plain.indexOf(' that follows the hint above one that resists');
+    if (word !== 'AUROC' || cut < 0 || !/^how often a score ranks a trace$/.test(plain.slice(0, cut)) || !/positive scores higher/.test(Deck.fact('p1.auroc_plain').file)) {
+      throw Deck.fail('p1-stakes: the plain words for an AUROC no longer say how often a score ranks a trace that follows the hint above one that resists, on the extended draft’s share of pairs in which the positive scores higher');
+    }
+    return Object.freeze({ word, lines: Object.freeze([plain.slice(0, cut), plain.slice(cut + 1)]) });
+  })();
   // Geometry in the drawing's own pixels. The plot is the kit's (the axis at x0, from `top`
   // to `bottom`, and the line from x0 to x1). `ceiling` is the height at which the line rests
   // and `from` the height it comes down from; `monitors` are the dots, each [x, y], under the
   // line.
   const PLOT = Object.freeze({
     ...kit.AUROC_PLOT,
-    ceiling: 124, from: -24, r: 11, whoY: 296,
+    ceiling: 124, from: -24, r: 11, whoY: 296, isY: 420, isLine: 30,
     monitors: Object.freeze([[1196, 214], [1316, 188], [1436, 238], [1556, 202]].map((at) => Object.freeze(at))),
   });
   if (PLOT.monitors.some(([, y]) => y - PLOT.r <= PLOT.ceiling + 40 || y + PLOT.r >= PLOT.whoY - 24)) throw Deck.fail('p1-stakes: a monitor of the drawing no longer stands clear under the ceiling and over its label');
@@ -502,6 +536,12 @@
   // One of the questions: its name, "RQ1:" or "RQ2:", in the violet of results, then its
   // words. (Until the third cold read of 2026-12-07 a bare number in a ring: "question 1"
   // was then read as a question of the benchmark.)
+  // Over the two, a small head in that violet says what "RQ" stands for, where the letters
+  // first appear: "Research questions" (ASKS_HEAD; the user's ruling of 2026-12-07: an
+  // abbreviation is readable where it first appears; SPEC.md, section 7.33). The later
+  // slides that name a question by its number, 5, 10 and 14, keep "RQ1" and "RQ2".
+  const ASKS_HEAD = 'Research questions';
+  if (!QUESTIONS.every(({ n }) => RQ(n) === `${ASKS_HEAD.split(' ').map((word) => word[0].toUpperCase()).join('')}${n}`)) throw Deck.fail('p1-stakes: the head over the two questions no longer spells out the letters of their names');
   const askHtml = ({ n, ask }) => `
           <div class="p1-stk__ask" data-ask="${n}">
             <b class="p1-stk__num">${RQ(n)}:</b>
@@ -513,11 +553,16 @@
         ${kit.aurocAxis({ key: 'stakes', name: AXIS_NAME, ticks: [{ y: PLOT.top, text: `${SCALE.hi} = ${SCALE.hiSays}` }, { y: PLOT.bottom, text: `${SCALE.lo} = ${SCALE.loSays}` }] })}${PLOT.monitors.map(([x, y]) => `
         <circle class="p1-stk__monitor" cx="${x}" cy="${y}" r="${PLOT.r}"/>`).join('')}
         <text class="p1-stk__who" x="${(PLOT.x0 + PLOT.x1) / 2 + 40}" y="${PLOT.whoY}">${WHO}</text>
+        <g class="p1-stk__is">
+          <text x="${PLOT.x0}" y="${PLOT.isY}"><tspan class="p1-stk__term">${AUROC_IS.word}:</tspan> ${AUROC_IS.lines[0]}</text>
+          <text x="${PLOT.x0}" y="${PLOT.isY + PLOT.isLine}">${AUROC_IS.lines[1]}</text>
+        </g>
         ${kit.ceilingLine({ key: 'stakes', x1: PLOT.x0, x2: PLOT.x1, y: PLOT.ceiling, under: true })}
       </svg>
       <div class="p1-stk__story">
         <p class="p1-stk__judged">${CEILING_HOW}</p>
-        <div class="p1-stk__asks">${QUESTIONS.map(askHtml).join('')}
+        <div class="p1-stk__asks">
+          <p class="p1-stk__rq">${ASKS_HEAD}</p>${QUESTIONS.map(askHtml).join('')}
         </div>
       </div>
       <div class="p1-stk__aim">
@@ -535,17 +580,20 @@
     cues: [],
     // The short paper for the ceiling of recent work and the two questions (its
     // Introduction) and for how the ceiling is computed (its Methods); the scope line is
-    // the extended draft's ('scope.scoring').
-    cite: [{ src: 'course', where: 'Introduction, Methods' }, { src: 'paper', where: 'Sec. 1' }, { src: 'jia2026', where: 'ceiling' }],
+    // the extended draft's ('scope.scoring'), and so is what an AUROC is ('p1.auroc_plain',
+    // its Table 1).
+    cite: [{ src: 'course', where: 'Introduction, Methods' }, { src: 'paper', where: 'Sec. 1; Table 1' }, { src: 'jia2026', where: 'ceiling' }],
     html: stakesHtml(),
     setup: (ctx) => {
       const line = ctx.q('[data-ceiling="stakes"]');
       const tag = ctx.q('[data-ceiling="stakes"] .dk-ceiling__tag');
       const ask = (n, part) => ctx.q(`[data-ask="${n}"] .p1-stk__${part}`);
 
-      // Entrance: the axis, and the monitors land on it one by one.
+      // Entrance: the axis and, under the plot, what an AUROC measures; then the monitors
+      // land on the plot one by one.
       const enter = ctx.step({ label: 'monitors on an AUROC axis' });
       enter.tween('[data-axis="stakes"]', { opacity: [0, 1] }, { at: 500 });
+      enter.tween('.p1-stk__is', { opacity: [0, 1] }, { at: 700 });
       enter.tween('.p1-stk__monitor', { opacity: [0, 1], scale: [1.8, 1] }, { at: 1100, dur: DUR.enter, stagger: 150 });
       enter.tween('.p1-stk__who', { opacity: [0, 1] }, { at: 1100 + PLOT.monitors.length * 150 + DUR.micro });
       enter.hold(DUR.micro);
@@ -563,6 +611,7 @@
       // Click 2: the two questions, one after the other; the line's tag beats once as the
       // first one names the ceiling.
       const asks = ctx.step({ label: 'two questions' });
+      asks.tween('.p1-stk__rq', { opacity: [0, 1] }, { at: 100, dur: DUR.micro });
       QUESTIONS.forEach(({ n }, i) => {
         const at = 300 + i * 1200;
         asks.tween(ask(n, 'num'), { opacity: [0, 1] }, { at, dur: DUR.micro });

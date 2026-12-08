@@ -114,8 +114,9 @@
 .p2-reader__kind-dots i { width: 20px; height: 20px; border: var(--stroke-1) solid var(--c-read); border-radius: 50%; }
 .p2-reader__kind-dots i.is-fed { background: var(--c-read); }
 .p2-reader__kind-does { margin-top: var(--sp-1); font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-dim); }
-/* What sets a forced reader's name apart in the charts of Part 3, and the two letters by
-   which they name a reader's prompt; each prompt of the frontier card has a line of its own. */
+/* What sets a forced reader's name apart in the charts of Part 3, and the names of the two
+   prompts, by which they tell a frontier model's two readers apart; each prompt of the
+   frontier card has a line of its own. */
 .p2-reader__kind-does b { font-weight: 600; color: var(--c-text); }
 .p2-reader__prompt { display: block; }
 /* The forced card: who is made to answer, in lines of about one length: no last line of

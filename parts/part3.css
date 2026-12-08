@@ -166,7 +166,9 @@
 .p3-al__scope { justify-self: end; min-width: calc(100% - 440px - var(--sp-4)); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
 
 /* ---------- slide 13, p3-resolve ---------- */
-/* At the left, from the entrance on, the nine readers as named nodes on one spine; under
+/* At the left, from the entrance on, the nine readers as named nodes on one spine (a model
+   that is read under two prompts stands once, on a line without a node that ends on a
+   colon, over its two readers, each named by its prompt); under
    the six monitors a rule, the range of their AUROCs and, in small print, how it is scored;
    the three forced-answer readers stand apart and turn gray, a ring for a node. At the
    right of the six that remain, an arc for each of their fifteen pairs. The three parts of
@@ -186,6 +188,8 @@
 .p3-resolve [data-says="detect"], .p3-resolve .dk-says .dk-rec { grid-row: 3; }
 .p3-resolve .dk-says__block p { white-space: nowrap; }
 .p3-svg .p3-rd__row text { fill: var(--c-text); }
+/* A monitor's model, in the weight of a term; the prompt under a model is in the text's. */
+.p3-svg .p3-rd__row .p3-rd__model { font-weight: 600; }
 .p3-svg .p3-rd__row circle { fill: var(--c-read); stroke: var(--c-read); stroke-width: 2; }
 .p3-svg .p3-rd__row.is-aside text { fill: var(--c-dim); }
 .p3-svg .p3-rd__row.is-aside circle { fill: var(--c-bg); stroke: var(--c-dim); }

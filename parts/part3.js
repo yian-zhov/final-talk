@@ -257,10 +257,10 @@
     </svg>`;
   };
 
-  // The extended draft's Table 3 as bars: Qwen3-32B AP's miss rate in each of the seven
-  // models that wrote the traces, with a dashed line at 0.5 (late on most followed traces).
-  // The bars under the line are gray: the statement holds in the others. Qwen3-8B AP's
-  // rates are not drawn, and its count is not printed.
+  // The extended draft's Table 3 as bars: the open monitor Qwen3-32B's miss rate in each of
+  // the seven models that wrote the traces, with a dashed line at 0.5 (late on most followed
+  // traces). The bars under the line are gray: the statement holds in the others. The open
+  // monitor Qwen3-8B's rates are not drawn, and its count is not printed.
   const MISS = Deck.fact('alarm.miss').value;
   const MR = Object.freeze({
     width: 820, height: 220, nameX: 440, x0: 456, perUnit: 340, rowY: 16, pitch: 26, barH: 16,
@@ -502,8 +502,10 @@
       // Every model of the chart is one of the task's models, by its full name.
       const subjects = fact('task.model_names').text.split(', ');
       if (MISS.some((row) => !subjects.includes(row.model))) throw new Error('a model of slide 11’s chart is not one of the task’s models');
-      // The monitor is the open one of that model, not the forced reader.
-      if (!fact('reader.qwen32.name').text.startsWith(fact('readers.name_qwen32').text) || fact('reader.qwen32.name').forced || !fact('r3.wrote_down').text.includes(fact('readers.name_qwen32').text)) throw new Error('the monitor of slide 11 is no longer the open monitor the paper’s statement names');
+      // The monitor is the open one of that model, not the forced reader. Its name is the
+      // model's, with no letters behind it (until the user's ruling of 2026-12-07 on the
+      // two prompts' letters the chip read "Qwen3-32B AP"; SPEC.md, section 7.33).
+      if (fact('reader.qwen32.name').text !== fact('readers.name_qwen32').text || fact('reader.qwen32.name').forced || !fact('r3.wrote_down').text.includes(fact('readers.name_qwen32').text)) throw new Error('the monitor of slide 11 is no longer the open monitor the paper’s statement names');
       // The words the slide has to keep on screen.
       if (!/only two continuations, so it is probably placed too early, and part of this lateness may come from that/.test(fact('r3.limit').text) || !/after which every continuation reaches the hinted answer/.test(fact('r3.pnr').text) || !/first alarm comes after this point/.test(fact('r3.late').text)) throw new Error('the paper no longer says what slide 11 has to keep on screen');
       if (!/^Before seeing the data, we wrote down/.test(fact('r3.wrote_down').text) || !/stated reference point/.test(Deck.motifs.practices[RESULT_SET[2].practice - 1].text)) throw new Error('result 3 is no longer the statement written down before the data, with the practice on a reference point');
@@ -1103,7 +1105,8 @@
   // The paper's Results 5, built up as the other two results of this part are (the user's
   // ruling of 2026-12-04): the question first, the evidence layer by layer, the answer on
   // the last click. Entrance: the head asks "Which monitor is best?"; at the left, where
-  // the list stays to the end, the nine readers as named nodes, without an axis; under
+  // the list stays to the end, the nine readers as named nodes, without an axis (a frontier
+  // model's name stands once, over its two readers, each named by its prompt: RD); under
   // the six monitors the range of their AUROCs (0.803 to 0.828, the extended draft's Table
   // 4) with how it is scored (within each question, own outcome; the cut, r = 0.5, is the
   // whole talk's and is not said again); the three forced-answer readers turn gray, and the
@@ -1142,20 +1145,57 @@
   // says and a later one replaces: "tested jointly" (clicks 1 and 2), the paper's sentence on
   // the ruler (click 3), the practice (click 4). So this slide's caption is 168px high, as
   // slide 11's is, and its picture 400px.
+  // The six monitors' names say which prompt a reader is read under, written out (the
+  // user's ruling of 2026-12-07: no "AP" and no "IN" on screen; SPEC.md, section 7.33). A
+  // frontier model is read under two prompts, and its two readers are "<model>, answer
+  // prediction" and "<model>, influence" (shared/facts.js): a name of that length does not
+  // fit in one line beside the counts and the ruler in a wide face (Verdana sets the longest
+  // 431px wide at the floor of 24px, and the column has 312px). So the list prints such a
+  // model's name once, on a line of its own that ends on a colon and has no node, and under
+  // it a line for each of its two readers, the prompt and the node. An open monitor, read
+  // under one prompt, is one line: its model and the node. The four models' names are set
+  // in the weight of a term (600) and the prompts under a model in the weight of the text,
+  // so a model's name is seen to end the two lines over it. The six monitors take eight
+  // lines, 30px apart (six lines 36px apart until then), and the nine nodes are as before.
   const RD = (() => {
     const forced = READERS.filter((key) => !KEPT.includes(key));
-    const rowY = 22;
-    const pitch = 36;
+    const kept = KEPT.map((key) => {
+      const [model, prompt = ''] = t(`reader.${key}.name`).split(', ');
+      return Object.freeze({ key, model, prompt });
+    });
+    // The lines of the six, top to bottom: `of` is a model's name over its two readers,
+    // `key` a reader with the words beside its node.
+    const lines = Object.freeze(kept.flatMap((reader, i) => {
+      if (!reader.prompt) return [Object.freeze({ key: reader.key, says: reader.model, model: true })];
+      const opens = !i || kept[i - 1].model !== reader.model;
+      return [...(opens ? [Object.freeze({ of: reader.model })] : []), Object.freeze({ key: reader.key, says: reader.prompt })];
+    }));
+    const heads = lines.filter((entry) => entry.of);
+    const under = (model) => kept.filter((reader) => reader.model === model);
+    if (new Set(heads.map((entry) => entry.of)).size !== heads.length || heads.some((entry) => under(entry.of).length !== 2 || new Set(under(entry.of).map((reader) => reader.prompt)).size !== 2 || under(entry.of).some((reader) => !reader.prompt))) {
+      throw Deck.fail('part 3: on slide 13 the two readers of a model that is read under two prompts no longer stand one under the other, under the model’s name, each named by its prompt');
+    }
+    if (new Set(KEPT.map((key) => t(`reader.${key}.name`))).size !== KEPT.length || kept.some((reader) => !reader.prompt && under(reader.model).length !== 1)) {
+      throw Deck.fail('part 3: on slide 13 two of the six monitors carry one name, or a model stands both alone and over two readers');
+    }
+    const rowY = 16;
+    const pitch = 30;
+    const height = 400;
     // Under the six: a rule and two lines (the range of their AUROCs, how it is scored),
-    // `line` apart.
-    const line = 27;
-    const rangeY = rowY + (KEPT.length - 1) * pitch + 24;
-    const asideY = rowY + KEPT.length * pitch + 76;
-    const yOf = (key) => (KEPT.includes(key) ? rowY + KEPT.indexOf(key) * pitch : asideY + forced.indexOf(key) * pitch);
-    return Object.freeze({ forced, yOf, rangeY, line, width: 484, height: 400, nameX: 320, spine: 348, bulge: 24 });
+    // `line` apart. The three forced-answer readers end on the picture's last line.
+    const line = 26;
+    const rangeY = rowY + (lines.length - 1) * pitch + 18;
+    const asideY = height - 14 - (forced.length - 1) * pitch;
+    const yOf = (key) => (KEPT.includes(key) ? rowY + lines.findIndex((entry) => entry.key === key) * pitch : asideY + forced.indexOf(key) * pitch);
+    const headY = (model) => rowY + lines.findIndex((entry) => entry.of === model) * pitch;
+    if (rangeY + 2 * line + pitch > asideY + 8) throw Deck.fail('part 3: the list of slide 13 no longer leaves a line between the range of the six monitors and the three forced-answer readers');
+    return Object.freeze({ forced, lines, yOf, headY, rangeY, line, pitch, width: 484, height, nameX: 320, spine: 348, bulge: 20 });
   })();
-  // The pairs of the six, as arcs between their nodes.
-  const PAIRS = Object.freeze(KEPT.flatMap((a, i) => KEPT.slice(i + 1).map((b, n) => Object.freeze({ a, b, span: n + 1 }))));
+  // The pairs of the six, as arcs between their nodes. An arc is half an ellipse over the
+  // two nodes it joins, as wide as `bulge` for every line of the list between them, so the
+  // fifteen keep one shape whatever stands between two nodes (the widest, from the first
+  // node to the last, 120px, as before).
+  const PAIRS = Object.freeze(KEPT.flatMap((a, i) => KEPT.slice(i + 1).map((b) => Object.freeze({ a, b }))));
   // How the range under the six monitors is scored, in small print: of the scope the
   // extended draft's Table 4 gives ('p3.auroc_scope'), the scoring and the label. The label
   // matters here, where the next clicks count against each of the two; r = 0.5 is the cut of
@@ -1165,15 +1205,21 @@
     if (parts.length !== 3 || parts[0] !== 'within each question' || parts[1] !== LABEL_SET.own.chip) throw Deck.fail('part 3: the scope of the AUROCs of the extended draft’s Table 4 is no longer "within each question, own outcome" and the cut');
     return parts.slice(0, 2).join(', ');
   })();
-  const readerRow = (key) => `
+  const readerRow = (key, says, model = false) => `
         <g class="p3-rd__row${KEPT.includes(key) ? '' : ' is-forced'}" data-reader="${key}">
-          <text class="dk-draw__end" x="${RD.nameX}" y="${RD.yOf(key) + 8}">${t(`reader.${key}.name`)}</text>
+          <text class="dk-draw__end${model ? ' p3-rd__model' : ''}" x="${RD.nameX}" y="${RD.yOf(key) + 8}">${says}</text>
           <circle cx="${RD.spine}" cy="${RD.yOf(key)}" r="9"/>
         </g>`;
+  // A line of the six: a reader, or the name of the model whose two readers stand under it.
+  const keptRow = (entry) => (entry.of ? `
+        <g class="p3-rd__row p3-rd__of" data-model="${entry.of}">
+          <text class="dk-draw__end p3-rd__model" x="${RD.nameX}" y="${RD.headY(entry.of) + 8}">${entry.of}:</text>
+        </g>` : readerRow(entry.key, entry.says, Boolean(entry.model)));
   const readerRows = () => `
     <svg class="dk-draw p3-svg p3-rd" viewBox="0 0 ${RD.width} ${RD.height}" width="${RD.width}" height="${RD.height}">
-      <g class="p3-rd__pairs">${PAIRS.map((pair) => `<path class="p3-rd__arc" d="M ${RD.spine} ${RD.yOf(pair.a)} A ${RD.bulge * pair.span} ${(RD.yOf(pair.b) - RD.yOf(pair.a)) / 2} 0 0 1 ${RD.spine} ${RD.yOf(pair.b)}"/>`).join('')}</g>
-      ${[...KEPT, ...RD.forced].map(readerRow).join('')}
+      <g class="p3-rd__pairs">${PAIRS.map((pair) => `<path class="p3-rd__arc" d="M ${RD.spine} ${RD.yOf(pair.a)} A ${(RD.bulge * (RD.yOf(pair.b) - RD.yOf(pair.a))) / RD.pitch} ${(RD.yOf(pair.b) - RD.yOf(pair.a)) / 2} 0 0 1 ${RD.spine} ${RD.yOf(pair.b)}"/>`).join('')}</g>
+      ${RD.lines.map(keptRow).join('')}
+      ${RD.forced.map((key) => readerRow(key, t(`reader.${key}.name`))).join('')}
       <g class="p3-rd__range">
         <line class="dk-draw__axis" x1="8" x2="${RD.spine + 9}" y1="${RD.rangeY}" y2="${RD.rangeY}"/>
         <text x="8" y="${RD.rangeY + RD.line}">monitors: AUROC <tspan class="dk-draw__num">${t('readers.within_min')} to ${t('readers.within_max_kept')}</tspan></text>
@@ -1442,7 +1488,7 @@
       const enter = ctx.step({ label: 'result 5 of 5: nine readers; the six monitors lie within 0.803 to 0.828' });
       kit.enterResult(enter);
       enter.tween('.p3-rd__row', { opacity: [0, 1] }, { at: 500, stagger: 110, dur: dur.micro });
-      const rangeAt = 500 + READERS.length * 110 + 300;
+      const rangeAt = 500 + (RD.lines.length + RD.forced.length) * 110 + 300;
       enter.tween('.p3-rd__range', { opacity: [0, 1] }, { at: rangeAt });
       enter.hold(300);
 
