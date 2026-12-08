@@ -785,8 +785,12 @@
           <div class="p2-auroc__choice">${['within', 'why', 'ask'].map((row) => `<span${row === 'ask' ? ' class="p2-ask"' : ''} data-row="${row}">${CHOICE[row]}${row === 'ask' ? ` <i class="p2-ask__by">${CHOICE.by}</i>` : ''}</span>`).join('')}</div>
         </div>
         ${kit.says({
+    // Two rows since the user's ruling of 2026-12-07: the score's meaning is said again
+    // here (slide 6 gives it once, at its foot), so "scored higher" reads as "ranked
+    // correctly" (until then the one row "The follower scored higher: ranked correctly.").
     pair: [
-      'The follower scored higher: ranked correctly.',
+      'The score predicts following.',
+      'The run that follows scored higher: ranked correctly.',
     ],
     many: [
       `Take ${PAIRS} such pairs.`,
