@@ -531,7 +531,7 @@
   const WHO = (() => {
     const ours = Deck.motifs.results.find((result) => result.under.fact === 'r5.problem');
     if (!ours) throw Deck.fail('p1-stakes: no result hangs under "which monitor is best?", where the dots’ label points');
-    return `monitors: one AUROC each (see Result ${ours.n})`;
+    return `monitors: one AUROC each (see Part ${ours.part})`;
   })();
   // One of the questions: its name, "RQ1:" or "RQ2:", in the violet of results, then its
   // words. (Until the third cold read of 2026-12-07 a bare number in a ring: "question 1"

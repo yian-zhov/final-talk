@@ -355,11 +355,13 @@
   // to the reader. Since the third cold read (2026-12-07) it says how many of the nine that
   // result compares, "six compared in Result 5": the three forced answers are set aside
   // there, and "compared in Result 5" behind all nine promised a comparison of nine. The
-  // six that are compared are the six monitors ('readers.kept').
+  // six that are compared are the six monitors ('readers.kept'). Since the user's ruling of
+  // 2026-12-07 the cue names the part where they are compared, "six compared in Part 3":
+  // "Result 5" was a number the audience could not place on slide 6.
   const COMPARED = RESULT_SET.find((result) => result.under.fact === 'r5.problem');
   if (!COMPARED) throw Deck.fail('part 2: no result of the talk stands under "which monitor is best?", where the cue of the slide on the reader says the six monitors are compared');
   if (v('readers.kept') !== MONITORS) throw Deck.fail(`part 2: the cue of the cards says that the six monitors are the readers compared in result ${COMPARED.n}, and the extended draft compares ${v('readers.kept')} there`);
-  const READERS_CUE = `Nine readers: three forced answers, six monitors; six compared in Result ${COMPARED.n}`;
+  const READERS_CUE = `Nine readers: three forced answers, six monitors; six compared in Part ${COMPARED.part}`;
   // The two boxes of the trace: the run of the worked example, with its prefix, the cut and
   // its own ending, and under it the second ending that the model writes from the same cut
   // (the last click). The second box carries the name of the label it gives, the chip's words,
@@ -702,8 +704,9 @@
     // Behind the question, in its row and fainter: which result answers it (the user's
     // ruling of 2026-12-06 that each part closes its own loop: Part 2 asks this and does not
     // answer it, so the screen says where the answer comes; SPEC.md, section 7.29). An
-    // arrow and the result: the presenter says "Result 4 answers it."
-    by: `&rarr; Result ${COMBINED.n}`,
+    // arrow and the part the answer stands in: the presenter says "Part 3 answers it." (until
+    // the user's ruling of 2026-12-07 "Result 4", a number the audience could not place yet)
+    by: `&rarr; Part ${COMBINED.part}`,
   });
   // The last two clicks bring the two ways of taking pairs, a click each: click 2 the pairs
   // within a question, and it stops there; click 3 the pairs that pooling adds. The two are

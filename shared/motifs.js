@@ -120,7 +120,10 @@
   // to neither, a phrase of the paper (`kind: 'problem'`) with `frame`, the paper's sentence
   // that the way these monitors are evaluated has problems of its own. `practice` is the
   // number of the practice the result leads to, and `showsPractice` says whether the slide
-  // ends on it: results 1 and 2 lead to the same one, and only result 2 shows it.
+  // ends on it: results 1 and 2 lead to the same one, and only result 2 shows it. `part`
+  // is the part of the talk the slide stands in, read from its id ("p3-pool" is Part 3):
+  // a slide before a result points to the part it is in, not to its number, which the
+  // audience cannot place before the result is shown (the user's ruling of 2026-12-07).
   const results = Object.freeze([
     { id: 'p2-ceiling', question: 1, practice: 2, showsPractice: false },
     { id: 'p2-k', question: 1, practice: 2, showsPractice: true },
@@ -133,11 +136,13 @@
     const led = practices[practice - 1];
     if (question !== undefined && !asked) throw Deck.fail(`motifs.results: result ${n} names question ${question}, and there are ${questions.length}`);
     if (!led) throw Deck.fail(`motifs.results: result ${n} names practice ${practice}, and there are ${practices.length}`);
+    const part = Number((/^p(\d)-/.exec(id) || [])[1]);
+    if (!part) throw Deck.fail(`motifs.results: result ${n}'s slide id "${id}" does not name its part`);
     const under = asked
       ? Object.freeze({ kind: 'question', n: asked.n, text: asked.ask, fact: asked.fact })
       : Object.freeze({ kind: 'problem', text: said(problem), fact: problem, frame: said('intro.own_problems'), frameFact: 'intro.own_problems' });
     return Object.freeze({
-      n, id, head: said(`r${n}.head`), fact: `r${n}.head`, under,
+      n, id, part, head: said(`r${n}.head`), fact: `r${n}.head`, under,
       practice: led.n, practiceFact: led.fact, showsPractice,
     });
   }));
