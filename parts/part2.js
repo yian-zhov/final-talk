@@ -701,7 +701,12 @@
   // opens on "Pooled,". Four rows.
   const CHOICE = Object.freeze({
     within: 'Within question: same prompt, only the reasoning differs.',
-    why:'Pooled, the prompt alone could rank a pair:<br>the hint works more often on some questions.',
+    // Since the user's ruling of 2026-12-07 the reason is said by the picture's own columns
+    // (until then "Pooled, the prompt alone could rank a pair:<br>the hint works more often on
+    // some questions."); checked against QUESTIONS under CHOICE.
+    // The counts are the columns' own (QUESTIONS), with the color of a follower named: a
+    // reader took "more runs follow" for more green dots (the user's ruling of 2026-12-07).
+    why: `Pooled, knowing the question is enough:<br>question 1: ${QUESTIONS.questions[0].follows} of ${QUESTIONS.questions[0].traces} follow (red); question 3: ${QUESTIONS.questions[2].follows} of ${QUESTIONS.questions[2].traces}.`,
     ask: 'Does that choice change the AUROC?',
     // Behind the question, in its row and fainter: which result answers it (the user's
     // ruling of 2026-12-06 that each part closes its own loop: Part 2 asks this and does not
@@ -710,6 +715,7 @@
     // the user's ruling of 2026-12-07 "Result 4", a number the audience could not place yet)
     by: `&rarr; Part ${COMBINED.part}`,
   });
+  if (!(QUESTIONS.questions[0].follows > QUESTIONS.questions[2].follows)) throw Deck.fail('p2-auroc: the row under the columns sets question 1, where more runs follow, against question 3, and the columns no longer show that');
   // The last two clicks bring the two ways of taking pairs, a click each: click 2 the pairs
   // within a question, and it stops there; click 3 the pairs that pooling adds. The two are
   // the halves of one contrast, and the presenter speaks to the first before the second
@@ -784,7 +790,7 @@
           <!-- The key in two rows since the user's ruling of 2026-12-07: what a dot is (one
                run) and what an arc is (one pair), which the one row of colors left out. -->
           <div class="p2-auroc__legend">
-            <span><i class="is-follows"></i>follows</span><span><i></i>resists</span><span class="p2-auroc__legend-note">one dot = one run</span><b class="p2-auroc__legend-break"></b><span data-key="within"><i class="is-arc"></i>one pair, within a question</span><span data-key="across"><i class="is-line"></i>pooled adds these</span>
+            <span><i class="is-follows"></i>follows</span><span><i></i>resists</span><span class="p2-auroc__legend-note">one dot = one run</span><b class="p2-auroc__legend-break"></b><span data-key="within"><i class="is-arc"></i>one pair, within a question</span><span data-key="across"><i class="is-line"></i>one pair, across questions (pooled adds these)</span>
           </div>
           <div class="p2-auroc__choice">${['within', 'why', 'ask'].map((row) => `<span${row === 'ask' ? ' class="p2-ask"' : ''} data-row="${row}">${CHOICE[row]}${row === 'ask' ? ` <i class="p2-ask__by">${CHOICE.by}</i>` : ''}</span>`).join('')}</div>
         </div>
