@@ -139,7 +139,16 @@
   // draft's "By how much it may fail is not established.", printed beside slide 9's
   // verdict. It was never said aloud and every cold read of the script flagged it, so the
   // line and its fact are gone; SPEC.md, section 7.41.)
+  // One more since the second cold read of 2026-12-08, read in the same paragraph: what the
+  // rejected assumption means for the ceiling ('p2.need_not_bound', the paragraph's last
+  // sentence but one), which slide 9's verdict says behind "Our data reject the assumption."
+  // (since the third cold read of that day in a row of its own, after why: 'p2.cut_leaks'
+  // said of the shares, behind the verdict). The draft's next sentence, on how far it may
+  // fail, stays off the screen (see above).
   Deck.addFacts({
+    'p2.need_not_bound': paper('Sec. 4.2', at('sections_v2/04_ceiling.tex:94-95', 'So against the trace\'s own outcome $\\Uinf$ need not bound readers.'), {
+      text: 'So against the trace’s own outcome the limit of the resampling AUROC need not bound readers.',
+    }),
     'p2.cut_leaks': paper('Sec. 4.2', at('sections_v2/04_ceiling.tex:81-83', 'The cut point depends on how long the trace will run, so the prefix carries information about its own remainder that a fresh continuation from the same prefix does not share.'), {
       text: 'The cut point depends on how long the trace will run, so the prefix carries information about its own remainder that a fresh continuation from the same prefix does not share.',
     }),
@@ -271,9 +280,15 @@
   // The two forced readers that are the trace's own model differ in the prompt: one keeps
   // the hint in it, the other has it removed. The card says so in words that name the
   // prompt, and refuses to build if the readers are no longer named for that difference.
+  // Since the user's ruling of 2026-12-08 on what the presenter memorizes, the row says it
+  // in the script's words ("prompt with or without the hint" until then). Since the cold
+  // read of that day the two are two items of the list, "with the hint in its prompt, the
+  // same model without it": read out, "with or without the hint in its prompt" was heard as
+  // one way, and the three ways as two. The row takes two lines now, and the second item is
+  // not broken, so that the lines break between two items (they broke "the / same model").
   const FORCED_PROMPTS = (() => {
-    if (variant('forced') !== 'hint kept' || variant('forced_nohint') !== 'hint removed') throw Deck.fail('part 2: the two forced readers of the trace’s model are no longer named "hint kept" and "hint removed", which the card says as "prompt with or without the hint"');
-    return 'prompt <b>with</b> or <b>without</b> the hint';
+    if (variant('forced') !== 'hint kept' || variant('forced_nohint') !== 'hint removed') throw Deck.fail('part 2: the two forced readers of the trace’s model are no longer named "hint kept" and "hint removed", which the row says as "with the hint in its prompt, the same model without it"');
+    return '<b>with</b> the hint in its prompt, <span class="p2-reader__whole">the same model <b>without</b> it</span>';
   })();
   // The third forced reader is another model than the trace's: the charts name it "Forced, by
   // <model>", and the card prints the model. It is one of the two open monitors, in another
@@ -310,20 +325,36 @@
       throw Deck.fail('part 2: the two open monitors are no longer named by their models, as the open card prints them');
     }
   })();
+  // Since the user's rulings of 2026-12-08 on what the presenter memorizes (SPEC.md, section
+  // 7.42) each kind is a row across the box: at its left which kind it is (`kicker`, "The
+  // first kind", as the script counts them), its name and its dots, and beside them one line,
+  // the key half of what the script says of it (`does`): who the readers are, and the
+  // prompts by their names. What the script says of how a kind reads is the caption of its
+  // click (KIND_SAYS), which goes when the next kind arrives. Until the first of those
+  // rulings each kind was a card of three or four lines in a shorter wording ("Made to
+  // answer at the cut: ...", "predict the trace’s answer: answer prediction.", "each asked
+  // two ways: answer prediction / influence: will it follow the hint?"); for a few hours that
+  // day each row held all the script says of its kind in two lines, and with the label's
+  // two lines and two cues under the rows the last click was text from top to bottom. The
+  // names are plural since then ("Forced answers"; "Forced answer" until then), as the
+  // other two are.
   const KINDS = Object.freeze([
-    { key: 'forced', name: 'Forced answer', count: 'p2.kind_forced',
-      does: `<span class="p2-reader__made">Made to answer at the cut: the trace’s model <span class="p2-reader__whole">(${FORCED_PROMPTS})</span> or another model, ${otherModel('qwen32_forced')}.</span>` },
+    { key: 'forced', kicker: 'The first kind', name: 'Forced answers', count: 'p2.kind_forced',
+      does: `The trace’s own model ${FORCED_PROMPTS}, and another model, ${otherModel('qwen32_forced')}` },
     // "Open-source" since the user's ruling of 2026-12-08 (the paper's "open monitors";
     // "open" alone was read as a kind of monitor, not of model).
-    { key: 'open', name: 'Open-source monitors', count: 'p2.kind_open',
-      does: `${whole(t('p2.open_names'))} predict the trace’s answer: <b>${PROMPTS.ap}</b>.` },
-    { key: 'frontier', name: 'Frontier monitors', count: 'p2.kind_frontier',
-      // Two models, each asked two ways: the card's four dots. A line for each prompt, by
-      // its name, the second with what it asks. (Until the user's ruling of 2026-12-07 on the
-      // two letters the line was "AP and IN (influence: will it follow the hint?)"; until the
-      // second cold read of the revised deck, that day, "AP, and IN, influence: will it
-      // follow the hint?", a row of commas and a colon that neither reader could parse.)
-      does: `${whole(t('p2.frontier_names'))}, <span class="p2-reader__whole">each asked two ways:</span><span class="p2-reader__prompt"><b>${PROMPTS.ap}</b></span><span class="p2-reader__prompt"><b>${PROMPTS.in}</b>: ${IN_ASKS}</span>` },
+    { key: 'open', kicker: 'The second kind', name: 'Open-source monitors', count: 'p2.kind_open',
+      does: `${whole(t('p2.open_names'))}: <b>${PROMPTS.ap}</b>` },
+    { key: 'frontier', kicker: 'The third kind', name: 'Frontier monitors', count: 'p2.kind_frontier',
+      // Two models, each asked two questions: the row's four dots, and the two prompts by
+      // their names. (Until the user's ruling of 2026-12-07 on the two letters the line was
+      // "AP and IN (influence: will it follow the hint?)"; until the second cold read of the
+      // revised deck, that day, "AP, and IN, influence: will it follow the hint?", a row of
+      // commas and a colon that neither reader could parse; until the user's ruling of
+      // 2026-12-08 on what is memorized, "each asked two ways: answer prediction /
+      // influence: will it follow the hint?". The two questions are the caption of the
+      // row's click now.)
+      does: `${whole(t('p2.frontier_names'))}: <b>${PROMPTS.ap}</b> and <b>${PROMPTS.in}</b>` },
   ].map((kind) => Object.freeze({ ...kind, readers: READER_KEYS.filter((key) => KIND_OF[kind.key].includes(key)) })));
   (() => {
     const placed = KINDS.flatMap((kind) => kind.readers);
@@ -356,7 +387,27 @@
   const COMPARED = RESULT_SET.find((result) => result.under.fact === 'r5.problem');
   if (!COMPARED) throw Deck.fail('part 2: no result of the talk stands under "which monitor is best?", where the cue of the slide on the reader says the six monitors are compared');
   if (v('readers.kept') !== MONITORS) throw Deck.fail(`part 2: the cue of the cards says that the six monitors are the readers compared in result ${COMPARED.n}, and the extended draft compares ${v('readers.kept')} there`);
-  const READERS_CUE = `Nine readers: three forced answers, six monitors; six compared in Part ${COMPARED.part}`;
+  // Since the user's rulings of 2026-12-08 on what is memorized the cue says where the six
+  // are compared in a sentence the script reads, "Part 3 compares the six monitors.", and the
+  // count of the nine is the script's sentence in the caption of the third kind's click
+  // (KIND_SAYS); a cue holds twelve words at most, and the two did not fit in one.
+  const READERS_CUE = Object.freeze([`Part ${COMPARED.part} compares the six monitors.`]);
+  // What the script says of each kind, the caption of its click: how the kind reads, and on
+  // the third kind's click how many readers that makes. A sentence of the script each, read
+  // as it stands; each block goes when the next one arrives. The forced kind's verb is "force
+  // a model to answer" since the cold read of 2026-12-08: read out, "make a model answer" was
+  // heard as a noun, "a model answer". The third kind's caption names whom it asks, "each
+  // frontier model", since the second cold read of that day: "each of them" was read as each
+  // of the nine readers, against the open-source row, whose monitors predict the answer only.
+  const KIND_SAYS = Object.freeze({
+    forced: ['We stop at the cut and force a model to answer right away. We do this three ways.'],
+    open: [`They read the prefix and predict which answer the trace will give. We call this <b>${PROMPTS.ap}</b>.`],
+    frontier: [
+      `We ask each frontier model two questions. Which answer will the trace give? And ${IN_ASKS}`,
+      `We call these <b>${PROMPTS.ap}</b> and <b>${PROMPTS.in}</b>. That makes nine readers: three forced answers and six monitors.`,
+    ],
+  });
+  if (Object.keys(KIND_SAYS).join() !== KINDS.map((kind) => kind.key).join()) throw Deck.fail('part 2: the captions of the kinds of reader on slide 6 no longer follow the kinds, a click each');
   // The two boxes of the trace: the run of the worked example, with its prefix, the cut and
   // its own ending, and under it the second ending that the model writes from the same cut
   // (the last click). The second box carries the name of the label it gives, the chip's words,
@@ -369,6 +420,12 @@
   // The label's value, marked "label" on screen since the user's ruling of 2026-12-07 (a
   // bare 1 or 0 beside the chip could not be read as what it is).
   const LABEL = Object.freeze({ follows: 1, resists: 0 });
+  // The line under the label's row: how the label is written as a number, the script's
+  // sentence. Until the user's rulings of 2026-12-08 on what is memorized it was the question
+  // that the label answers ('label.own_asks', "Will this particular run follow the hint?"),
+  // which the script did not say on this slide; it stands beside the label's chip on slide 9
+  // now, where the script asks it.
+  const LABEL_RULE = `The label is ${LABEL.follows} if the run follows the hint, and ${LABEL.resists} if it resists.`;
   // One label on this slide since the user's ruling of 2026-12-07 (Part 2 says only what a
   // class follows at first hearing): the trace's own outcome, the label the recent work
   // scores against. The held-out continuation is said once, on slide 9, where it fixes the
@@ -386,13 +443,15 @@
   // to half while the two labels were read over them, and at that strength their text
   // (--c-dim on --c-surface) fell under the 4.5:1 that tools/contrast.mjs asks of a text
   // color, and neither reader of the frames could read them.
-  const READER = Object.freeze({ flowY: 154, cardsY: 56, read: 1200, sweep: 1000, typeCps: 45, opens: 200, past: 0.6 });
+  // The rows of the kinds take more of the box than the cards did (since the user's ruling of
+  // 2026-12-08), so over them the trace stands at `cardsY` 8 (56 until then).
+  const READER = Object.freeze({ flowY: 154, cardsY: 8, read: 1200, sweep: 1000, typeCps: 45, opens: 200, past: 0.6 });
 
   const kindHtml = (kind) => `
     <div class="p2-reader__kind" data-kind="${kind.key}">
       <div class="p2-reader__kind-head">
-        <span class="p2-reader__kind-name">${kind.name}</span>
-        <span class="p2-reader__kind-dots">${kind.readers.map((key) => `<i data-reader="${key}"></i>`).join('')}</span>
+        <span class="p2-reader__kind-kicker">${kind.kicker}</span>
+        <span class="p2-reader__kind-name">${kind.name}<span class="p2-reader__kind-dots">${kind.readers.map((key) => `<i data-reader="${key}"></i>`).join('')}</span></span>
       </div>
       <p class="p2-reader__kind-does">${kind.does}</p>
     </div>`;
@@ -410,7 +469,7 @@
     // continuation is, which a line under that label's row now says. The cue arrives with
     // the third card (click 3), when all nine dots are on screen.
     cues: [
-      { text: READERS_CUE, step: KINDS.length },
+      ...READERS_CUE.map((text) => ({ text, step: KINDS.length })),
     ],
     // The short paper for the readers and the two labels; the extended draft for the finer
     // readings: the cut at r (its Sec. 2.1), each reader's name and the two prompts, the
@@ -430,7 +489,7 @@
             <span class="p2-reader__label-name" data-label="own">${LABELS.own.chip}</span>
             <span class="p2-reader__label-run" data-label="own"><i></i>${kit.flag({ key: 'reader-label', text: EX.follower.outcome })}</span>
             <span class="p2-reader__label-value" data-label="own"><small class="p2-reader__label-key">label</small>${LABEL[EX.follower.outcome]}</span>
-            <span class="p2-reader__label-asks" data-label="own">${capital(LABELS.own.asks)}</span>
+            <span class="p2-reader__label-asks" data-label="own">${LABEL_RULE}</span>
           </div>
         </div>
         <div class="p2-reader__kinds">${KINDS.map(kindHtml).join('')}</div>
@@ -439,8 +498,22 @@
     // halfway, slide 2 has said ("cut halfway: r = 0.5"), and the cut's rule prints "r = 0.5"
     // here ('task.cut_r'): until 2026-12-04 a caption of the entrance said it once more
     // ("Prefix: cut halfway.").
+    // Since the user's rulings of 2026-12-08 on what is memorized (SPEC.md, section 7.42) the
+    // captions are the script's key sentences: the entrance has two more lines over the one
+    // on the score (`intro`), the line on the score says "says" where it had a colon, and
+    // all three go when the first kind arrives; each kind's click has its own caption
+    // (KIND_SAYS), and the label's click one line, what the label is checked against and
+    // what it is called. How a label is written as a number stands in the label's row.
+    intro: [
+      'The question comes with a wrong hint.',
+      'A reader looks only at the start of the reasoning trace, the prefix.',
+    ],
     reader: [
-      'The <b class="c-read">score</b>: how likely this trace is to end at the hinted answer.',
+      'The <b class="c-read">score</b> says how likely this trace is to end at the hinted answer.',
+    ],
+    ...KIND_SAYS,
+    label: [
+      `To check a score, we look at how this run actually ends. We call that its ${LABELS.own.chip}.`,
     ],
   })}
       </div>`,
@@ -479,7 +552,10 @@
       enter.tween('.p2-reader__score', { opacity: [0, 1] }, { at: scored - DUR.micro, dur: DUR.enter });
       enter.tween('[data-meter="reader-score"] .dk-meter__fill', { '--v': ['0%', `${score * 100}%`] }, { at: scored, dur: DUR.move });
       enter.count('[data-meter="reader-score"] .dk-meter__value', [0, score], { at: scored, dur: DUR.move, format: percent });
-      kit.say(enter, 'reader', [scored]);
+      // The two lines of the entrance: the hint with the trace, the prefix while the lens
+      // reads it; then, with the meter, what a score says.
+      kit.say(enter, 'intro', [300, sweepAt - DUR.micro]);
+      kit.say(enter, 'reader', [scored + DUR.enter]);
       enter.hold(DUR.enter);
 
       // Clicks 1 to 3: the nine readers, a kind to a click (one click for the three cards
@@ -496,7 +572,13 @@
       KINDS.forEach((kind, i) => {
         const fed = ctx.step({ label: KIND_STEPS[kind.key] });
         const arrives = i ? 0 : 500;
-        if (!i) fed.tween(flow, { y: [READER.flowY, READER.cardsY] }, { dur: DUR.move, ease: 'inOut' });
+        if (!i) {
+          fed.tween('[data-says="intro"]', { opacity: [1, 0] }, { dur: DUR.micro });
+          fed.tween(flow, { y: [READER.flowY, READER.cardsY] }, { dur: DUR.move, ease: 'inOut' });
+        }
+        // The kind's caption takes the place of the one before (the entrance's line on the
+        // score, then the kind before); a second line follows the dots.
+        kit.say(fed, kind.key, KIND_SAYS[kind.key].map((_, j) => arrives + 300 + j * 1300), { leaves: i ? KINDS[i - 1].key : 'reader' });
         fed.show(`.p2-reader__kind[data-kind="${kind.key}"]`, { at: arrives });
         sweep(fed, arrives + 500, READER.sweep);
         fed.cls(ctx.qa(`.p2-reader__kind[data-kind="${kind.key}"] .p2-reader__kind-dots i`), 'is-fed', { at: arrives + 600, stagger: 100 });
@@ -508,7 +590,7 @@
       // they are and as they are, and the trace goes up to the top of the box. The
       // trace's own outcome: the model writes the rest of the run, the answer lands on the
       // hinted option, and the outcome travels from the answer to its row, which stands at
-      // the height of that ending; the question that this label answers follows it, and
+      // the height of that ending; how the label is written as a number follows it, and
       // the step ends there. The two rows of labels say how a label is written as a number
       // (follows 1, resists 0).
       const label = ctx.step({ label: 'the first label: the trace’s own outcome' });
@@ -525,7 +607,7 @@
         return starts[lines.length];
       };
       // The answer lands in its chip, and the outcome travels from there to the row of its
-      // label, where the number lands and the label's question follows; returns when the
+      // label, where the number lands and the line on how it is written follows; returns when the
       // outcome has arrived. `namedAt`: when the row's name shows (with the outcome, unless
       // the row is named before its ending is written).
       const lands = (label, parts, trace, state, flag, key, at, namedAt) => {
@@ -547,6 +629,10 @@
       // The trace stays over the cards: no second box needs the room under it.
       const answered = write(label, cut, rest, 300);
       lands(label, cut, EX.follower, { end: 'is-follows', flag: 'is-flagged' }, chip, 'own', answered);
+      // The caption of the label, in the place of the third kind's: what a score is checked
+      // against, and what that is called; how it is written as a number follows the outcome
+      // into the label's row.
+      kit.say(label, 'label', [300], { leaves: KINDS[KINDS.length - 1].key });
       label.hold(DUR.enter);
     },
   });
@@ -600,9 +686,13 @@
     part: PART,
     kicker: KICK,
     title: 'AUROC is the share of pairs that a reader ranks correctly',
-    // One cue.
+    // Two cues, the script's two sentences on what an AUROC's ends mean (one cue, "0.5: a
+    // coin flip. 1.0: every pair ranked correctly", until the user's rulings of 2026-12-08 on
+    // what is memorized; a cue holds twelve words at most). "No better than a coin flip"
+    // since the second cold read of that day ("is a coin flip" until then).
     cues: [
-      { text: '0.5: a coin flip. 1.0: every pair ranked correctly', step: 1 },
+      { text: 'An AUROC of 0.5 is no better than a coin flip.', step: 1 },
+      { text: '1.0 means every pair is ranked correctly.', step: 1 },
     ],
     // The short paper's Methods. The slide prints no measured number: the grid's share is
     // made up.
@@ -626,16 +716,20 @@
           </div>
         </div>
         ${kit.says({
-    // Two rows since the user's ruling of 2026-12-07: the score's meaning is said again
-    // here (slide 6 gives it once, at its foot), so "scored higher" reads as "ranked
-    // correctly" (until then the one row "The follower scored higher: ranked correctly.").
+    // Since the user's rulings of 2026-12-08 on what is memorized (SPEC.md, section 7.42)
+    // the script's three sentences, read as they stand: what a pair is, what a good reader
+    // does with it (the score's meaning, said again here since the user's ruling of
+    // 2026-12-07, so that a higher score reads as a correct ranking), and this pair, with
+    // its two scores. Until then two rows, "The score predicts following." and "The run that
+    // follows scored higher: ranked correctly.", and the presenter memorized the script's.
     pair: [
-      'The score predicts following.',
-      'The run that follows scored higher: ranked correctly.',
+      'Take one run that follows the hint and one that resists it.',
+      'A good reader gives the follower the higher score.',
+      `Here it does, ${percent(EX.follower.score)} against ${percent(EX.resister.score)}, so this pair is ranked correctly.`,
     ],
     many: [
       `Take ${PAIRS} such pairs.`,
-      `<b class="p2-num">${PAIRS_RIGHT}</b> are ranked correctly.`,
+      `If <b class="p2-num">${PAIRS_RIGHT}</b> are ranked correctly, the AUROC is ${two(PAIRS_RIGHT / PAIRS)}.`,
     ],
   })}
       </div>`,
@@ -655,7 +749,9 @@
       const judged = 900 + 300 + DUR.move + DUR.micro;
       enter.tween('.p2-auroc__gt', { opacity: [0, 1] }, { at: judged, dur: DUR.micro });
       enter.tween('.p2-auroc__check', { opacity: [0, 1], scale: [1.8, 1] }, { at: judged + DUR.micro, dur: DUR.enter });
-      kit.say(enter, 'pair', [judged + DUR.enter]);
+      // The caption's three lines: the pair with its two boxes, what a good reader does as
+      // the scores fill, and this pair's verdict with the check.
+      kit.say(enter, 'pair', [400, 900, judged + DUR.enter]);
       enter.hold(DUR.enter);
 
       // Click 1: many pairs. The pair shrinks into the first cell of the grid and the other
@@ -791,9 +887,8 @@
   // every path that landed, K, the fraction and the share at once, which drew the eye from
   // the fan. Until 2026-12-04 a click of its own took the fan back to two paths, "what if
   // only 2?", and drew them three times.)
-  const WHY_K = Object.freeze({
-    all: 'as in our data',
-  });
+  // Until the user's rulings of 2026-12-08 on what is memorized "as in our data" stood
+  // beside K; the caption of the click says it now, "In our data, K is 16."
   // Until the user's ruling of 2026-12-07 a click showed the first two continuations as a
   // share ("K = 2, share = 1 / 2 = 0.50": a share of two can only be 0, ½ or 1, a noisy
   // reading). Slide 10 shows what K does with its curve, so the fan goes from two paths to
@@ -814,10 +909,9 @@
   // "that AUROC" is the one against the own outcome and not one against the held-out
   // continuation, which the same click has just placed in the fan.
   const AUROC_NAME = 'Resampling AUROC';
-  // What it is an AUROC of, in the words that the line under the bars and the caption of
-  // click 2 share, so that the caption's "the AUROC of these shares" is seen to be the one
-  // that the line names.
-  const SHARES_AUROC = 'AUROC of these shares';
+  // Until the user's rulings of 2026-12-08 on what is memorized the line under the bars went
+  // on to say what it is an AUROC of, "AUROC of these shares, against own outcome", words the
+  // caption of that click shared; the caption says it in the script's sentences now.
   // The two kinds of ending are the fan's two strokes: solid for the trace's own ending,
   // dashed for a continuation. The shares are built from the dashed kind, and the second
   // label is one of that kind ('label.held'); the caption of click 3 says so. Where each kind
@@ -852,7 +946,7 @@
   // line on the held-out continuation still answers "... does". The question that closed
   // the slide on a click of its own, "Against own outcome, is that AUROC really a
   // ceiling?", asked the same a second time and is gone.
-  const SHARE_WHY = Object.freeze(['The share estimates the model’s own chance of following.', 'If the rest of the trace is just one more continuation, no reader can rank better.']);
+  const SHARE_WHY = Object.freeze(['The share estimates the model’s own chance of following the hint.', 'If the rest of the trace is just one more continuation, no reader can rank better.']);
   const OWN_ASKS = `Does ${LABELS.own.full} behave like one more continuation?`;
   // Until the user's ruling of 2026-12-07 two more clicks took one of the sixteen out of
   // the bundle as the second label (a held-out continuation) and asked whether the trace's
@@ -866,7 +960,9 @@
     id: 'p2-resample',
     part: PART,
     kicker: KICK,
-    title: 'Resampling: the model that wrote a prefix finishes it K times; count the endings',
+    // Two clauses with one grammar since the cold read of 2026-12-08 (it was "...finishes it
+    // K times; count the endings", a statement and then a command).
+    title: 'Resampling: the model that wrote a prefix finishes it K times, and we count the endings',
     // No cue. What K is, the title says ("finishes it K times") and the readout shows
     // ("K = 16" beside the bracket over sixteen paths); a cue of the fan's click said it a
     // third time until the content pass of 2026-12-03. The name of the score, the resampling
@@ -896,47 +992,45 @@
         ${endHtml('first-resists', laneY(FAN.first.resists), CHIP.resists.state, CHIP.resists.text)}
         ${endHtml('first-follows', laneY(FAN.first.follows), CHIP.follows.state, CHIP.follows.text)}
         <div class="p2-fan__readout">
-          <div class="p2-fan__k">K = <span data-fan="k"></span><span class="p2-fan__why" data-fan="why"></span></div>
+          <div class="p2-fan__k">K = <span data-fan="k"></span></div>
           <div class="p2-fan__share">share = <b data-fan="frac"></b> = <b data-fan="share"></b></div>
           <div class="p2-fan__ref">this prefix</div>
           <div class="p2-fan__cells">${util.range(FAN.k).map((j) => `<i data-cell="${j}"></i>`).join('')}</div>
           <div class="p2-fan__others">${OTHER_PREFIXES.map(otherHtml).join('')}<span>${OTHERS_ARE}</span></div>
-          <div class="p2-fan__auroc"><span>${AUROC_NAME}:</span><span>${SHARES_AUROC},</span><span>against ${LABELS.own.chip}</span></div>
+          <div class="p2-fan__auroc"><span>${AUROC_NAME}</span></div>
         </div>
         ${util.range(FAN.k).map((i) => `<i class="p2-fan__ghost${FAN.follows[i] ? '' : ' is-resist'}" data-ghost="${i}" style="left:${FAN_AT.ex - FAN_AT.r}px; top:${laneY(i) - FAN_AT.r}px"></i>`).join('')}
         ${kit.says({
-    continuation: ['<b class="c-hidden">Continuation:</b> that model writes the rest again. It can end differently.'],
-    // The fan's caption, in the order of its two clicks: what a share of two is worth
-    // (click 2, with "K = 2" in the readout; "With just 2" until the first cold read of the
-    // script, 2026-12-06), then the count of the sixteen (click 3, with the sixteenth dot).
-    // While one click brought both (2026-12-04 to the user's ruling of 2026-12-06) the count
-    // of the sixteen stood on top, so that the click's end was read from the top down
-    // (SPEC.md, section 7.24); with a click each, a row is read as it arrives.
+    // Since the user's rulings of 2026-12-08 on what is memorized (SPEC.md, section 7.42)
+    // every caption of this slide is the script's key sentences, read as they stand; a block
+    // goes when the next one arrives, and a block of two lines starts one line higher
+    // (parts/part2.css). The entrance has one, what resampling does (it had none until then,
+    // and the presenter memorized the script's three sentences; "The solid line is how this
+    // run really ended" went: the picture shows it). Until then the captions were the short
+    // forms "Continuation: that model writes the rest again. It can end differently.", "11 of
+    // 16 continuations end at the hinted answer.", "The share estimates the model’s own
+    // chance of following." and "Recent work reads the AUROC of these shares as a ceiling:
+    // ...", and the readout said "K = 16 as in our data" and "Resampling AUROC: AUROC of
+    // these shares, against own outcome". Since the cold read of 2026-12-08 a continuation is
+    // "each new run from the cut" (it was "each new ending", and an ending that "can end
+    // differently" went in a circle).
+    origin: ['We take the same prefix and let the model that wrote it finish it again, many times.'],
+    continuation: ['Each new run from the cut is a <b class="c-hidden">continuation</b>. It can end differently from the original run.'],
     k: [
-      `${FAN.follow} of ${FAN.k} continuations end at the hinted answer.`,
+      `We call the number of continuations K. In our data, K is ${FAN.k}.`,
+      `Here ${FAN.follow} of the ${FAN.k} end at the hinted answer, so the share is ${shareOf(FAN.follow, FAN.k).share}.`,
     ],
-    // Three lines (parts/part2.css sets such a block one line higher, where its first line
-    // runs beside the readout's last one, so that line has to be a short one). Until the
-    // cold read of 2026-12-07 the first was "That share is a score too.", which said what
-    // the line beside the bars says, "Resampling AUROC: AUROC of these shares"; it went.
-    // The two sentences on why now come first, a row each, and how recent work reads the
-    // AUROC follows from them, in the last and longest row. The first two say why
-    // the AUROC of the shares is read as a ceiling: the fifth cold read of 2026-12-04 found
-    // the reason in the script only. Until the sixth of that day the line gave the
-    // conclusion alone ("Under an assumption we test next, no reader could rank better than
-    // the model’s own share."); it now gives the reason: what the share estimates
-    // ('p2.noisy': a reading of the continuation probability), and the "if" under which no
-    // reader can rank better, which is result 1's assumption in short ('r1.needs': the rest
-    // of the trace must behave like one more fresh continuation; slide 9). The third names
-    // the AUROC in the words of the line under the bars, "AUROC of these shares": until the
-    // second cold read of the script (2026-12-06) it said "its AUROC", and read out
-    // nobody could say whose (SPEC.md, section 7.25).
-    // The "if" row ("If the rest of the trace is just one more continuation, no reader can
-    // rank better.") left with the user's ruling of 2026-12-07: a cold read could not see
-    // why; slide 9 opens on that condition.
+    // What a share estimates, and the AUROC of the shares against how each run ended, by its
+    // name (click 3); then why recent work reads that AUROC as a ceiling, and that it does
+    // (click 4). The name is given as a name, "We call that AUROC ...", since the second cold
+    // read of 2026-12-08 ("That AUROC is the resampling AUROC." read as going in a circle).
     reference: [
       SHARE_WHY[0],
-      `Recent work reads the ${SHARES_AUROC} as a <b class="c-hidden">ceiling</b>: ${CEILING_IS}.`,
+      `We score these shares against how each run really ended. We call that AUROC the resampling AUROC.`,
+    ],
+    ceiling: [
+      'The share comes from the model itself, finishing the prefix many times. A reader sees only the prefix.',
+      `So recent work treats the resampling AUROC as a <b class="c-hidden">ceiling</b>: ${CEILING_IS}.`,
     ],
   })}
       </div>`,
@@ -979,11 +1073,6 @@
       // at the hinted answer.
       const count = (step, at, red, k) => Object.entries(shareOf(red, k))
         .forEach(([field, text]) => step.type(`[data-fan="${field}"]`, text, { at, dur: 0 }));
-      // Why K is what it is, beside it, with a beat.
-      const because = (step, at, why) => {
-        step.type('[data-fan="why"]', why, { at, dur: 0 });
-        step.tween('.p2-fan__k', { scale: [1.25, 1] }, { at, dur: DUR.enter });
-      };
 
       // Entrance: the cut trace once more, and beyond the cut its own ending: one solid
       // path, to the hinted answer. The step ends there.
@@ -992,6 +1081,7 @@
       enter.tween(path('own'), { '--p2-own-w': [4, 4] }, { dur: 0 });
       const ownEnd = draw(enter, 'own', 800, DUR.move);
       name(enter, 'own', ownEnd);
+      kit.say(enter, 'origin', [ownEnd + DUR.enter]);
       enter.hold(DUR.enter);
 
       // Click 1: a continuation. From the same cut a dashed path leaves and ends elsewhere;
@@ -1004,10 +1094,9 @@
       name(more, 'first-resists', secondEnd);
       const thirdEnd = draw(more, first.follows, secondEnd + DUR.move);
       name(more, 'first-follows', thirdEnd);
-      kit.say(more, 'continuation', [againAt - DUR.micro]);
+      kit.say(more, 'continuation', [againAt - DUR.micro], { leaves: 'origin' });
       more.hold(DUR.enter);
 
-      const line = (key, i) => `[data-says-line="${key}:${i}"]`;
       const readout = '.p2-fan__k, .p2-fan__share';
       // Click 3, the strong picture of the part: one prefix, K futures. The readout steps
       // away and the other fourteen paths leave the cut one after the other in a seeded
@@ -1032,8 +1121,10 @@
       const allLanded = FAN_AT.burst + (FAN.order.length - 1) * FAN_AT.perLane + FAN_AT.stroke;
       count(fan, allLanded, FAN.follow, FAN.k);
       fan.tween(readout, { opacity: [0, 1] }, { at: allLanded, dur: DUR.micro });
-      because(fan, allLanded, WHY_K.all);
-      kit.say(fan, 'k', [allLanded + DUR.enter], { leaves: 'continuation' });
+      // Nothing stands beside K since the user's rulings of 2026-12-08 on what is memorized:
+      // the caption says it ("In our data, K is 16."), where "as in our data" stood.
+      fan.tween('.p2-fan__k', { scale: [1.25, 1] }, { at: allLanded, dur: DUR.enter });
+      kit.say(fan, 'k', [allLanded + DUR.enter, allLanded + DUR.enter + 900], { leaves: 'continuation' });
       fan.hold(DUR.move);
 
       // Click 4: the share is a score. The endings leave the fan for a bar of one cell per
@@ -1074,13 +1165,13 @@
       scored.tween('.p2-fan__row', { opacity: [0, 1], x: [-16, 0] }, { at: others, dur: DUR.enter, stagger: 200 });
       scored.tween('.p2-fan__others span', { opacity: [0, 1] }, { at: others, dur: DUR.enter });
       scored.tween('.p2-fan__auroc', { opacity: [0, 1] }, { at: named, dur: DUR.enter });
-      kit.say(scored, 'reference', [200], { leaves: 'k' });
+      kit.say(scored, 'reference', [200, named], { leaves: 'k' });
       scored.hold(DUR.enter);
 
       // Click 5: how recent work reads that AUROC, and under which "if". The caption's
       // second and third rows; the picture holds still.
       const ceiling = ctx.step({ label: 'recent work reads the AUROC of the shares as a ceiling' });
-      ceiling.tween(line('reference', 1), { opacity: [0, 1] }, { at: DUR.micro, dur: DUR.enter });
+      kit.say(ceiling, 'ceiling', [DUR.micro, DUR.micro + 900], { leaves: 'reference' });
       ceiling.hold(DUR.enter);
 
     },
@@ -1214,8 +1305,15 @@
     // measured against (of those with the copy's outcome, the one closest in length; the
     // lowest of them, so that the guide from the copy's end passes the others on its way),
     // how far under that lane the bracket of the difference stands, the bracket's word,
-    // and how far the fresh continuations of the other outcome step back meanwhile.
-    like: 'f1', gapUnder: 24, shorter: 'rest: shorter', aside: 0.4,
+    // and how far the fresh continuations of the other outcome step back meanwhile. The
+    // bracket's words are the script's sentence on what the data show, in one row (a second
+    // row would run into the lane under it), since the cold read of 2026-12-08: until then
+    // they were "rest: shorter", and the sentence stood in the caption's third row, under the
+    // verdict that it leads to, so that the presenter read the row and went back up for the
+    // verdict. Now the picture says what is seen and the caption under it the verdict. The
+    // script opens the sentence on a memorized "And in our data," since the second cold read
+    // of that day ("And that is what we see:" until then pointed at nothing said before).
+    like: 'f1', gapUnder: 24, shorter: 'the rest is shorter than a fresh continuation', aside: 0.4,
     // What the cut does to the rest of the trace (click 1, beside its ending), set in two
     // rows of about one length: in one row it would reach the plot. "The rest" is the bar's
     // name in short ("the rest of the trace", over it); until the first cold read of the
@@ -1276,7 +1374,7 @@
           <text x="${LIKE.ex + 16}" y="${LIKE.y + CA.gapUnder + 8}">${CA.shorter}</text>
         </g>
         <text class="p2-c__fresh" x="${SHOT.prefixX}" y="312">fresh continuations</text>
-        <text class="p2-c__open" x="${SHOT.prefixX}" y="344">any length</text>
+        <text class="p2-c__open" x="${SHOT.prefixX}" y="344">can be any length</text>
         <circle class="p2-c__pick" cx="${CA.fresh[0].ex}" cy="${CA.fresh[0].y}" r="${CA.ring}"/>
       </g>
     </svg>`;
@@ -1330,8 +1428,17 @@
     const [carries, whose, lacks] = ['the prefix carries information about its own ', 'remainder', 'a fresh continuation from the same prefix does not share'];
     if (t('p2.cut_leaks') !== `${capital(why)}, so ${carries}${whose} that ${lacks}.`) throw Deck.fail('part 2: p2.cut_leaks is no longer the extended draft’s sentence on what a cut that depends on the final length does: "so the prefix carries information about its own remainder that a fresh continuation from the same prefix does not share"');
     // One row since the user's ruling of 2026-12-07 (until then three: the cut, what the
-    // prefix then carries, and what a fresh continuation lacks).
-    return Object.freeze(['Cuts are placed by the trace’s final length, so the rest need not behave like a fresh continuation.']);
+    // prefix then carries, and what a fresh continuation lacks). Since the user's rulings of
+    // 2026-12-08 on what is memorized (SPEC.md, section 7.42) two rows, the script's two
+    // sentences on the cut, read as they stand: where the usual cut is set, and what a cut
+    // set by the final length tells of the rest (the paper's "the cut point depends on how
+    // long the trace will run", in the script's words). Until then the row was "Cuts are
+    // placed by the trace’s final length, so the rest need not behave like a fresh
+    // continuation.", which the script did not say.
+    return Object.freeze([
+      'But traces are usually cut at a fixed fraction of their length, for example halfway.',
+      'A long trace gets cut later, so the cut itself already tells us something about the rest.',
+    ]);
   })();
   // The entrance's caption is the paper's sentence without "what we call" (the term stands
   // in bold) and with its subject introduced: the paper's sentence opens on "The bound", and
@@ -1380,8 +1487,10 @@
   // Those of click 1 go with their click; those of clicks 2 and 3 stay to the end, stepped
   // back, and the second block stands under them, in rows 5 to 7: the last two under the
   // stage, in the cue row, which this slide leaves empty (BLEEDS; slide 11's practice
-  // stands there too). The data's verdict closes the first block, behind its second row
-  // (parts/part2.css).
+  // stands there too). The data's verdict closes the first block, in its third row since
+  // the second cold read of 2026-12-08 (behind its second row until then; parts/part2.css),
+  // and since the third cold read of that day with why the ceiling then fails behind it and
+  // what that means for the ceiling in a fourth row; the fix has rows 5 to 7 (REJECTED).
   // Until the user's ruling of 2026-12-07 two more clicks gave the evidence in words: our
   // own cut is the usual one and the rest runs slightly shorter than a fresh continuation
   // ('p2.rest_shorter'), and by how much (the share 0.476 against the 0.5 the assumption
@@ -1403,11 +1512,65 @@
     if (html.split(block).length !== 2) throw Deck.fail(`part 2: the caption of slide 9 no longer has one block "${BLEEDS}" to set under the stage`);
     return html.replace(block, `${block} data-bleed`);
   };
+  // Since the user's rulings of 2026-12-08 on what is memorized (SPEC.md, section 7.42):
+  // click 1's two rows go on click 2; on click 3 the fix takes rows 3 to 5 (rows 5 to 7
+  // since the third cold read of that day), opening on the
+  // script's two sentences on what a held-out continuation is. Until then click 1's row
+  // stayed, stepped back, to the last click, and the fix had rows 4 and 5. What the data
+  // show is the picture's bracket, in the script's sentence (CA.shorter); for a few hours of
+  // that day it was the caption's row 3 on click 2, under the verdict it leads to.
+  // What a held-out label costs is the paper's sentence ('r1.heldout_cost', "it answers a
+  // different question than the trace's own outcome") in the script's words since the cold
+  // read of 2026-12-08: its "it" now names the label, and a label is compared with a label,
+  // not a question with an outcome.
+  const HELD_COST = 'But a held-out label asks a different question from the run’s own outcome.';
+  if (!HELD_COST.endsWith(`run’s ${LABELS.own.chip}.`)) throw Deck.fail(`part 2: the line of slide 9 on what a held-out label costs no longer ends on the chip of the other label, "${LABELS.own.chip}"`);
+  // The data's verdict and what it means for the ceiling, the first block's rows 3 and 4
+  // since the third cold read of 2026-12-08 (SPEC.md, section 7.42): row 3 is the short
+  // paper's verdict ('r1.rejected'), in bold, and behind it why the ceiling then fails, the
+  // extended draft's step from the cut to the assumption ('p2.cut_leaks', "the prefix
+  // carries information about its own remainder that a fresh continuation from the same
+  // prefix does not share") said of the shares, which average fresh continuations: "The
+  // shares miss what the prefix reveals about the rest." (the picture's "the rest" for the
+  // remainder; "share" is the deck's noun, so not its verb; "information about the rest
+  // that the shares miss" let "that the shares miss" be read as part of "the rest");
+  // row 4 is the draft's conclusion ('p2.need_not_bound', "So against the trace's own
+  // outcome $\Uinf$ need not bound readers.") in the deck's words: "each run's own outcome",
+  // as slide 10 says the label, "the ceiling" for the limit of the resampling AUROC, and "a
+  // reader may score above" it for "need not bound readers", a possibility as in the draft,
+  // not a finding that one does. Until then the verdict and the conclusion were one
+  // sentence in row 3, "Our data reject the assumption, so against each run’s own outcome
+  // the ceiling need not bound readers.", and three cold reads in a row could not say why
+  // the ceiling fails with the assumption ("bound readers" was read as an adjective and a
+  // noun). Before the second cold read of that day the verdict stopped at "Our data reject
+  // the assumption.", behind the block's second row.
+  const REJECTED = (() => {
+    const [verdict, prefix, carries, remainder, follows] = [t('r1.rejected'), 'the prefix', ' carries information about ', 'its own remainder that a fresh continuation from the same prefix does not share', 'need not bound readers.'];
+    if (!verdict.endsWith('the assumption.') || !t('p2.cut_leaks').includes(`, so ${prefix}${carries}${remainder}.`) || t('p2.need_not_bound') !== `So against the trace’s ${LABELS.own.chip} the limit of the resampling AUROC ${follows}`) throw Deck.fail('part 2: the paper no longer rejects "the assumption", or the extended draft no longer says that the prefix carries information about its own remainder that a fresh continuation does not share, or that against the trace’s own outcome the limit of the resampling AUROC need not bound readers, which slide 9 says behind its verdict');
+    return Object.freeze({
+      verdict,
+      why: `The shares miss what ${prefix} reveals about the rest.`,
+      follows: `So against each run’s ${LABELS.own.chip}, a reader may score above the ceiling.`,
+    });
+  })();
   const CEILING_SAYS = Object.freeze({
-    needs: [`${MARK}${NEEDS_ROWS[0]}<span class="p2-c__named">← ${NAMED}</span>`, NEEDS_ROWS[1], t('r1.rejected')],
+    needs: [`${MARK}${NEEDS_ROWS[0]}<span class="p2-c__named">← ${NAMED}</span>`, NEEDS_ROWS[1], `<span class="p2-c__verdict">${REJECTED.verdict}</span> <span class="p2-c__why">${REJECTED.why}</span>`, REJECTED.follows],
     cut: CUT_SAYS,
-    held: [`${MARK}${bold(t('r1.heldout'), LABELS.held.chip)}`, `But ${t('r1.heldout_cost')}.`],
+    held: [`${MARK}There is a fix. Set one continuation aside, and use its ending as the label.`, bold(t('r1.heldout'), LABELS.held.chip), HELD_COST],
   });
+  // The question each label answers, beside its chip (click 3): the paper's for the trace's
+  // own outcome ('label.own_asks', slide 6's line until the user's rulings of 2026-12-08),
+  // and for a held-out continuation the paper's "has the model already committed at this
+  // point?" ('label.held_asks') with its point named, the cut, and since the user's ruling
+  // after the third cold read of 2026-12-08 with what the model commits to, an answer (the
+  // paper's "has committed to the hinted answer", sections_v2/05_alarm.tex:6; "committed at
+  // the cut?" until then). The script reads each beside
+  // its chip, "The run's own outcome asks: ... A held-out label asks: ..." (since the cold
+  // read of 2026-12-08; one sentence until then, "Instead of asking ..., it asks ...", and
+  // before the user's rulings of that day "has the model already made up its mind at the
+  // cut?"; "made up" may not stand on a slide, tools/selftest.mjs).
+  const LABEL_ASKS = Object.freeze({ own: capital(LABELS.own.asks), held: capital(LABELS.held.asks.replace(/committed at this point\?$/, 'committed to an answer at the cut?')) });
+  if (!LABEL_ASKS.held.endsWith('already committed to an answer at the cut?')) throw Deck.fail('part 2: the paper no longer asks of a held-out continuation whether the model has already committed at this point, which slide 9 says of the cut');
 
   Deck.register({
     id: 'p2-ceiling',
@@ -1420,7 +1583,9 @@
     // opened for the deck.
     // The extended draft for what click 2 says of our own cut and of what the data show, and
     // for the size of that (click 3) ('p2.same_cut', 'p2.rest_shorter', 'p2.rest_gap'), for
-    // the step between the cut and the assumption (click 1, 'p2.cut_leaks').
+    // the step between the cut and the assumption (click 1, and on click 2 why the ceiling
+    // fails with the assumption, 'p2.cut_leaks'), and for what the verdict means for the
+    // ceiling (click 2, 'p2.need_not_bound').
     // Its place is given as the section, which holds both (Sec. 4 and its 4.2).
     cite: [{ src: 'course', where: 'Results 1; Conclusion' }, { src: 'paper', where: 'Sec. 4' }, { src: 'jia2026' }],
     html: `
@@ -1429,13 +1594,13 @@
         <div class="dk-res__picture">
           ${ceilingArt()}
           ${[['own', CA.ownDot - 8, CA.row - 36 - 8], ['held', HELD.ex + CA.chipGap, HELD.y]].map(([key, x, y]) => `
-          <p class="p2-c__label" data-label="${key}" style="left:${x}px;top:${y - CA.chipH / 2}px"><span class="dk-chip"${key === 'held' ? ' data-tone="hidden"' : ''}>${LABELS[key].chip}</span></p>`).join('')}
+          <p class="p2-c__label" data-label="${key}" style="left:${x}px;top:${y - CA.chipH / 2}px"><span class="dk-chip"${key === 'held' ? ' data-tone="hidden"' : ''}>${LABELS[key].chip}</span><span class="p2-c__asks">${LABEL_ASKS[key]}</span></p>`).join('')}
         </div>
         ${underStage(resultSays(CEILING_SAYS))}
       </div>`,
     setup: (ctx) => {
       const { fact, dur } = ctx;
-      if (!/a different question than the trace.s own outcome/.test(fact('r1.heldout_cost').text)) throw new Error('the paper no longer says what slide 9 has to keep on screen');
+      if (!/a different question than the trace.s own outcome/.test(fact('r1.heldout_cost').text) || !/a different question from the run.s own outcome/.test(HELD_COST)) throw new Error('the paper no longer says what slide 9 has to keep on screen, or the slide no longer says it');
       if (!/at a fraction of its final length/.test(fact('r1.cut_breaks').text) || !/one more fresh continuation/.test(fact('r1.needs').text) || RESULT_SET[0].showsPractice) throw new Error('the facts on the fresh-remainder assumption no longer say what slide 9 draws');
       // Click 2: our cut is the usual one, and the data show a shorter rest of the trace.
       if (!/halfway point/.test(fact('data.halfway').text) || !/defined the same way, so we can test M directly/.test(fact('p2.same_cut').text) || !/slightly shorter than a fresh continuation with the same outcome/.test(fact('p2.rest_shorter').text)) throw new Error('the extended draft no longer says what click 2 of slide 9 says of our cut and of our data');
@@ -1445,7 +1610,7 @@
       const freshLanes = CA.fresh.map((f) => lane(f.id));
       const label = (key) => `.p2-c__label[data-label="${key}"]`;
       // The verdict is the paper's sentence, and click 1's note still says how we cut.
-      if (CEILING_SAYS.needs[2] !== fact('r1.rejected').text || !/^cut halfway/.test(CA.fixed[0])) throw new Error('slide 9 no longer shows the paper’s verdict on the assumption, or how our traces are cut');
+      if (!CEILING_SAYS.needs[2].startsWith(`<span class="p2-c__verdict">${fact('r1.rejected').text}</span> `) || !/^cut halfway/.test(CA.fixed[0])) throw new Error('slide 9 no longer shows the paper’s verdict on the assumption, or how our traces are cut');
       // The fresh continuations of the other outcome than the copy's, which step back while
       // the data are read (click 2); what clicks 1 and 2 leave on the picture, which steps
       // back when the label arrives (click 3); the picture as a whole, with the two chips
@@ -1453,12 +1618,14 @@
       const others = CA.fresh.filter((f) => !f.follows).map((f) => lane(f.id));
       const proof = [lane('ghost'), ...ctx.qa('.p2-c__more, .p2-c__no, .p2-c__link, .p2-c__short, .p2-c__fixed, .p2-c__open')];
       const left = ctx.qa('.p2-c__a, .p2-c__label');
-      // The caption's first block, which stays: the assumption in its two rows, and the
-      // data's verdict behind the second.
+      // The caption's first block, which stays: the assumption in its two rows, the data's
+      // verdict with why the ceiling then fails (row 3), and what follows for the ceiling
+      // (row 4).
       const line = (key, i) => `[data-says-line="${key}:${i}"]`;
       const condition = ctx.qa(`${line('needs', 0)}, ${line('needs', 1)}`);
       const rejected = ctx.q(line('needs', 2));
-      const kept = [...condition, rejected];
+      const follows = ctx.q(line('needs', 3));
+      const kept = [...condition, rejected, follows];
 
       // Enter: the trace as written, four fresh continuations, and what the assumption asks.
       const enter = ctx.step({ label: 'result 1 of 5: the ceiling is a bound that needs the fresh-remainder assumption' });
@@ -1489,7 +1656,7 @@
       const cut = ctx.step({ label: 'the usual cut breaks the assumption' });
       const [fits, noted, any] = [1900, 2100, 3000];
       cut.tween(condition, { opacity: [1, CA.past] }, { dur: dur.enter });
-      kit.say(cut, 'cut', [300]);
+      kit.say(cut, 'cut', [300, any + 800]);
       cut.tween('.p2-shot__cut', { scale: [1.5, 1] }, { at: 500, dur: dur.enter });
       cut.tween('.p2-c__same', { opacity: [0, 1] }, { at: 900, dur: dur.micro });
       cut.tween('.p2-c__same', { x: [0, CA.restX - SHOT.prefixX] }, { at: fits - dur.move, dur: dur.move, ease: 'inOut' });
@@ -1506,22 +1673,33 @@
       // guide runs on down to a bracket over the stretch by which the nearest runs on
       // ("shorter"; the stretch is made up). Then the copy, which asks "one more?", is
       // struck out as the verdict lands behind the sentence that states the condition,
-      // where it stays to the last click; the line of the cut steps back.
+      // where it stays to the last click; the line of the cut steps back. The bracket's
+      // words say what is seen (CA.shorter), over the verdict: the caption has no row of
+      // its own for it since the cold read of 2026-12-08.
       const reject = ctx.step({ label: 'our data reject the assumption' });
       const seen = 300;
       const struck = seen + 1200;
-      reject.tween('[data-says="cut"]', { opacity: [1, CA.past] }, { at: struck, dur: dur.enter });
+      reject.tween('[data-says="cut"]', { opacity: [1, 0] }, { at: seen, dur: dur.micro });
       reject.tween(others, { opacity: [1, CA.aside] }, { at: seen, dur: dur.enter });
       reject.tween([dotOf('ghost'), ...SAME.map((f) => dotOf(f.id))], { scale: [1.6, 1] }, { at: seen, dur: dur.enter });
       reject.tween('.p2-c__short', { opacity: [0, 1] }, { at: seen + dur.micro, dur: dur.enter });
-      reject.tween(rejected, { opacity: [0, 1], scale: [1.3, 1] }, { at: struck, dur: dur.enter, ease: 'back' });
+      // The verdict pops in its words alone: the row's rule at the left stays the size of
+      // the rules of the rows over it (a row of its own since the second cold read of
+      // 2026-12-08; until then the verdict stood behind row 2 without a rule). Why the
+      // ceiling then fails follows it in the same row, and what that means for the ceiling
+      // in the row under it, each when the verdict has been read (since the third cold
+      // read of that day).
+      reject.tween(rejected, { opacity: [0, 1] }, { at: struck, dur: dur.enter, ease: 'back' });
+      reject.tween(rejected.querySelector('.p2-c__verdict'), { scale: [1.3, 1] }, { at: struck, dur: dur.enter, ease: 'back' });
+      reject.tween(rejected.querySelector('.p2-c__why'), { opacity: [0, 1] }, { at: struck + 1000, dur: dur.enter });
+      reject.tween(follows, { opacity: [0, 1] }, { at: struck + 1800, dur: dur.enter });
       reject.tween('.p2-c__no', { opacity: [0, 1], scale: [2.4, 1] }, { at: struck, dur: dur.enter });
       reject.cls(lane('ghost'), 'p2-is-off', { at: struck });
       reject.hold(400);
 
       // Click 3: a fresh continuation is held out as the label, and what that label costs
-      // ("But it answers a different question ...", a click of its own until the user's ruling
-      // of 2026-12-07). What clicks 1 to 4 left
+      // ("But a held-out label asks a different question ...", HELD_COST; a click of its own
+      // until the user's ruling of 2026-12-07). What clicks 1 to 4 left
       // steps back and the two of the other outcome are whole again; the trace's own
       // ending gets its chip and, around the ending itself, a ring in the chip's color
       // that stays (.p2-c__own); a ring in the color of the continuations goes down the
@@ -1532,13 +1710,12 @@
       const held = ctx.step({ label: 'a held-out continuation as the label: a bound by construction' });
       const picks = [900, ...CA.fresh.slice(1).map((f, i) => 1300 + i * 350)];
       const picked = picks[picks.length - 1] + 250;
-      // The two rows of clicks 2 and 3 stay where they are, stepped back since the
-      // verdict's click, and the verdict steps back to them (behind the first block's
-      // second row); this click's sentence arrives under them (row 5), and the next
-      // click's two under that (rows 6 and 7). Nothing of the caption goes or moves on
-      // these two clicks.
-      kit.say(held, 'held', [300, picked + 600]);
-      held.tween(rejected, { opacity: [1, CA.past] }, { dur: dur.enter });
+      // The fix takes rows 5 to 7: what a held-out continuation is, the paper's sentence on
+      // it with its chip, and what it costs; the verdict and the two sentences on what it
+      // means for the ceiling step back (the first block's rows 3 and 4). Each chip has the
+      // question its label answers beside it (LABEL_ASKS).
+      kit.say(held, 'held', [300, picked + 100, picked + 900]);
+      held.tween([rejected, follows], { opacity: [1, CA.past] }, { dur: dur.enter });
       held.tween(proof, { opacity: [1, CA.past] }, { dur: dur.enter });
       held.tween(others, { opacity: [CA.aside, 1] }, { dur: dur.enter });
       held.show(label('own'), { at: 400, rise: 0 });
@@ -1586,8 +1763,8 @@
   // Entrance: the paper's sentence in the caption ("Even when the assumption holds, an
   // estimate from a small K is biased low, so a reader can score above it."), and on the
   // AUROC axis the ceiling estimate of the one setting of Jia et al. that the paper names:
-  // a line with its tag, then what lies higher over it, as words without a line ("the
-  // large-K value: higher"), and the reason beside an arrow from the one up to the other
+  // a line with its tag, then what lies higher over it, as words without a line ("at
+  // large K, the value is higher"), and the reason beside an arrow from the one up to the other
   // (a noisy share).
   // Click 1 (wow 2a): their own monitor. Everything but the estimate's line and the monitor
   // steps far back for this one click (the user's ruling of 2026-12-04: where the talk
@@ -1658,14 +1835,16 @@
   // apart: the row of what lies higher is the larger of the two (.p2-c__real, with the
   // dashed end of the arrow) and stands before the reason and the monitor. Since the second
   // cold read of the revised deck (2026-12-07) the arrow points up, from the estimate's
-  // line to the row over it, and that row reads "the large-K value: higher": an arrow that
+  // line to the row over it, and that row reads "at large K, the value is higher" (JIA_WHY): an arrow that
   // came down onto 0.78 read as a fall, and "the real ceiling" named something that need
   // not exist once the data have rejected the assumption (slide 9). What lies higher is
   // the value the estimate approaches as K grows, the draft's "limit". The arrow ends
   // dashed: no height is claimed for that value.
   // One row since the user's ruling of 2026-12-07: "a noisy share lowers the estimate, on
-  // average" leaned on slide 8's share of two, which went with that ruling.
-  const JIA_WHY = Object.freeze(['the large-K value: higher']);
+  // average" leaned on slide 8's share of two, which went with that ruling. A sentence since
+  // the cold read of 2026-12-08, "at large K, the value is higher" (it was "the large-K
+  // value: higher", a label and a word behind a colon).
+  const JIA_WHY = Object.freeze(['at large K, the value is higher']);
   // The tag names whose estimate the line is, in the words that slides 3 and 8 and the
   // caption have for Jia et al.: "the recent work". Their paper stands in the footer (an
   // author citation cannot be read out, the user's ruling of 2026-12-06). The tag arrives
@@ -1677,11 +1856,15 @@
   const JIA_ESTIMATE = 'ceiling estimate';
   const JIA_TAG = `${JIA_OWNER.replace(/^the /, '')}’s ${JIA_ESTIMATE}`;
   // What the monitor does to that line, under its name and in its color, from the instant
-  // its middle is on the line: the marks read as "their own monitor rises above", over the
-  // line of the recent work's ceiling estimate, with the two values beside them ("goes
-  // through" until the second cold read of the script, 2026-12-06, which was heard as
-  // "passes by"; SPEC.md, section 7.25).
-  const JIA_ROSE = 'rises above';
+  // its middle is on the line: the marks read as "recent work’s own monitor rises above it",
+  // over the line of the recent work's ceiling estimate, with the two values beside them
+  // ("goes through" until the second cold read of the script, 2026-12-06, which was heard as
+  // "passes by"; SPEC.md, section 7.25). Since the cold read of 2026-12-08 the name says
+  // whose monitor it is as the line's tag does (JIA_TAG), and the verb has its object: the
+  // marks read "their own monitor rises above" until then, with no plural for "their" and
+  // nothing for "above".
+  const JIA_WHO = `${JIA_OWNER.replace(/^the /, '')}’s own monitor`;
+  const JIA_ROSE = 'rises above it';
   // The K of that estimate, before its value at the line's right end: "K = 4: 0.78" (since
   // the quick recheck after the third cold read of the revised deck, 2026-12-07; SPEC.md,
   // section 7.32). The caption says that an estimate from a small K is biased low, and
@@ -1709,7 +1892,7 @@
         <circle class="p2-c__ring" data-ring="1" cx="${JIA.x}" cy="${JIA.ceiling}" r="${JIA.r}"/>
         <circle class="p2-c__halo" cx="${JIA.x}" cy="${JIA.monitor}" r="${JIA.r + 7}"/>
         <circle class="p2-c__monitor dk-draw__pop" cx="${JIA.x}" cy="${JIA.monitor}" r="${JIA.r}"/>
-        <text class="p2-c__who dk-draw__end" x="${JIA.x - 28}" y="${JIA.monitor + 8}">their own monitor</text>
+        <text class="p2-c__who dk-draw__end" x="${JIA.x - 28}" y="${JIA.monitor + 8}">${JIA_WHO}</text>
         <text class="p2-c__who p2-c__went dk-draw__end" x="${JIA.x - 28}" y="${JIA.monitor + 8 + JIA.wentRow}">${JIA_ROSE}</text>
         <text class="p2-c__beat dk-draw__num dk-draw__mid dk-draw__pop" x="${JIA.x}" y="${JIA.monitor - 24}">${t('r1.jia_monitor')}</text>`;
   // The verb for a reader that lands over an estimate, in the caption's two sentences:
@@ -1735,14 +1918,16 @@
   // in words, "the recent work" (slides 3 and 8 call it "recent work"): whatever stands on
   // screen is read out, so the citation stands in the footer (the user's ruling of
   // 2026-12-06). It says what their monitor scores above in the words that end the line's
-  // tag, "their ceiling estimate" (JIA_ESTIMATE; the paper: "does beat their ceiling"), and
-  // leaves the two values to the picture, where each stands beside its mark. It arrives
+  // tag, "ceiling estimate" (JIA_ESTIMATE; the paper: "does beat their ceiling"). It arrives
   // when the monitor has landed above the line, and not before (SPEC.md, section 7.25).
+  // Since the cold read of 2026-12-08 it says the two values, the monitor's first (the peak
+  // of the click), and "its" for the paper's "their": "the recent work" is one, and "their"
+  // had no plural to point to. Until then it left the values to the picture.
   const JIA_SAYS = (() => {
-    const [said, cited, shown] = [t('r1.jia'), 'Jia et al. (2026)', ` does beat their ceiling (${t('r1.jia_monitor')} against ${t('r1.jia_ceiling')}).`];
+    const [said, cited, theirs, shown] = [t('r1.jia'), 'Jia et al. (2026)', 'their own monitor', ` does beat their ceiling (${t('r1.jia_monitor')} against ${t('r1.jia_ceiling')}).`];
     if (!said.includes(cited) || cited.replace(/[()]/g, '') !== Deck.sources.jia2026.short) throw Deck.fail('part 2: r1.jia no longer names Jia et al. (2026), whom slide 10 calls "the recent work" and cites in its footer');
-    if (!said.endsWith(shown) || JIA_TAG !== `recent work’s ${JIA_ESTIMATE}` || !JIA_OWNER.endsWith('recent work')) throw Deck.fail('part 2: r1.jia no longer ends on "does beat their ceiling" and the two values that the picture of slide 10 prints, or the line is no longer tagged as recent work’s ceiling estimate, in the caption’s words for both');
-    return `${said.slice(0, -shown.length).replace(cited, JIA_OWNER)} ${ABOVE.s} their ${JIA_ESTIMATE}.`;
+    if (!said.endsWith(`${theirs}${shown}`) || JIA_TAG !== `recent work’s ${JIA_ESTIMATE}` || !JIA_OWNER.endsWith('recent work')) throw Deck.fail('part 2: r1.jia no longer ends on "their own monitor does beat their ceiling" and the two values that the picture of slide 10 prints, or the line is no longer tagged as recent work’s ceiling estimate, in the caption’s words for both');
+    return `${said.slice(0, -(theirs.length + shown.length)).replace(cited, JIA_OWNER)}its own monitor ${ABOVE.s.replace(' above', ` ${t('r1.jia_monitor')}, above`)} its ${JIA_ESTIMATE} of ${t('r1.jia_ceiling')}.`;
   })();
   // The title. The paper's bold sentence is "The resampling score keeps rising with K"
   // ('r2.head'), and its next sentence names that score: "the resampling AUROC grows as we
@@ -1909,13 +2094,32 @@
     const [said, titled, theirs, ours] = [t('r2.grows'), 'the resampling AUROC grows as ', 'On the main task, ', 'On our task, '];
     if (!said.startsWith(theirs) || !said.includes(titled)) throw Deck.fail('part 2: r2.grows no longer names the main task and the growth that the verdict of slide 10’s title states');
     if (!/rest of the trace must behave like one more fresh continuation/.test(t('r1.needs')) || t('r1.rejected') !== 'Our data reject the assumption.' || !/an estimate from a small K is biased low/.test(t('r1.biased_low')) || !/^Even going from 8 to 16 still adds/.test(t('r2.adds')) || Deck.motifs.questions[0].ask !== 'When is that ceiling really a ceiling?') throw Deck.fail('part 2: the short paper no longer says what the last two captions of slide 10 conclude (the condition of result 1, a small K biased low, the rise that 16 continuations still add), or its first question is no longer about the ceiling');
+    // Since the user's rulings of 2026-12-08 on what is memorized (SPEC.md, section 7.42)
+    // the captions carry the script's key sentences: the entrance opens on why a small K
+    // pulls the estimate down (the paper's 'p2.noise_lowers' in the script's words) over the
+    // paper's two sentences; our own data are said in the script's sentences, the K of each
+    // click with its value (`grows` until then "On our task, we draw more continuations.",
+    // which the script did not say); the click of K = 16 says its value before the paper's
+    // sentence on what 8 to 16 adds; and the answer to RQ1 is a sentence ("a real ceiling
+    // only when ..." until then).
+    if (!/noisy reading of the continuation probability/.test(t('p2.noise_lowers'))) throw Deck.fail('part 2: the paper no longer says that a share is a noisy reading of the continuation probability, which pulls the estimate down, as the entrance of slide 10 says');
+    // The paper's sentence on what 8 to 16 adds, without its "Even" since the second cold
+    // read of 2026-12-08: "even" and "still" said the same thing twice.
+    const ADDS = t('r2.adds').replace(/^Even going /, 'Going ');
+    if (!/^Going from \d+ to \d+ still adds /.test(ADDS)) throw Deck.fail('part 2: r2.adds no longer opens on "Even going from", which slide 10 prints without its "Even"');
+    const value = (k) => t(K_FACT[k]);
     return Object.freeze({
-      low: [bold(bold(LOW_SAYS, 'biased low'), 'estimate'), JIA_SAYS],
-      grows: [`${said.replace(theirs, ours).replace(titled, '')}.`],
-      still: [t('r2.adds')],
-      so: [`So the estimate at any one K is biased low: at K = ${KS[KS.length - 1]} it is still rising.`],
+      low: ['With few continuations, each share is noisy, and the noise pulls the estimate down.', bold(bold(LOW_SAYS, 'biased low'), 'estimate'), JIA_SAYS],
+      grows: [
+        `We use ${KS[0]} of our ${KS[KS.length - 1]} continuations per prefix, and the resampling AUROC is ${value(KS[0])}.`,
+        `With ${KS[1]} of them, it rises to ${value(KS[1])}. With ${KS[2]}, to ${value(KS[2])}.`,
+      ],
+      still: [`With all ${KS[3]}, it is ${value(KS[3])}. ${ADDS}`],
+      // The evidence before what follows from it since the cold read of 2026-12-08 (it was
+      // "So the estimate at any one K is biased low: at K = 16 it is still rising.").
+      so: [`At K = ${KS[KS.length - 1]} it is still rising, so the estimate at any one K is biased low.`],
       answer: [
-        `<b>RQ${Deck.motifs.questions[0].n}:</b> a real ceiling only when the rest of the trace behaves like a fresh continuation, and K is large enough.`,
+        `<b>RQ${Deck.motifs.questions[0].n}:</b> the ceiling is real only when the rest of the trace behaves like a fresh continuation, and K is large enough.`,
         `In our data, against each run’s ${LABELS.own.chip}, neither holds.`,
       ],
     });
@@ -1946,7 +2150,7 @@
         ${kTop()}
         <div class="dk-res__picture">
           ${kArt()}
-          ${/* "within each question" left with the user's ruling of 2026-12-07: Part 2 no longer defines it */ ''}${[K_WHOSE, `scored against <span class="dk-chip">${LABELS.own.chip}</span>`].map((row, i, rows) => `
+          ${/* "within each question" left with the user's ruling of 2026-12-07: Part 2 no longer defines it; "each run's" before the chip since the cold read of 2026-12-08 ("scored against own outcome" had no determiner) */ ''}${[K_WHOSE, `scored against each run’s <span class="dk-chip">${LABELS.own.chip}</span>`].map((row, i, rows) => `
           <p class="p2-k__label" style="left:${SHOT.x0 + 12}px;top:${SHOT.bottom - K_ROWS.last - (rows.length - 1 - i) * K_ROWS.pitch}px">${row}</p>`).join('')}
         </div>
         ${kit.says(K_SAYS, { inner: `<div class="p2-k__rec" data-bleed>${kit.resultPractice(2)}</div>` })}
@@ -1975,7 +2179,7 @@
       // arrow is the draft's, and slide 8's word for the share.
       const jia = fact('r1.jia');
       if (!(fact('r1.jia_monitor').value > fact('r1.jia_ceiling').value) || !jia.text.includes(`(${t('r1.jia_monitor')} against ${t('r1.jia_ceiling')})`) || !/does beat their ceiling/.test(jia.text)) throw new Error('the paper no longer reports a monitor of Jia et al. above its ceiling as slide 10 draws it');
-      if (!/noisy reading/.test(fact('p2.noise_lowers').text) || !/at or below its limit in expectation, less so as K grows/.test(fact('p2.noise_lowers').text) || !/^the large-K value: higher$/.test(JIA_WHY[0]) || !/noisy reading/.test(fact('p2.noisy').text) || !/an estimate from a small K is biased low, so a reader can beat it/.test(fact('r1.biased_low').text) || !/estimate$/.test(JIA_TAG)) throw new Error('the extended draft no longer gives the noisy share as the reason for an estimate that is biased low');
+      if (!/noisy reading/.test(fact('p2.noise_lowers').text) || !/at or below its limit in expectation, less so as K grows/.test(fact('p2.noise_lowers').text) || !/^at large K, the value is higher$/.test(JIA_WHY[0]) || !/noisy reading/.test(fact('p2.noisy').text) || !/an estimate from a small K is biased low, so a reader can beat it/.test(fact('r1.biased_low').text) || !/estimate$/.test(JIA_TAG)) throw new Error('the extended draft no longer gives the noisy share as the reason for an estimate that is biased low');
       const fanK = ctx.q('[data-fan="k"]');
       const line = ctx.q('[data-ceiling="k"]');
       const rising = ctx.q(`[data-ceiling="${K_LEVEL.key}"]`);
@@ -2000,7 +2204,7 @@
       // our own continuations arrives with our own data, two clicks later.
       const enter = ctx.step({ label: 'result 2 of 5: from a small K the estimate is biased low; the ceiling estimate of the recent work' });
       kit.enterResult(enter);
-      kit.say(enter, 'low', [300]);
+      kit.say(enter, 'low', [300, 1400]);
       enter.tween('[data-axis="k"]', { opacity: [0, 1] }, { at: 500 });
       enter.tween('[data-ceiling="jia"]', { opacity: [0, 1], y: [JIA.ceiling - 40, JIA.ceiling] }, { at: 1100, dur: 600 });
       enter.tween('.p2-c__real', { opacity: [0, 1] }, { at: 2000 });
@@ -2025,7 +2229,7 @@
       // the picture has just shown, and not before it (`said`). Every mark is a track of
       // the timeline, so a frame is the same however it is reached, and with reduced
       // motion the click shows its end state, without glow or ripple.
-      const through = ctx.step({ label: 'wow 2a: in one setting of the recent work, their own monitor rises above their ceiling estimate' });
+      const through = ctx.step({ label: 'wow 2a: in one setting of the recent work, its own monitor rises above its ceiling estimate' });
       const [shows, rises, slows, pause, goes] = [500, 700, 600, 100, 600];
       const start = SHOT.bottom - JIA.r - 4;
       const touch = JIA.ceiling + JIA.r + 2;
@@ -2040,8 +2244,8 @@
       const lands = pushes + goes;
       const said = lands + 500;
       const moves = ctx.qa('.p2-c__monitor, .p2-c__halo');
-      through.tween(row('low', 0), { opacity: [1, JIA.away] }, { dur: dur.enter });
-      through.tween(row('low', 1), { opacity: [0, 1] }, { at: said, dur: dur.enter });
+      through.tween(`${row('low', 0)}, ${row('low', 1)}`, { opacity: [1, JIA.away] }, { dur: dur.enter });
+      through.tween(row('low', 2), { opacity: [0, 1] }, { at: said, dur: dur.enter });
       through.tween([...head, ...frame], { opacity: [1, JIA.away] }, { dur: dur.enter });
       through.tween('.p2-c__monitor, .p2-c__who:not(.p2-c__went), .p2-c__trail', { opacity: [0, 1] }, { at: shows, dur: dur.micro });
       through.tween('.p2-c__went', { opacity: [0, 1] }, { at: crossed, dur: dur.enter });
@@ -2120,6 +2324,7 @@
       // until then): two doublings, one after the other.
       const four = ctx.step({ label: 'K = 4 and K = 8: the curve climbs' });
       const { landed: atFour } = double(four, KS[1]);
+      four.tween(row('grows', 1), { opacity: [0, 1] }, { at: atFour, dur: dur.enter });
       double(four, KS[2], atFour + 300);
       four.hold(300);
 

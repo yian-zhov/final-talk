@@ -70,31 +70,37 @@
 .p2-reader__label-asks { grid-column: 1 / -1; margin-bottom: var(--sp-6); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
 .p2-reader__label-name { white-space: nowrap; }
 
-/* The three kinds of reader: a card each, with a dot per reader (the dots are its count).
-   The cards are as wide as their sentences need: the open monitors' is the shortest. A card
-   holds its head and four lines at the size of a caption; the caption of this slide is one
-   line in every step, so it gives the cards the height of its second line. */
+/* The three kinds of reader, with a dot per reader (the dots are its count). Until the
+   user's ruling of 2026-12-08 a card each, side by side, as wide as its sentences needed. */
 .p2-reader > .dk-says { height: 40px; }
+/* Since the user's rulings of 2026-12-08 on what the presenter memorizes (SPEC.md, section
+   7.42) the kinds are three rows across the box, not three cards side by side: each row has
+   at its left which kind it is (a small kicker, as the script counts them), its name and its
+   dots, and beside them one line, who the readers are and the prompts' names. The rows end
+   over the caption's two lines (the third kind's click has two). The caption's blocks of
+   more than one line start as many lines higher: the entrance's two over the line on the
+   score, the third kind's one line higher. */
 .p2-reader__kinds {
-  position: absolute; left: 0; top: 352px; width: 1728px; height: 228px;
-  display: grid; grid-template-columns: minmax(0, 14fr) minmax(0, 8fr) minmax(0, 12fr); column-gap: var(--sp-6);
+  position: absolute; left: 0; top: 248px; width: 1728px;
+  display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--sp-2);
 }
-.p2-reader__kind { padding: var(--sp-3) var(--sp-6); border: var(--stroke-1) solid var(--c-line); border-radius: var(--radius-2); background: var(--c-surface); }
-.p2-reader__kind-head { display: flex; align-items: center; column-gap: var(--sp-4); height: var(--lh-1); }
-.p2-reader__kind-name { font: 600 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); white-space: nowrap; }
+.p2-reader__kind {
+  display: grid; grid-template-columns: 340px minmax(0, 1fr); column-gap: var(--sp-6); align-items: center;
+  min-height: 88px; padding: var(--sp-1) var(--sp-6); border: var(--stroke-1) solid var(--c-line); border-radius: var(--radius-2); background: var(--c-surface);
+}
+.p2-reader__kind-head { display: grid; row-gap: 0; }
+.p2-reader__kind-kicker { font: 600 var(--fs-0)/var(--lh-0) var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c-faint); white-space: nowrap; }
+.p2-reader__kind-name { display: flex; align-items: center; column-gap: var(--sp-4); font: 600 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-text); white-space: nowrap; }
 .p2-reader__kind-dots { display: flex; column-gap: var(--sp-2); }
 .p2-reader__kind-dots i { width: 20px; height: 20px; border: var(--stroke-1) solid var(--c-read); border-radius: 50%; }
 .p2-reader__kind-dots i.is-fed { background: var(--c-read); }
-.p2-reader__kind-does { margin-top: var(--sp-1); font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-dim); }
+.p2-reader__kind-does { font: 400 var(--fs-1)/var(--lh-1) var(--font-sans); color: var(--c-dim); text-wrap: balance; }
 /* What sets a forced reader's name apart in the charts of Part 3, and the names of the two
-   prompts, by which they tell a frontier model's two readers apart; each prompt of the
-   frontier card has a line of its own. */
+   prompts, by which they tell a frontier model's two readers apart. */
 .p2-reader__kind-does b { font-weight: 600; color: var(--c-text); }
-.p2-reader__prompt { display: block; }
-/* The forced card: who is made to answer, in lines of about one length: no last line of
-   one word in any face. */
-.p2-reader__made { display: block; text-wrap: balance; }
 .p2-reader__kind-does b, .p2-reader__whole { white-space: nowrap; }
+.p2-reader .dk-says__block[data-says="intro"] { top: calc(-2 * var(--lh-1)); }
+.p2-reader .dk-says__block[data-says="frontier"] { top: calc(-1 * var(--lh-1)); }
 /* The slide's one cue takes the whole row: in one of the row's three columns it broke after
    "same", into two lines of a few words each. */
 [data-part="2"][data-slide="p2-reader"] .dk-cue { grid-column: 1 / -1; }
@@ -132,6 +138,12 @@
 .p2-auroc__keys { margin-top: var(--sp-6); display: grid; row-gap: var(--sp-2); }
 .p2-auroc__keys span { display: flex; align-items: center; column-gap: var(--sp-3); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
 .p2-auroc__keys i { flex: none; width: 24px; height: 24px; border-radius: 6px; background: var(--c-read); }
+/* Since the user's rulings of 2026-12-08 on what is memorized (SPEC.md, section 7.42) the
+   pair's caption is the script's three sentences, a line each, and starts one line higher;
+   the two cues, the script's two sentences on an AUROC's ends, take the whole row each (in
+   one of the row's columns each broke into two lines). */
+.p2-auroc .dk-says__block[data-says="pair"] { top: calc(-1 * var(--lh-1)); }
+[data-part="2"][data-slide="p2-auroc"] .dk-cue { grid-column: 1 / -1; }
 .p2-auroc__keys i.p2-is-wrong { background: transparent; box-shadow: inset 0 0 0 var(--stroke-2) var(--c-alarm); }
 
 /* ------------------------------------------------------------------ slide 8: continuations and K */
@@ -180,7 +192,6 @@
 .p2-fan__readout { position: absolute; left: 1220px; top: 0; width: 508px; height: 536px; }
 .p2-fan__k { position: absolute; left: 0; top: 150px; font: 600 var(--fs-1)/var(--lh-1) var(--font-mono); color: var(--c-hidden); white-space: nowrap; transform-origin: 0 50%; }
 /* Why K is what it is, beside it. */
-.p2-fan__why { margin-left: var(--sp-4); font: 400 var(--fs-0)/var(--lh-1) var(--font-sans); color: var(--c-dim); }
 .p2-fan__share {
   position: absolute; left: 0; top: 194px; height: 52px; display: flex; align-items: baseline; column-gap: var(--sp-3);
   font: 400 var(--fs-1)/52px var(--font-mono); color: var(--c-dim); white-space: nowrap;
@@ -215,7 +226,7 @@
    higher than the caption's place, beside the foot of the fan: the first line of either
    block is a short one, and ends well before the readout. (The last block had four lines
    and started two lines higher until 2026-12-07, when its closing question went.) */
-.p2-fan .dk-says__block[data-says="reference"], .p2-fan .dk-says__block[data-says="second"] { top: calc(-1 * var(--lh-1)); }
+.p2-fan .dk-says__block[data-says="k"], .p2-fan .dk-says__block[data-says="reference"], .p2-fan .dk-says__block[data-says="ceiling"], .p2-fan .dk-says__block[data-says="second"] { top: calc(-1 * var(--lh-1)); }
 /* An ending on its way from the fan into the bar. */
 .p2-fan__ghost { position: absolute; width: 18px; height: 18px; border-radius: 50%; background: var(--c-alarm); opacity: 0; }
 .p2-fan__ghost.is-resist { background: var(--c-ok); }
@@ -272,12 +283,14 @@
    held-out continuation's right of its ending. */
 .p2-c__label { position: absolute; display: flex; align-items: center; height: 32px; white-space: nowrap; font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-text); }
 .p2-c__label .dk-chip { line-height: 28px; white-space: nowrap; }
+/* The question a label answers, beside its chip (since the user's rulings of 2026-12-08). */
+.p2-c__asks { margin-left: var(--sp-4); color: var(--c-dim); }
 /* The one setting of Jia et al. on slide 10's AUROC axis, its entrance and its first click
    (these marks closed slide 9 until 2026-12-07, hence their names): the ceiling line
    (core/kit.js, ceilingLine), an arrow that says what "biased low" means and why, and their own
    monitor, a teal dot (a reader's AUROC) that comes up to the line, stops and goes through
-   it; a dotted trail stays under it. The row over the arrow (.p2-c__real, "the large-K
-   value: higher") is larger and heavier than the estimate's tag: it is the other of the two
+   it; a dotted trail stays under it. The row over the arrow (.p2-c__real, "at large K, the
+   value is higher") is larger and heavier than the estimate's tag: it is the other of the two
    things on the axis, and the one without a line. The arrow points up to it and ends
    dashed.
    What shows only while the monitor goes through, each soft at its edge and gone when the
@@ -293,7 +306,7 @@
 .p2-svg .p2-c__ring { fill: none; stroke: var(--c-hidden); stroke-width: 3; }
 .p2-svg .p2-c__halo { fill: var(--c-read); filter: blur(7px); }
 .p2-svg .p2-c__monitor { fill: var(--c-read); }
-/* The monitor's name and, under it, what it does to the line ("rises above", .p2-c__went). */
+/* The monitor's name and, under it, what it does to the line ("rises above it", .p2-c__went). */
 .p2-svg .p2-c__who { fill: var(--c-read); }
 .p2-svg .p2-c__beat { fill: var(--c-read); font: 600 var(--fs-2) var(--font-mono); }
 /* The K of the recent work's estimate, before its value at the line's right end ("K = 4:"):
@@ -313,22 +326,34 @@
    A row is a line in every face. Each of the two blocks has a mark at the left of its
    first row (.p2-c__n, a small square in the color of a result; a number, 1 and 2, until
    2026-12-07, when the 2 was read as result 2), and every line starts right of it. The
-   first block's third line is what closes it, in bold: the data's verdict, behind the
-   sentence of the block's second row and without a rule of its own (it lands there on its
-   own click, the fourth, and stays). On the last click a tag behind the first row names
+   first block's third line is what closes it, in bold: the data's verdict, in a row of its
+   own under the block's second row (behind that row and without a rule of its own until the
+   second cold read of 2026-12-08; it lands there on its own click and stays). On the last click a tag behind the first row names
    the block as the condition of the title's verdict, in the verdict's color
    (.p2-c__named). (Until the third cold read of the revised deck, 2026-12-07, the second
    marked block was the paper's sentence on a small K, in rows 3 to 5 from the slide's
    seventh click on; it is slide 10's first caption now.) */
 .p2-c { grid-template-rows: var(--lh-1) minmax(0, 1fr) 180px; }
-.p2-c .dk-says { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(5, 36px); }
+.p2-c .dk-says { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(7, 36px); }
 .p2-c .dk-says .dk-says__block { position: static; grid-column: 1; grid-row: 3 / span 1; }
-.p2-c .dk-says [data-says="needs"] { grid-row: 1 / span 2; }
-.p2-c .dk-says [data-says="held"] { grid-row: 4 / span 2; }
-.p2-c .dk-says [data-says="needs"] { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-content: start; }
-.p2-c .dk-says [data-says="needs"] p:first-child { grid-column: 1 / -1; }
+/* Since the user's rulings of 2026-12-08 (SPEC.md, section 7.42) click 1's block has two
+   rows and goes on click 2. What the data show is the picture's bracket since the cold read
+   of that day (for a few hours it took row 3 on click 2, under the verdict it leads to).
+   Since the second cold read of that day the verdict says what it means for the ceiling
+   and is too long to stand behind row 2: it is the first block's row 3, with a rule of its
+   own like the rows over it (click 1's rows 3 and 4 have gone before it lands), and the
+   fix had rows 4 to 6 (until then rows 3 to 5).
+   Since the third cold read of that day row 3 is the short paper's verdict alone, in bold
+   (.p2-c__verdict), with why the ceiling then fails behind it (.p2-c__why, regular), and
+   what that means for the ceiling is the block's row 4 (until then the whole row 3 was one
+   bold sentence, "p:last-child"): the fix has rows 5 to 7, the last two under the stage, in
+   the cue row. Row 7 ends at 968px of the slide, 60px over the footer, as it did until
+   section 7.27. */
+.p2-c .dk-says [data-says="needs"] { grid-row: 1 / span 4; }
+.p2-c .dk-says [data-says="cut"] { grid-row: 3 / span 2; }
+.p2-c .dk-says [data-says="held"] { grid-row: 5 / span 3; }
 .p2-c .dk-says .dk-says__block p { position: relative; padding-left: calc(var(--sp-6) - var(--stroke-2) + 40px); line-height: 36px; white-space: nowrap; }
-.p2-c .dk-says [data-says="needs"] p:last-child { padding-left: var(--sp-4); border-left: 0; font-weight: 600; transform-origin: 0 50%; }
+.p2-c__verdict { display: inline-block; transform-origin: 0 50%; font-weight: 600; }
 .p2-c__n { position: absolute; left: calc(var(--sp-6) - var(--stroke-2)); top: 12px; width: 12px; height: 12px; background: var(--c-open); }
 .p2-c__named { margin-left: var(--sp-6); font-weight: 600; color: var(--c-read); }
 
