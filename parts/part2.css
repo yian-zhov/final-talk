@@ -250,14 +250,13 @@
    trace and goes; at click 5 a ring (.p2-c__pick) stays around the ending of the
    continuation that is held out, and one in the color of its chip around the trace's own
    ending (.p2-c__own). Under the prefix, the key of the endings' dots (.p2-c__key), as on
-   slide 11. On click 4, at the right of the picture, one line (.p2-c__how): by how much
-   the ceiling may fail is not established. Nothing of the picture leaves once it stands. */
+   slide 11. Nothing of the picture leaves once it stands. */
 .p2-svg .p2-c__rest { fill: color-mix(in srgb, var(--c-hidden) 25%, var(--c-bg)); stroke: var(--c-hidden); stroke-width: 4; }
 .p2-svg .p2-c__same { fill: none; stroke: var(--c-read); stroke-width: 3; stroke-dasharray: 8 6; }
 .p2-svg .p2-c__end { fill: var(--c-alarm); }
 .p2-svg .p2-c__fresh, .p2-svg .p2-c__more { fill: var(--c-hidden); }
 .p2-svg .p2-c__more { font-weight: 600; transform-box: fill-box; transform-origin: 0 50%; }
-.p2-svg .p2-c__open, .p2-svg .p2-c__fixed, .p2-svg .p2-c__how { fill: var(--c-text); }
+.p2-svg .p2-c__open, .p2-svg .p2-c__fixed { fill: var(--c-text); }
 .p2-svg .p2-c__no { fill: none; stroke: var(--c-text); stroke-width: 6; stroke-linecap: round; }
 .p2-svg .p2-c__short path, .p2-svg .p2-c__link { fill: none; stroke: var(--c-text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .p2-svg .p2-c__short .p2-c__short-from, .p2-svg .p2-c__link { stroke-dasharray: 2 8; }

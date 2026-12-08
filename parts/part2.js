@@ -135,20 +135,13 @@
   // at a fraction of the final length breaks the assumption ('p2.cut_leaks'): the short
   // paper stops at "because the cut point depends on how long the trace will run", and the
   // draft goes on to what follows from that for the prefix and for a fresh continuation.
-  // And how far the bound fails once the assumption is rejected ('p2.fail_size'): the
-  // draft closes the paragraph on its tests with "So against the trace's own outcome U_inf
-  // need not bound readers. By how much it may fail is not established.", and slide 9 says
-  // so beside the verdict. (For one commit of that day the slide printed another number
-  // of the same section there, the AUROC of scoring shorter prefixes higher, 0.576: it
-  // sizes the length that the cut lets through, "0.576 from length alone" in the draft's
-  // limitations, and behind the verdict it would have been read as the size of the
-  // failure. It is on no slide.)
+  // (Until the user's ruling of 2026-12-08 a second fact stood here, 'p2.fail_size', the
+  // draft's "By how much it may fail is not established.", printed beside slide 9's
+  // verdict. It was never said aloud and every cold read of the script flagged it, so the
+  // line and its fact are gone; SPEC.md, section 7.41.)
   Deck.addFacts({
     'p2.cut_leaks': paper('Sec. 4.2', at('sections_v2/04_ceiling.tex:81-83', 'The cut point depends on how long the trace will run, so the prefix carries information about its own remainder that a fresh continuation from the same prefix does not share.'), {
       text: 'The cut point depends on how long the trace will run, so the prefix carries information about its own remainder that a fresh continuation from the same prefix does not share.',
-    }),
-    'p2.fail_size': paper('Sec. 4.2', at('sections_v2/04_ceiling.tex:94-95', 'So against the trace\'s own outcome $\\Uinf$ need not bound readers. By how much it may fail is not established.'), {
-      text: 'By how much it may fail is not established.',
     }),
     'p2.same_cut': paper('Sec. 4.2', at('sections_v2/04_ceiling.tex:84-85', 'Our position $r$ is defined the same way (Section~\\ref{sec:main-task}), so we can test M directly.'), {
       text: 'Our position r is defined the same way, so we can test M directly.',
@@ -1180,9 +1173,7 @@
   // it; a bracket marks the difference to the nearest, "shorter"; the fresh continuations
   // of the other outcome step back); by how much (click 3, the caption alone); so our data
   // reject the assumption (click 4), and the copy, which asks "one more?", is struck out
-  // as that line lands; then, at the right of the picture, one line on how much that
-  // matters: by how much the ceiling may fail is not established (HOW_MUCH, since the
-  // re-score of 2026-12-07).
+  // as that line lands.
   // Clicks 5 and 6: the fix. One of the fresh continuations is held out as the label: a
   // ring goes from ending to ending (any of them can be the one) and stays on one, whose
   // chip names the label; the trace's own ending gets the chip of the other label, in the
@@ -1230,11 +1221,6 @@
     // name in short ("the rest of the trace", over it); until the first cold read of the
     // script (2026-12-06) the note had no subject, "cut halfway, so as long as the prefix".
     fixed: Object.freeze(['cut halfway, so the rest', 'is as long as the prefix']), fixedRows: 30,
-    // Where the line of click 4 stands (HOW_MUCH: the size of the bound's failure is not
-    // established): in the right half of the picture, which nothing else uses, at the
-    // height of the fresh continuations, clear of the rows of the note beside the trace's
-    // ending and of the two chips of click 5.
-    howX: 1000, howY: 252,
     // How far what is no longer the click's subject steps back: the marks of clicks 1 to 4
     // when the label arrives (`past`), and the whole picture on the last click (`back`, the
     // kit's value for a picture that steps back).
@@ -1292,7 +1278,6 @@
         <text class="p2-c__fresh" x="${SHOT.prefixX}" y="312">fresh continuations</text>
         <text class="p2-c__open" x="${SHOT.prefixX}" y="344">any length</text>
         <circle class="p2-c__pick" cx="${CA.fresh[0].ex}" cy="${CA.fresh[0].y}" r="${CA.ring}"/>
-        <text class="p2-c__how" x="${CA.howX}" y="${CA.howY}">${HOW_MUCH}</text>
       </g>
     </svg>`;
   // Click 2 says three things: that our own cut is the usual one (the extended draft:
@@ -1402,23 +1387,6 @@
   // ('p2.rest_shorter'), and by how much (the share 0.476 against the 0.5 the assumption
   // implies, 'p2.rest_gap'). The picture's bracket ("shorter") shows it, on the verdict's
   // click.
-  // The line of click 4, in the picture, once the verdict stands: how much the departure
-  // matters. The reader of the re-score of 2026-12-07 met "Our data reject the assumption"
-  // after a gap of 0.024 and asked by how much the ceiling then fails. The extended draft
-  // answers in the last sentence of its paragraph on the tests ('p2.fail_size'): "By how
-  // much it may fail is not established." The line is that sentence with its "it" written
-  // out: the sentence before it in the draft is about the bound ("need not bound
-  // readers"), which this slide calls the ceiling from its head on. One line, so the
-  // click is the verdict and one line on its reach. (For one commit of that day two rows
-  // stood here, "prefix length alone, shorter scored higher: AUROC 0.576, above chance
-  // (0.5)", the draft's size of the length leak; the coordinator's ruling took them off:
-  // behind the verdict the 0.576 would be read as the size of the failure.)
-  const HOW_MUCH = (() => {
-    const fact = Deck.fact('p2.fail_size');
-    const [it, named] = [' it ', ' the ceiling '];
-    if (fact.text !== 'By how much it may fail is not established.' || !fact.file.includes(`need not bound readers. ${fact.text}`) || !RESULT_SET[0].head.startsWith('The ceiling is a real bound')) throw Deck.fail('part 2: p2.fail_size is no longer the extended draft’s "By how much it may fail is not established.", behind its sentence on the bound, or the paper no longer calls that bound the ceiling');
-    return fact.text.replace(it, named);
-  })();
   const NEEDS_ROWS = bold(NEEDS_SAYS, t('r1.assumption').replace(/^the /, '')).split(/(?<=:) /);
   if (NEEDS_ROWS.length !== 2) throw Deck.fail('part 2: r1.needs no longer has one colon, between the assumption’s name and what it asks, to be set in two rows at');
   const NAMED = 'the condition';
@@ -1452,8 +1420,7 @@
     // opened for the deck.
     // The extended draft for what click 2 says of our own cut and of what the data show, and
     // for the size of that (click 3) ('p2.same_cut', 'p2.rest_shorter', 'p2.rest_gap'), for
-    // the step between the cut and the assumption (click 1, 'p2.cut_leaks') and for the
-    // size of the bound's failure, which it leaves open (click 4, 'p2.fail_size').
+    // the step between the cut and the assumption (click 1, 'p2.cut_leaks').
     // Its place is given as the section, which holds both (Sec. 4 and its 4.2).
     cite: [{ src: 'course', where: 'Results 1; Conclusion' }, { src: 'paper', where: 'Sec. 4' }, { src: 'jia2026' }],
     html: `
@@ -1484,7 +1451,7 @@
       // back when the label arrives (click 3); the picture as a whole, with the two chips
       // that stand over it, which steps back on the last click.
       const others = CA.fresh.filter((f) => !f.follows).map((f) => lane(f.id));
-      const proof = [lane('ghost'), ...ctx.qa('.p2-c__more, .p2-c__no, .p2-c__link, .p2-c__short, .p2-c__fixed, .p2-c__open, .p2-c__how')];
+      const proof = [lane('ghost'), ...ctx.qa('.p2-c__more, .p2-c__no, .p2-c__link, .p2-c__short, .p2-c__fixed, .p2-c__open')];
       const left = ctx.qa('.p2-c__a, .p2-c__label');
       // The caption's first block, which stays: the assumption in its two rows, and the
       // data's verdict behind the second.
@@ -1539,8 +1506,7 @@
       // guide runs on down to a bracket over the stretch by which the nearest runs on
       // ("shorter"; the stretch is made up). Then the copy, which asks "one more?", is
       // struck out as the verdict lands behind the sentence that states the condition,
-      // where it stays to the last click; the line of the cut steps back. Once the verdict
-      // stands, one line at the right of the picture on how much it matters (HOW_MUCH).
+      // where it stays to the last click; the line of the cut steps back.
       const reject = ctx.step({ label: 'our data reject the assumption' });
       const seen = 300;
       const struck = seen + 1200;
@@ -1551,7 +1517,6 @@
       reject.tween(rejected, { opacity: [0, 1], scale: [1.3, 1] }, { at: struck, dur: dur.enter, ease: 'back' });
       reject.tween('.p2-c__no', { opacity: [0, 1], scale: [2.4, 1] }, { at: struck, dur: dur.enter });
       reject.cls(lane('ghost'), 'p2-is-off', { at: struck });
-      reject.tween('.p2-c__how', { opacity: [0, 1] }, { at: struck + 900, dur: dur.enter });
       reject.hold(400);
 
       // Click 3: a fresh continuation is held out as the label, and what that label costs
@@ -1927,8 +1892,9 @@
   //   two results found: the condition of result 1 ('r1.needs': "the rest of the trace must
   //   behave like one more fresh continuation"), the K of result 2, and that in our data
   //   neither holds ('r1.rejected'; 'r2.adds': at 16 the estimate still rises). The block
-  //   stays to the last click, over the practice. Its second row names the label, "Against
-  //   own outcome, ..." (since the second cold read of the revised deck, 2026-12-07): slide
+  //   stays to the last click, over the practice. Its second row names the label, "In our
+  //   data, against each run’s own outcome, ..." (since 2026-12-08; "Against own outcome,
+  //   ..." since the second cold read of the revised deck, 2026-12-07): slide
   //   9 has said that against a held-out continuation the bound holds by construction, and
   //   "In our data, neither holds." read as taking that back. Both results are scored
   //   against the trace's own outcome ('p2.k_label'; the chip in the plot).
@@ -1950,7 +1916,7 @@
       so: [`So the estimate at any one K is biased low: at K = ${KS[KS.length - 1]} it is still rising.`],
       answer: [
         `<b>RQ${Deck.motifs.questions[0].n}:</b> a real ceiling only when the rest of the trace behaves like a fresh continuation, and K is large enough.`,
-        `${capital(`against ${LABELS.own.chip}`)}, in our data, neither holds.`,
+        `In our data, against each run’s ${LABELS.own.chip}, neither holds.`,
       ],
     });
   })();

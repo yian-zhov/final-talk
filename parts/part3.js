@@ -57,7 +57,7 @@
     // ('r3.limit' has the sentence from "our point of no return" on).
     'p3.limit_word': course('Results 3', '204', 'Limitation: our point of no return comes from only two continuations', { text: 'Limitation' }),
     // Slide 11, the group that the monitor of its title belongs to: the extended draft's name
-    // for Qwen3-8B and Qwen3-32B, which slide 6 prints over their card ("Open monitors").
+    // for Qwen3-8B and Qwen3-32B, which slide 6 prints over their card ("Open-source monitors").
     'p3.open_monitors': paper('Sec. 2.2, readers (4, 5)', at('sections_v2/02_setup.tex:41', 'the open monitors \\emph{Qwen3-8B} and \\emph{Qwen3-32B}'), { text: 'open monitor' }),
     // Slide 11, why its chart has seven of the eight models: the eighth has no
     // continuations, so no point of no return. The screen prints the count ("7 of 8
@@ -430,14 +430,15 @@
   // The monitor stands under the name of its group on slide 6, "open monitor"
   // ('p3.open_monitors'), since the second cold read of the revised deck (2026-12-07): the
   // paper's "large" was read as large beside the frontier models, and it is the larger of
-  // the two open ones.
+  // the two open ones. Printed "open-source monitor" since the user's ruling of 2026-12-08,
+  // as slide 6's card ("open" alone does not say open weights in English).
   const ALARM_TITLE = (() => {
     const [head, wrote, monitor] = [Deck.motifs.results[2].head, t('r3.wrote_down'), t('reader.qwen32.name').split(' ')[0]];
     if (head !== 'A large monitor usually alarms too late' || !wrote.includes(`${monitor} would alarm only after the point of no return on most followed traces`) || !/^Our point of no return/.test(t('r3.limit'))) {
       throw Deck.fail('part 3: the paper no longer says that a large monitor usually alarms too late, that this monitor would alarm only after the point of no return on most followed traces, or that the point of no return is ours, as the title of slide 11 puts them');
     }
     if (!Deck.fact('p3.open_monitors').file.includes(`the ${t('p3.open_monitors')}s`) || !Deck.fact('p3.open_monitors').file.includes(`\\emph{${monitor}}`)) throw Deck.fail('part 3: the extended draft no longer lists the monitor of slide 11 among its open monitors');
-    return Object.freeze({ subject: `The ${t('p3.open_monitors')} ${monitor}`, verdict: 'usually alarms after our point of no return' });
+    return Object.freeze({ subject: `The ${t('p3.open_monitors').replace(/^open /, 'open-source ')} ${monitor}`, verdict: 'usually alarms after our point of no return' });
   })();
   // The practice of result 3 as the talk prints it, on this slide's last click and on the
   // closing slide: the paper's sentence up to its comma, "Report alarm timing against a
@@ -1382,7 +1383,7 @@
     const [when, why] = ['set aside after we saw their results', ', because they failed or lacked a numerical check'];
     if (t('r5.set_aside') !== `${when}${why}` || !/one-shot recomputation/.test(Deck.fact('p3.forced_check').file) || !/fail a tolerance fixed in advance .* The third was never checked against it/.test(Deck.fact('p3.forced_check').file)) throw Deck.fail('part 3: the paper no longer says that the forced-answer readers were set aside after we saw their results, because they failed or lacked a numerical check, or the extended draft no longer says that the check is against a recomputation, which two of them fail and the third never had');
     if (!/Two of them fail a preset numerical check\. The third lacks one\./.test(Deck.fact('p3.forced_check').file)) throw Deck.fail('part 3: the extended draft no longer says that two of the forced-answer readers fail a preset numerical check and the third lacks one');
-    return `<b>${named[1].replace(/^f/, 'F')}:</b> ${when}: two fail a preset check, the third was never checked.`;
+    return `<b>${named[1].replace(/^f/, 'F')}:</b> ${when}; two failed a preset check, and the third was never checked.`;
   })();
   const RESOLVE_SAYS = Object.freeze({
     aside: FORCED_SAYS,
@@ -1648,7 +1649,8 @@
     // back the whole answer that slide 10 gives to question 1, in that slide's words: both
     // conditions ("... and K is large enough"; 'r1.biased_low', 'r2.adds'), and under them,
     // on a line of its own in the color of the text, what our data say of them (`here`:
-    // "Against own outcome, in our data, neither holds."; 'r1.rejected'; the label is named
+    // "In our data, against each run’s own outcome, neither holds." since 2026-12-08, it was
+    // "Against own outcome, ..."; 'r1.rejected'; the label is named
     // as slide 10 names it, since against a held-out continuation the bound holds by
     // construction, as slide 9 says). And the second point says whose ranking and
     // alarms the evidence is: one open monitor's, on a slide that states its own limitation.
@@ -1664,7 +1666,7 @@
     points: (() => {
       const monitor = t('readers.name_qwen32');
       const marks = [
-        { result: 1, label: ['Results', '1, 2'], verdict: 'only under a condition', says: { lead: 'A resampling ceiling bounds prefix monitors ', verdict: 'only if the rest of the trace behaves like a fresh continuation and K is large enough', here: `Against ${LABEL_SET.own.chip}, in our data, neither holds.`, lines: 3 } },
+        { result: 1, label: ['Results', '1, 2'], verdict: 'only under a condition', says: { lead: 'A resampling ceiling bounds prefix monitors ', verdict: 'only if the rest of the trace behaves like a fresh continuation and K is large enough', here: `In our data, against each run’s ${LABEL_SET.own.chip}, neither holds.`, lines: 3 } },
         { result: 3, verdict: 'not timing', says: { lead: `${monitor} ranks well, yet `, verdict: ALARM_TITLE.verdict, lines: 1, proper: true } },
         { result: 5, verdict: 'too small to detect' },
       ];
