@@ -991,7 +991,10 @@
   // only 2?", and drew them three times.)
   const WHY_K = Object.freeze({
     all: 'as in our data',
-    others: `one held out, ${v('p2.heldout_others')} left`,
+    // "as the label" since the user's ruling of 2026-12-07: the readout says what the one
+    // held out is for (until then "one held out, 15 left"; "as the second label" ran off the
+    // stage, and the caption under it says "Second label").
+    others: `one held out as the label, ${v('p2.heldout_others')} left`,
   });
   // A share of two continuations has three values and no other, and the extended draft calls
   // a share a noisy reading ('p2.noisy'); slide 9 takes the word up ("a noisy share lowers
@@ -1066,13 +1069,15 @@
   // the words of the question over it: "is one more continuation by construction". From
   // that read to the re-score of the same day the line read "is one by construction", and
   // the reader had to go back a row to find what "one" stood for.
+  // Since the user's ruling of 2026-12-07 the caption says what the held-out one is for, the
+  // second label of slide 6, and that the share then uses the others (until then "A
+  // held-out continuation is one more continuation by construction: one held out, 15 left,
+  // share = 11 / 15 = 0.73.", which never said "label", and four cold reads before had
+  // asked what a second label is for).
+  const SO_FAR = `<b>The label so far:</b> ${LABELS.own.chip}, not a continuation.`;
   const HELD_DOES = (() => {
-    const left = shareOf(FAN.follow, FAN.k - 1);
-    const how = 'by construction';
-    const what = 'one more continuation';
-    if (!t('r1.heldout').endsWith(`${how}.`)) throw Deck.fail('part 2: r1.heldout no longer says "by construction", the words of slide 8’s line on the held-out continuation');
-    if (!OWN_ASKS.endsWith(`${what}?`)) throw Deck.fail('part 2: the question over slide 8’s line on the held-out continuation no longer asks for "one more continuation", the words that the line answers in');
-    return `<b>A ${LABELS.held.chip}</b> is ${what} ${how}: ${WHY_K.others}, share = ${left.frac} = ${left.share}.`;
+    if (!OWN_ASKS.endsWith('one more continuation?')) throw Deck.fail('part 2: the question between slide 8’s two label lines no longer asks for "one more continuation"');
+    return `<b>Second label:</b> one continuation held out; share uses the other ${v('p2.heldout_others')}.`;
   })();
   if (!/continuation probability/.test(t('p2.noisy')) || !/the rest of the trace must behave like one more fresh continuation/.test(t('r1.needs'))) throw Deck.fail('part 2: the caption of the shares says what a share estimates and under which "if" no reader can rank better, and the facts no longer say "continuation probability" or that the rest of the trace must behave like one more fresh continuation');
   if (!/breaks this, because the cut point depends on how long the trace will run/.test(t('r1.cut_breaks'))) throw Deck.fail('part 2: the slide on resampling asks whether the trace’s own outcome behaves like one more continuation and leaves the answer to result 1, and the short paper no longer gives the reason there');
@@ -1107,10 +1112,10 @@
           </g>
           ${braceHtml('all', 0, FAN.k - 1)}
         </svg>
-        ${endHtml('own', FAN_AT.own, CHIP.follows.state, CHIP.follows.text, LABELS.own.chip)}
+        ${endHtml('own', FAN_AT.own, CHIP.follows.state, CHIP.follows.text, `label: ${LABELS.own.chip}`)}
         ${endHtml('first-resists', laneY(FAN.first.resists), CHIP.resists.state, CHIP.resists.text)}
         ${endHtml('first-follows', laneY(FAN.first.follows), CHIP.follows.state, CHIP.follows.text)}
-        ${endHtml('held', FAN_AT.held, CHIP.resists.state, CHIP.resists.text, LABELS.held.chip)}
+        ${endHtml('held', FAN_AT.held, CHIP.resists.state, CHIP.resists.text, `label: ${LABELS.held.chip}`)}
         <div class="p2-fan__readout">
           <div class="p2-fan__k">K = <span data-fan="k"></span><span class="p2-fan__why" data-fan="why"></span></div>
           <div class="p2-fan__share">share = <b data-fan="frac"></b> = <b data-fan="share"></b></div>
@@ -1167,7 +1172,7 @@
     // Three lines since the second cold read of the revised deck (2026-12-07): the second
     // is a question (OWN_ASKS), and the fourth, the question on the ceiling, is gone.
     second: [
-      'The shares are built from continuations.',
+      SO_FAR,
       `<span class="p2-ask">${OWN_ASKS}</span>`,
       HELD_DOES,
     ],
