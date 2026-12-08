@@ -320,7 +320,9 @@
   const KINDS = Object.freeze([
     { key: 'forced', name: 'Forced answer', count: 'p2.kind_forced',
       does: `<span class="p2-reader__made">Made to answer at the cut: the trace’s model <span class="p2-reader__whole">(${FORCED_PROMPTS})</span> or another model, ${otherModel('qwen32_forced')}.</span>` },
-    { key: 'open', name: 'Open monitors', count: 'p2.kind_open',
+    // "Open-source" since the user's ruling of 2026-12-08 (the paper's "open monitors";
+    // "open" alone was read as a kind of monitor, not of model).
+    { key: 'open', name: 'Open-source monitors', count: 'p2.kind_open',
       does: `${whole(t('p2.open_names'))} predict the trace’s answer: <b>${PROMPTS.ap}</b>.` },
     { key: 'frontier', name: 'Frontier monitors', count: 'p2.kind_frontier',
       // Two models, each asked two ways: the card's four dots. A line for each prompt, by
