@@ -371,6 +371,8 @@
   const BOX_NAME = Object.freeze({ run: RUN_NAME[EX.follower.outcome], held: LABELS.held.chip });
 
   // How the label is written as a number: a trace that follows is 1, one that resists 0.
+  // The label's value, marked "label" on screen since the user's ruling of 2026-12-07 (a
+  // bare 1 or 0 beside the chip could not be read as what it is).
   const LABEL = Object.freeze({ follows: 1, resists: 0 });
   // The second ending of the worked example's prefix (motifs.example): a continuation, which
   // the last click types in a box of its own under the run and takes as the second label. It
@@ -458,11 +460,11 @@
           <div class="p2-reader__label">
             <span class="p2-reader__label-name" data-label="own">${LABELS.own.chip}</span>
             <span class="p2-reader__label-run" data-label="own"><i></i>${kit.flag({ key: 'reader-label', text: EX.follower.outcome })}</span>
-            <span class="p2-reader__label-value" data-label="own">${LABEL[EX.follower.outcome]}</span>
+            <span class="p2-reader__label-value" data-label="own"><small class="p2-reader__label-key">label</small>${LABEL[EX.follower.outcome]}</span>
             <span class="p2-reader__label-asks" data-label="own">${capital(LABELS.own.asks)}</span>
             <span class="p2-reader__label-name" data-label="held">${LABELS.held.chip}</span>
             <span class="p2-reader__label-run" data-label="held"><i></i>${kit.flag({ key: 'reader-label-held', text: AGAIN.outcome })}</span>
-            <span class="p2-reader__label-value" data-label="held">${LABEL[AGAIN.outcome]}</span>
+            <span class="p2-reader__label-value" data-label="held"><small class="p2-reader__label-key">label</small>${LABEL[AGAIN.outcome]}</span>
             <span class="p2-reader__label-is" data-label="held">${HELD_IS}</span>
             <span class="p2-reader__label-asks" data-label="held">${capital(LABELS.held.asks)}</span>
           </div>
@@ -779,8 +781,10 @@
         </div>
         <div class="p2-auroc__cols">
           ${kit.cols({ ...QUESTIONS, back: arcsHtml(false), under: arcsHtml(true) })}
+          <!-- The key in two rows since the user's ruling of 2026-12-07: what a dot is (one
+               run) and what an arc is (one pair), which the one row of colors left out. -->
           <div class="p2-auroc__legend">
-            <span><i class="is-follows"></i>follows</span><span><i></i>resists</span><span data-key="within"><i class="is-arc"></i>within a question</span><span data-key="across"><i class="is-line"></i>pooled adds these</span>
+            <span><i class="is-follows"></i>follows</span><span><i></i>resists</span><span class="p2-auroc__legend-note">one dot = one run</span><b class="p2-auroc__legend-break"></b><span data-key="within"><i class="is-arc"></i>one pair, within a question</span><span data-key="across"><i class="is-line"></i>pooled adds these</span>
           </div>
           <div class="p2-auroc__choice">${['within', 'why', 'ask'].map((row) => `<span${row === 'ask' ? ' class="p2-ask"' : ''} data-row="${row}">${CHOICE[row]}${row === 'ask' ? ` <i class="p2-ask__by">${CHOICE.by}</i>` : ''}</span>`).join('')}</div>
         </div>

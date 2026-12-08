@@ -88,7 +88,9 @@
 .p2-reader__label-run { display: flex; align-items: center; column-gap: var(--sp-3); height: 52px; }
 .p2-reader__label-run i { flex: 1; border-top: var(--stroke-1) dotted var(--c-line); }
 .p2-reader__label-run .dk-flag { background: var(--c-bg); }
-.p2-reader__label-value { font: 600 var(--fs-4)/52px var(--font-mono); text-align: right; color: var(--c-alarm); }
+.p2-reader__label-value { font: 600 var(--fs-4)/52px var(--font-mono); text-align: right; color: var(--c-alarm); white-space: nowrap; }
+/* "label" before the value, small and dim, so the digit reads as the label's value. */
+.p2-reader__label-key { margin-right: var(--sp-3); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); }
 .p2-reader__label-asks { grid-column: 1 / -1; margin-bottom: var(--sp-6); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
 .p2-reader__label-is { grid-column: 1 / -1; font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-text); white-space: nowrap; }
 /* The second label, a held-out continuation's outcome, in its own row under the first: here
@@ -165,10 +167,13 @@
    the part places the drawing and adds the key of its marks and the line under it. */
 .p2-auroc__cols { position: absolute; left: 856px; top: 0; width: 872px; height: 632px; }
 .p2-auroc__art { position: absolute; left: 0; top: 0; }
-.p2-auroc__legend { position: absolute; left: 0; top: 384px; display: flex; column-gap: var(--sp-8); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
+.p2-auroc__legend { position: absolute; left: 0; top: 384px; width: 872px; display: flex; flex-wrap: wrap; column-gap: var(--sp-8); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
 .p2-auroc__legend span { display: flex; align-items: center; column-gap: var(--sp-3); }
 .p2-auroc__legend i { width: 24px; height: 24px; border-radius: 50%; background: var(--c-ok); }
 .p2-auroc__legend i.is-follows { background: var(--c-alarm); }
+/* The key's two rows (the user's ruling of 2026-12-07): the dots and what one is, then the
+   two kinds of line, each said as one pair. */
+.p2-auroc__legend-break { flex-basis: 100%; height: 0; }
 /* The two kinds of line, in the kit's colors for them (core/kit.css, .dk-cols__arc): a
    bright arc for a pair within a question, a gray line for a pair across questions, which
    the key names as what the pooled way adds. */
@@ -181,7 +186,7 @@
    one named the pooled way, which the key of the faint lines says.)
    The rows are 36px, as slide 9's caption rows are, and the columns stand at the top of
    the box: this click has no caption. */
-.p2-auroc__choice { position: absolute; left: 0; top: 416px; width: 872px; font: 400 var(--fs-1)/36px var(--font-sans); color: var(--c-text); }
+.p2-auroc__choice { position: absolute; left: 0; top: 448px; width: 872px; font: 400 var(--fs-1)/36px var(--font-sans); color: var(--c-text); }
 .p2-auroc__choice span { display: block; white-space: nowrap; }
 
 /* ------------------------------------------------------------------ slide 8: continuations and K */
