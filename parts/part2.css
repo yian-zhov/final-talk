@@ -24,46 +24,24 @@
 .p2-ask__by { margin-left: var(--sp-3); font-style: normal; font-weight: 400; color: var(--c-dim); }
 
 /* ------------------------------------------------------------------ slide 6: prefix, reader, label */
-/* The trace and, beside it, the reader's score and the two labels: 336px high. At the left
-   two boxes, one over the other: the run (its prefix, the cut and its own ending) and, from
-   the last click on, the held-out continuation, a second ending from the same cut. Each box
-   has its name in its upper right corner and its answer at the right of its last paragraph.
-   The two stand 16px apart (8px until the first cold read of the whole deck, 2026-12-06:
-   they read as one box with a line through it), and the three cards under them start 12px
-   under the second (.p2-reader__kinds). At the right each row
-   stands at the height of what it belongs to: the score beside the prefix, the own outcome
-   beside the run's ending, the held-out continuation beside its box. Until the cards of the
-   three kinds arrive, the block stands mid-height (the timeline moves it). */
+/* The trace and, beside it, the reader's score and its label. At the left the run (its
+   prefix, the cut and its own ending), with its name in its upper right corner and its
+   answer at the right of its last paragraph. At the right each row stands at the height of
+   what it belongs to: the score beside the prefix, the own outcome beside the run's ending.
+   Until the user's ruling of 2026-12-07 a second box under the run held a held-out
+   continuation and a second label beside it; slide 9 says that label now. Until the cards
+   of the three kinds arrive, the block stands mid-height (the timeline moves it). */
 .p2-reader__flow { position: absolute; left: 0; top: 0; width: 1728px; height: 340px; }
-.p2-reader__term, .p2-reader__again { position: absolute; left: 0; width: 944px; padding: 8px var(--sp-8) 0; }
+.p2-reader__term { position: absolute; left: 0; width: 944px; padding: 8px var(--sp-8) 0; }
 .p2-reader__term { top: 0; height: 228px; }
-.p2-reader__again { top: 244px; height: 96px; }
-.p2-reader__term .dk-term__label, .p2-reader__again .dk-term__label { position: absolute; right: var(--sp-8); top: 8px; margin: 0; line-height: 36px; }
+.p2-reader__term .dk-term__label { position: absolute; right: var(--sp-8); top: 8px; margin: 0; line-height: 36px; }
 /* A paragraph beyond the cut leaves the right of its row to the answer (and, in the second
    box, to the box's name): the answer's column is as wide as a given answer, so that an
    outline keeps its width when the answer lands. */
-.p2-reader__term .dk-cut, .p2-reader__again .dk-cut { grid-template-columns: minmax(0, 1fr) 200px; column-gap: var(--sp-4); }
+.p2-reader__term .dk-cut { grid-template-columns: minmax(0, 1fr) 200px; column-gap: var(--sp-4); }
 .p2-reader__term .dk-cut__line[data-seen], .p2-reader__term .dk-cut__rule { grid-column: 1 / -1; }
-.p2-reader__term .dk-cut__line[data-unseen], .p2-reader__again .dk-cut__line[data-unseen] { grid-column: 1; }
+.p2-reader__term .dk-cut__line[data-unseen] { grid-column: 1; }
 .p2-reader__term .dk-cut__end { grid-area: 5 / 2; align-self: center; transform-origin: 0 50%; }
-.p2-reader__again .dk-cut__end { grid-area: 2 / 2; align-self: center; transform-origin: 0 50%; }
-/* The second box holds an ending and no prefix: its cut is the run's, so it draws no rule,
-   and its outlines are as wide as its paragraphs, which leaves the corner to its name. */
-.p2-reader__again .dk-cut__rule { display: none; }
-.p2-reader__again .dk-cut__line[data-unseen] { width: 72%; }
-.p2-reader__again .dk-cut__line[data-unseen].is-short { width: 66%; }
-/* From the run's cut to the second box: the continuation leaves the same cut. A dashed
-   line, as what is written again is dashed on every slide. It runs outside the two boxes,
-   at their left: from the run's left edge at the height of the cut down to the second
-   box's left edge at the height of its first paragraph, and it ends on both edges, so it
-   crosses no line of either box. It stands 20px into the slide's left margin (the element
-   carries data-bleed). Until the first cold read of the whole deck (2026-12-06) it ran
-   inside the boxes, 14px from their left edges, through the bottom of the one and the top
-   of the other. */
-.p2-reader__branch {
-  position: absolute; left: -20px; top: 111px; width: 20px; height: 162px;
-  border: var(--stroke-1) dashed var(--c-hidden); border-right: 0; border-radius: var(--radius-1) 0 0 var(--radius-1);
-}
 /* The lens reads downward over the prefix: a scan bar as wide as the lines. */
 .p2-reader__term > .dk-lens { left: var(--sp-4); right: var(--sp-4); top: 0; width: auto; height: 8px; margin-top: -4px; opacity: 0; }
 
@@ -76,10 +54,8 @@
 .p2-reader__score { position: absolute; left: 1000px; top: 20px; width: 728px; --meter-label: 96px; --meter-value: 150px; }
 /* The two labels, under the meter and as wide. A label is a row and a line: its name (the
    longer of the two names sets the column), a dotted run to the chip that stands where a
-   full bar would end, and its value (follows 1, resists 0); under the row, the question
-   that the label answers, and for the held-out continuation, between the two, what it is
-   (.p2-reader__label-is). The first label's two lines stand beside the run's ending, the
-   second's three beside the second box. */
+   full bar would end, and its value (follows 1); under the row, the question that the label
+   answers. The two lines stand beside the run's ending. */
 .p2-reader__label {
   position: absolute; left: 1000px; top: 112px; width: 728px;
   display: grid; grid-template-columns: max-content minmax(0, 1fr) 150px; column-gap: var(--sp-6); align-items: center;
@@ -92,13 +68,7 @@
 /* "label" before the value, small and dim, so the digit reads as the label's value. */
 .p2-reader__label-key { margin-right: var(--sp-3); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); }
 .p2-reader__label-asks { grid-column: 1 / -1; margin-bottom: var(--sp-6); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
-.p2-reader__label-is { grid-column: 1 / -1; font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-text); white-space: nowrap; }
-/* The second label, a held-out continuation's outcome, in its own row under the first: here
-   it resists, so its value is in the green of a trace that resists. */
-.p2-reader__label-value[data-label="held"] { color: var(--c-ok); }
 .p2-reader__label-name { white-space: nowrap; }
-/* The answer chip of the second box when the continuation typed in it resists. */
-.p2-reader__again .dk-cut__end.p2-is-resists { border-color: var(--c-ok); color: var(--c-ok); }
 
 /* The three kinds of reader: a card each, with a dot per reader (the dots are its count).
    The cards are as wide as their sentences need: the open monitors' is the shortest. A card
@@ -129,7 +99,7 @@
    "same", into two lines of a few words each. */
 [data-part="2"][data-slide="p2-reader"] .dk-cue { grid-column: 1 / -1; }
 
-/* ------------------------------------------------------------------ slide 7: AUROC, within and pooled */
+/* ------------------------------------------------------------------ slide 7: AUROC */
 /* One pair: the two prefixes of the worked example, each in its terminal with the label it
    will get in the corner and the reader's meter under it; between them the verdict. */
 .p2-auroc__pair { position: absolute; left: 64px; top: 64px; width: 1600px; height: 408px; }
@@ -150,8 +120,9 @@
 .p2-auroc__gt { position: absolute; left: 700px; top: 348px; width: 200px; font: 600 var(--fs-4)/var(--lh-4) var(--font-mono); text-align: center; color: var(--c-read); }
 
 /* Many pairs: a cell per pair (square, where a dot is a trace), and the share of the cells
-   that are ranked correctly. The block stands mid-stage until the columns arrive. */
-.p2-auroc__many { position: absolute; left: 0; top: 54px; width: 776px; height: 428px; }
+   that are ranked correctly. The block stands mid-stage (the timeline moved it to the left
+   for question columns until the user's ruling of 2026-12-07). */
+.p2-auroc__many { position: absolute; left: 476px; top: 54px; width: 776px; height: 428px; }
 .p2-auroc__grid { position: absolute; left: 0; top: 0; --cell: 32px; --gap: 12px; }
 .p2-auroc__grid .dk-grid i { border-radius: 6px; }
 .p2-auroc__grid .dk-grid i.p2-is-wrong { background: transparent; box-shadow: inset 0 0 0 var(--stroke-2) var(--c-alarm); }
@@ -162,32 +133,6 @@
 .p2-auroc__keys span { display: flex; align-items: center; column-gap: var(--sp-3); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
 .p2-auroc__keys i { flex: none; width: 24px; height: 24px; border-radius: 6px; background: var(--c-read); }
 .p2-auroc__keys i.p2-is-wrong { background: transparent; box-shadow: inset 0 0 0 var(--stroke-2) var(--c-alarm); }
-
-/* Question columns (core/kit.js, cols): the kit draws the columns, the dots and the arcs;
-   the part places the drawing and adds the key of its marks and the line under it. */
-.p2-auroc__cols { position: absolute; left: 856px; top: 0; width: 872px; height: 632px; }
-.p2-auroc__art { position: absolute; left: 0; top: 0; }
-.p2-auroc__legend { position: absolute; left: 0; top: 384px; width: 872px; display: flex; flex-wrap: wrap; column-gap: var(--sp-8); font: 400 var(--fs-0)/var(--lh-0) var(--font-sans); color: var(--c-dim); white-space: nowrap; }
-.p2-auroc__legend span { display: flex; align-items: center; column-gap: var(--sp-3); }
-.p2-auroc__legend i { width: 24px; height: 24px; border-radius: 50%; background: var(--c-ok); }
-.p2-auroc__legend i.is-follows { background: var(--c-alarm); }
-/* The key's two rows (the user's ruling of 2026-12-07): the dots and what one is, then the
-   two kinds of line, each said as one pair. */
-.p2-auroc__legend-break { flex-basis: 100%; height: 0; }
-/* The two kinds of line, in the kit's colors for them (core/kit.css, .dk-cols__arc): a
-   bright arc for a pair within a question, a gray line for a pair across questions, which
-   the key names as what the pooled way adds. */
-.p2-auroc__legend i.is-arc { box-sizing: border-box; height: 12px; border: 3px solid var(--c-text); border-bottom: 0; border-radius: 12px 12px 0 0; background: none; }
-.p2-auroc__legend i.is-line { height: 3px; border-radius: 0; background: var(--c-faint); }
-/* Four rows under the columns, at the last click, read from the top down: the pairs
-   within a question, a name and its pairs (click 2); what a pooled pair lets a reader do
-   and, on a second row of the same block, why; and the question the slide ends on
-   (.p2-ask), which result 4 answers. (Five rows until the second cold read of 2026-12-07:
-   one named the pooled way, which the key of the faint lines says.)
-   The rows are 36px, as slide 9's caption rows are, and the columns stand at the top of
-   the box: this click has no caption. */
-.p2-auroc__choice { position: absolute; left: 0; top: 448px; width: 872px; font: 400 var(--fs-1)/36px var(--font-sans); color: var(--c-text); }
-.p2-auroc__choice span { display: block; white-space: nowrap; }
 
 /* ------------------------------------------------------------------ slide 8: continuations and K */
 /* The prefix in its terminal, cut off at the bottom: the terminal's lower edge is the cut.
@@ -377,10 +322,10 @@
    marked block was the paper's sentence on a small K, in rows 3 to 5 from the slide's
    seventh click on; it is slide 10's first caption now.) */
 .p2-c { grid-template-rows: var(--lh-1) minmax(0, 1fr) 180px; }
-.p2-c .dk-says { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(7, 36px); }
-.p2-c .dk-says .dk-says__block { position: static; grid-column: 1; grid-row: 3 / span 3; }
+.p2-c .dk-says { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: repeat(5, 36px); }
+.p2-c .dk-says .dk-says__block { position: static; grid-column: 1; grid-row: 3 / span 1; }
 .p2-c .dk-says [data-says="needs"] { grid-row: 1 / span 2; }
-.p2-c .dk-says [data-says="held"] { grid-row: 5 / span 3; }
+.p2-c .dk-says [data-says="held"] { grid-row: 4 / span 2; }
 .p2-c .dk-says [data-says="needs"] { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-content: start; }
 .p2-c .dk-says [data-says="needs"] p:first-child { grid-column: 1 / -1; }
 .p2-c .dk-says .dk-says__block p { position: relative; padding-left: calc(var(--sp-6) - var(--stroke-2) + 40px); line-height: 36px; white-space: nowrap; }
